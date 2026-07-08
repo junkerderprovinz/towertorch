@@ -1,4 +1,4 @@
-/* CannonadeCommander - VM-icon tint for Unraid's VMs tab.
+/* CannonadeCommand - VM-icon tint for Unraid's VMs tab.
  *
  * A tiny, self-contained companion to the Docker-tab enhancer: when "Also tint VM
  * icons" is on in the Settings page (cc.vmicons) and an icon colour is chosen
@@ -12,7 +12,7 @@
  */
 (function () {
   "use strict";
-  var PROXY = "/plugins/cannonadecommander/server/ccapi.php";
+  var PROXY = "/plugins/cannonadecommand/server/ccapi.php";
   var dead = false, mo = null, liveTimer = null, moPending = false;
 
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

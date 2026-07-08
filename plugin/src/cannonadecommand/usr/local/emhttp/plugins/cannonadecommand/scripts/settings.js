@@ -1,4 +1,4 @@
-/* CannonadeCommander settings page. Client-side only: renders a polished,
+/* CannonadeCommand settings page. Client-side only: renders a polished,
  * card-based form (ShipLog-style, Carbon dark) into #cc-settings and persists to
  * localStorage (cc.accent / cc.rainbow / cc.iconcolor / cc.iconstrength /
  * cc.density / cc.view / cc.colview). The Docker-tab enhancer reads the same keys
@@ -45,7 +45,7 @@
   // Notifications are engine-side config (not localStorage): loaded/saved through
   // the same-origin proxy. We keep the WHOLE config so a notify save never drops
   // the per-container schedules/watchdogs set in the Docker tab.
-  var PROXY = "/plugins/cannonadecommander/server/ccapi.php";
+  var PROXY = "/plugins/cannonadecommand/server/ccapi.php";
   var fullConfig = { schedules: [], watchdogs: [], notify: { unraid: false, webhook: "" } };
   var notify = { unraid: false, webhook: "" };
   var shapeIface = "";       // engine config: interface the egress shaping runs on (blank = eth0)
@@ -191,7 +191,7 @@
     var head = el("div", "cc-set-head");
     var hero = el("div", "cc-set-hero");
     var hleft = el("div", "cc-set-heroleft");
-    var lg = el("img", "cc-set-logo"); lg.src = "/plugins/cannonadecommander/images/logo.svg"; lg.alt = "";
+    var lg = el("img", "cc-set-logo"); lg.src = "/plugins/cannonadecommand/images/logo.svg"; lg.alt = "";
     hleft.appendChild(lg);
     var htx = el("div", null);
     var brand = el("div", "cc-set-brand"); brand.appendChild(el("b", null, "Cannonade")); brand.appendChild(el("span", null, "Command"));

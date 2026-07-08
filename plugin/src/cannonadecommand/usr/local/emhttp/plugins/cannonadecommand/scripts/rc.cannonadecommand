@@ -1,11 +1,11 @@
 #!/bin/bash
-# Start/stop the CannonadeCommander host supervisor (the Go daemon that serves
+# Start/stop the CannonadeCommand host supervisor (the Go daemon that serves
 # the panel API and orchestrates dependency-ordered, health-gated starts).
-DIR=/usr/local/emhttp/plugins/cannonadecommander
-BIN="$DIR/bin/cannonadecommander"
-PIDFILE=/var/run/cannonadecommander.pid
-DATA=/boot/config/plugins/cannonadecommander
-LOG=/var/log/cannonadecommander.log
+DIR=/usr/local/emhttp/plugins/cannonadecommand
+BIN="$DIR/bin/cannonadecommand"
+PIDFILE=/var/run/cannonadecommand.pid
+DATA=/boot/config/plugins/cannonadecommand
+LOG=/var/log/cannonadecommand.log
 
 # Truth = a process running the actual binary, NOT the pidfile: `setsid CMD &` can fork,
 # making $! the wrong pid — stop() then killed nothing and every update kept serving the
@@ -13,13 +13,13 @@ LOG=/var/log/cannonadecommander.log
 is_running() { pgrep -f "$BIN" >/dev/null 2>&1; }
 
 start() {
-  if is_running; then echo "cannonadecommander: already running"; return 0; fi
+  if is_running; then echo "cannonadecommand: already running"; return 0; fi
   [ -x "$BIN" ] || chmod +x "$BIN" 2>/dev/null
   mkdir -p "$DATA" 2>/dev/null
   # setsid detaches the daemon from the caller (the plugin/event hook).
   setsid "$BIN" serve >>"$LOG" 2>&1 &
   echo $! > "$PIDFILE"
-  echo "cannonadecommander: started"
+  echo "cannonadecommand: started"
 }
 
 stop() {
@@ -30,7 +30,7 @@ stop() {
   for _ in $(seq 1 20); do is_running || break; sleep 0.25; done
   for p in $(pgrep -f "$BIN" 2>/dev/null); do kill -9 "$p" 2>/dev/null; done
   rm -f "$PIDFILE"
-  echo "cannonadecommander: stopped"
+  echo "cannonadecommand: stopped"
 }
 
 case "$1" in

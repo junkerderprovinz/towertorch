@@ -1,4 +1,4 @@
-/* CannonadeCommander - Docker tab enhancer.
+/* CannonadeCommand - Docker tab enhancer.
  *
  * Turns EVERY datum in Unraid's native container row into a clean, uniform BADGE
  * and hides the native clutter (the green play glyph + "started" text), with NO
@@ -24,7 +24,7 @@
 (function () {
   "use strict";
 
-  var PROXY = "/plugins/cannonadecommander/server/ccapi.php";
+  var PROXY = "/plugins/cannonadecommand/server/ccapi.php";
   var SHIPLOG = "/plugins/shiplog/server/status.php";
   var VIEW_KEY = "cc.view", COLS_KEY = "cc.colview"; // cols2: reset stale v0.3 prefs
   var MARK = "data-cc", ROWMARK = "data-cc-row";
@@ -1008,7 +1008,7 @@
     save.addEventListener("click", function () { savePlan(false); }); fire.addEventListener("click", function () { savePlan(true); });
     prow.appendChild(save); prow.appendChild(fire); m.appendChild(prow);
     var link = el("a", "cc-menu-link", "⚙ " + (LANG === "de" ? "Einstellungen (Farbe, Spalten)…" : "Settings (color, columns)…"));
-    link.href = "/Settings/CannonadeCommander"; m.appendChild(link);
+    link.href = "/Settings/CannonadeCommand"; m.appendChild(link);
     return m;
   }
   function positionMenu() {

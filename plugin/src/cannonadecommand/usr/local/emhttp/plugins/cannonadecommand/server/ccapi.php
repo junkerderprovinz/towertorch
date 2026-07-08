@@ -1,15 +1,16 @@
 <?php
 /*
- * Same-origin proxy from the Unraid WebGUI to the CannonadeCommander host
+ * Same-origin proxy from the Unraid WebGUI to the CannonadeCommand host
  * supervisor's unix-socket API. Only whitelisted path+method pairs are
  * forwarded; nothing else reaches the engine, and the engine itself never
  * exposes Docker create/exec/build. The browser never touches the Docker socket.
  */
-$sock  = getenv('CC_SOCK') ?: '/var/run/cannonadecommander.sock';
+$sock  = getenv('CC_SOCK') ?: '/var/run/cannonadecommand.sock';
 // state/stats: read-only; action: start|stop|restart|pause|unpause (the engine
 // validates the container name against the live list and never exposes
 // create/exec/build); plan/apply: the start-order plan. Nothing else is forwarded.
-$allow = ['state' => ['GET'], 'stats' => ['GET'], 'action' => ['POST'], 'limits' => ['GET', 'POST'], 'limitlog' => ['GET'], 'plan' => ['GET', 'PUT'], 'apply' => ['POST'], 'config' => ['GET', 'PUT']];
+$allow = ['state' => ['GET'], 'stats' => ['GET'], 'action' => ['POST'], 'limits' => ['GET', 'POST'], 'limitlog' => ['GET'],
+    'bwstatus' => ['GET'], 'plan' => ['GET', 'PUT'], 'apply' => ['POST'], 'config' => ['GET', 'PUT']];
 
 $path   = isset($_GET['path']) ? preg_replace('/[^a-z]/', '', $_GET['path']) : '';
 $method = $_SERVER['REQUEST_METHOD'];
@@ -24,7 +25,7 @@ if (!isset($allow[$path]) || !in_array($method, $allow[$path], true)) {
 
 // Forward only the query params each path explicitly needs (allowlist, like
 // $allow) so no attacker-supplied param ever reaches the engine unfiltered.
-$qallow = ['limits' => ['name']];
+$qallow = ['limits' => ['name'], 'bwstatus' => ['name']];
 $extra = [];
 if (isset($qallow[$path])) {
     foreach ($qallow[$path] as $k) {
@@ -45,7 +46,20 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Accept: application/json'],
 ]);
 if ($method === 'PUT' || $method === 'POST') {
-    curl_setopt($ch, CURLOPT_POSTFIELDS, file_get_contents('php://input'));
+    // Writes arrive FORM-ENCODED (csrf_token=...&data=<json>) — Unraid's emhttp only
+    // accepts POSTs whose csrf_token sits in the form body (the query-string variant is
+    // dropped with an empty 200, which ate every save). Unwrap the JSON from `data`;
+    // fall back to the raw body for old callers that still send plain JSON.
+    $body = file_get_contents('php://input');
+    if (isset($_POST['data'])) {
+        $body = $_POST['data'];
+    } else {
+        parse_str($body, $form); // PUTs don't populate $_POST
+        if (isset($form['data'])) {
+            $body = $form['data'];
+        }
+    }
+    curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
 }
 
 $resp = curl_exec($ch);

@@ -1,4 +1,4 @@
-// Command cannonadecommander is the host supervisor for the CannonadeCommander
+// Command cannonadecommand is the host supervisor for the CannonadeCommand
 // Unraid plugin. It serves a localhost UNIX-socket API that the Docker-tab panel
 // calls (through a same-origin PHP proxy), and orchestrates dependency-ordered,
 // health-gated container starts. It talks to the Docker daemon over its socket;
@@ -20,14 +20,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/junkerderprovinz/cannonadecommander/internal/api"
-	"github.com/junkerderprovinz/cannonadecommander/internal/dockercli"
-	"github.com/junkerderprovinz/cannonadecommander/internal/monitor"
-	"github.com/junkerderprovinz/cannonadecommander/internal/netshape"
-	"github.com/junkerderprovinz/cannonadecommander/internal/orchestrator"
-	"github.com/junkerderprovinz/cannonadecommander/internal/readiness"
-	"github.com/junkerderprovinz/cannonadecommander/internal/store"
-	"github.com/junkerderprovinz/cannonadecommander/internal/unraidtmpl"
+	"github.com/junkerderprovinz/cannonadecommand/internal/api"
+	"github.com/junkerderprovinz/cannonadecommand/internal/dockercli"
+	"github.com/junkerderprovinz/cannonadecommand/internal/monitor"
+	"github.com/junkerderprovinz/cannonadecommand/internal/netshape"
+	"github.com/junkerderprovinz/cannonadecommand/internal/orchestrator"
+	"github.com/junkerderprovinz/cannonadecommand/internal/readiness"
+	"github.com/junkerderprovinz/cannonadecommand/internal/store"
+	"github.com/junkerderprovinz/cannonadecommand/internal/unraidtmpl"
 )
 
 // version is overridden at build time with -ldflags "-X main.version=vX.Y.Z".
@@ -41,9 +41,9 @@ var version = "dev"
 var bannerArt string
 
 const (
-	defaultDataDir    = "/boot/config/plugins/cannonadecommander"
+	defaultDataDir    = "/boot/config/plugins/cannonadecommand"
 	defaultDockerSock = "/var/run/docker.sock"
-	defaultAPISock    = "/var/run/cannonadecommander.sock"
+	defaultAPISock    = "/var/run/cannonadecommand.sock"
 )
 
 func main() {
@@ -61,7 +61,7 @@ func main() {
 	case "banner":
 		fmt.Println(bannerArt)
 	default:
-		fmt.Fprintf(os.Stderr, "usage: cannonadecommander [serve|apply|version]\n")
+		fmt.Fprintf(os.Stderr, "usage: cannonadecommand [serve|apply|version]\n")
 		os.Exit(2)
 	}
 }
@@ -108,13 +108,13 @@ func serve() {
 	srv := &api.Server{Docker: docker, Store: st, Runner: orch, Pidder: docker, TemplatesDir: env("CC_TEMPLATES_DIR", unraidtmpl.DefaultDir), Version: version}
 
 	if err := os.MkdirAll(dataDir, 0o755); err != nil {
-		log.Fatalf("cannonadecommander: mkdir %s: %v", dataDir, err)
+		log.Fatalf("cannonadecommand: mkdir %s: %v", dataDir, err)
 	}
 	// A stale socket from an unclean stop would make Listen fail with EADDRINUSE.
 	_ = os.Remove(apiSock)
 	ln, err := net.Listen("unix", apiSock)
 	if err != nil {
-		log.Fatalf("cannonadecommander: listen %s: %v", apiSock, err)
+		log.Fatalf("cannonadecommand: listen %s: %v", apiSock, err)
 	}
 	_ = os.Chmod(apiSock, 0o660)
 
@@ -137,10 +137,10 @@ func serve() {
 	go mon.Run(ctx)
 
 	log.Print("\n" + bannerArt)
-	log.Printf("CANNONADECOMMANDER %s IS READY — api %s · data %s · docker %s", version, apiSock, dataDir, dockerSock)
+	log.Printf("CANNONADECOMMAND %s IS READY — api %s · data %s · docker %s", version, apiSock, dataDir, dockerSock)
 
 	if err := httpSrv.Serve(ln); err != nil && err != http.ErrServerClosed {
-		log.Fatalf("cannonadecommander: serve: %v", err)
+		log.Fatalf("cannonadecommand: serve: %v", err)
 	}
 }
 
@@ -159,7 +159,7 @@ func apply() {
 	}
 	resp, err := hc.Post("http://unix/api/apply", "application/json", nil)
 	if err != nil {
-		log.Fatalf("cannonadecommander apply: %v", err)
+		log.Fatalf("cannonadecommand apply: %v", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 	_, _ = io.Copy(os.Stdout, resp.Body)

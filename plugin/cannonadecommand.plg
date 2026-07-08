@@ -1,12 +1,12 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN [
-  <!ENTITY name      "cannonadecommander">
-  <!ENTITY slug      "cannonadecommander">
+  <!ENTITY name      "cannonadecommand">
+  <!ENTITY slug      "cannonadecommand">
   <!ENTITY author    "junkerderprovinz">
-  <!ENTITY version   "1.0.0">
-  <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/cannonadecommander/main/plugin">
+  <!ENTITY version   "1.1.0">
+  <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/cannonadecommand/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
-  <!ENTITY pkgURL    "https://github.com/junkerderprovinz/cannonadecommander/releases/download/v&version;">
+  <!ENTITY pkgURL    "https://github.com/junkerderprovinz/cannonadecommand/releases/download/v&version;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&slug;">
   <!ENTITY plgPath   "/boot/config/plugins/&slug;">
   <!ENTITY txz       "&slug;-&version;-x86_64-1.txz">
@@ -21,7 +21,7 @@
 
 <!-- FanCtrlPlus convention: the name is the lowercase slug so Unraid resolves the
      logo (plugins/<slug>/images/<slug>.png) AND the Plugins-tab description
-     (plugins/<slug>/README.md). The pretty "CannonadeCommander" name is in README.md. -->
+     (plugins/<slug>/README.md). The pretty "CannonadeCommand" name is in README.md. -->
 <ICON>
 /usr/local/emhttp/plugins/&slug;/images/&slug;.png
 </ICON>
@@ -30,6 +30,14 @@
 Dependency-aware, health-gated Docker start orchestration for Unraid: start the
 DB, wait until it is healthy, then start the app; bring up the VPN before the
 containers that route through it. Read-mostly; the only writes are start/stop.
+
+### 1.1.0
+- FULL RENAME: repo, plugin slug, paths and binary are `cannonadecommand` now.
+  The installer migrates the old plan/config automatically; REMOVE the old
+  "cannonadecommander" plugin entry via Plugins - Remove after installing this
+  one (old URLs redirect, but this .plg is the new canonical one).
+- Banner refined: one-colour wordmark, larger two-line claim; README badge row
+  completed (Release + Downloads).
 
 ### 1.0.0
 FIRST STABLE RELEASE - consolidates every 0.x release into one.
@@ -185,7 +193,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
   follow the button colour inline (black/white per background, rainbow too).
 - The update-all pill is gone from the header: Unraid's own Update-All button
   below the table covers it (ShipLog stays untouched; the pill is only hidden
-  while CannonadeCommander is installed).
+  while CannonadeCommand is installed).
 - The Basic/Advanced view toggle moved into the gear menu as an Einfach/
   Erweitert segment (it flips Unraid's own hidden checkbox, so cookie and
   re-render stay native). The header strip now carries only the gear.
@@ -481,7 +489,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
 - The gear menu now shows the RUNNING daemon version ("engine up · N · vX.Y.Z"). This is a
   diagnostic for the "I updated but nothing changed" case: if it still shows an OLD version
   after you update, the update did not actually take on that box. To force a clean update,
-  REMOVE the plugin (Plugins tab → CannonadeCommander → Remove) and then install the URL
+  REMOVE the plugin (Plugins tab → CannonadeCommand → Remove) and then install the URL
   again — that guarantees the new version + daemon are the ones running.
 
 ### 0.19.0
@@ -504,7 +512,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
   result, so it's gone after an "Apply" as well.
 - The little status dot on the CPU / RAM / BW badges is gone — the gear turning green
   already shows when a limit is set on that line.
-- The extra "CannonadeCommander" tab in the VMs area is gone. It was only there to load
+- The extra "CannonadeCommand" tab in the VMs area is gone. It was only there to load
   the VM-icon script on older Unraid; on Unraid 7.1+ the script loads invisibly (no tab)
   and tints the VM row icons on the Virtual Machines tab directly — just set an icon
   colour on the Settings page. (On pre-7.1 Unraid, VM-icon tinting no longer applies.)
@@ -519,7 +527,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
   emptying the field and saving now removes that cap (before, clearing it and saving
   silently did nothing).
 - ShipLog's "update all" button (when ShipLog is installed) is restyled to match the
-  CannonadeCommander badges: an accent pill, green in rainbow mode, and the whole toggle
+  CannonadeCommand badges: an accent pill, green in rainbow mode, and the whole toggle
   row is right-aligned again so the button and the Basic/Advanced switch sit together on
   the right. The Basic/Advanced label is now correctly vertically centred with its switch
   (the previous fix targeted the wrong element and never took on a real Unraid page).
@@ -528,7 +536,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
 - VM-tab icons now really tint. Root cause found: Unraid's VMs tab is a "tabbed" page,
   and our injector page had no title, so on many Unraid builds it was never emitted and
   vms.js never loaded (which is why three earlier tint fixes changed nothing). The VM
-  injector is now a titled tab, so "CannonadeCommander" appears in the VMs area and the
+  injector is now a titled tab, so "CannonadeCommand" appears in the VMs area and the
   script loads on every build and tints the VM row icons on the Virtual Machines tab.
 - VM icon tinting is now ON by default whenever you pick an icon colour. The separate
   "Also tint VM icons" switch was an easy-to-miss opt-in; it is now an opt-out. Glyph
@@ -734,9 +742,9 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
   per container in the plan editor; the engine honours it.
 
 ### 0.5.1
-- CRITICAL uninstall fix. The REMOVE step ran `pkill -f cannonadecommander`, but
-  Unraid executes the uninstall as `/bin/bash /tmp/inlineN-cannonadecommander.sh`
-  under `plugin remove cannonadecommander.plg` - so that pkill matched and killed
+- CRITICAL uninstall fix. The REMOVE step ran `pkill -f cannonadecommand`, but
+  Unraid executes the uninstall as `/bin/bash /tmp/inlineN-cannonadecommand.sh`
+  under `plugin remove cannonadecommand.plg` - so that pkill matched and killed
   its OWN script (and Unraid's plugin process) before `rm -rf` ran. The files
   (and the Docker-tab injection) were left in place - visible even in a fresh
   incognito window - and because the .plg was never moved off the flash, the
@@ -744,7 +752,7 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
   stopped precisely by its PID (rc stop), so uninstall now removes everything.
 
 ### 0.5.0
-- NEW: a Settings page (Settings > Utilities > CannonadeCommander) to pick the
+- NEW: a Settings page (Settings > Utilities > CannonadeCommand) to pick the
   badge accent colour, choose which columns show in the Simple vs Advanced view,
   and set the default view + row density.
 - NEW: per-container CPU / RAM limits. A small gear on the resource cell opens an
@@ -864,6 +872,12 @@ FIRST STABLE RELEASE - consolidates every 0.x release into one.
      plan/config on the flash (/boot/config/plugins/&slug;) is left untouched. -->
 <FILE Run="/bin/bash">
 <INLINE>
+# one-time migration from the old plugin name (pre-1.1.0: cannonadecommander)
+if [ -d /boot/config/plugins/cannonadecommander ] &amp;&amp; [ ! -d /boot/config/plugins/cannonadecommand ]; then
+  cp -a /boot/config/plugins/cannonadecommander /boot/config/plugins/cannonadecommand
+  rm -f /boot/config/plugins/cannonadecommand/*.txz /boot/config/plugins/cannonadecommand/*.plg 2>/dev/null
+fi
+/usr/local/emhttp/plugins/cannonadecommander/scripts/rc.cannonadecommander stop 2>/dev/null
 &emhttp;/scripts/rc.&slug; stop 2>/dev/null
 rm -rf &emhttp;
 rm -f &plgPath;/*.txz
@@ -876,7 +890,7 @@ rm -f &plgPath;/*.txz
 -->
 <FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
   <URL>&pkgURL;/&txz;</URL>
-  <SHA256>162d4855442053c0230077cf0119f4e19c49eafa0853653fa77ea2c149d30f41</SHA256>
+  <SHA256>9fce9c3d537f6dbbdd34467ddb9f2a4d11b96f3fd59ab0e497a141caf61f4a9d</SHA256>
 </FILE>
 
 <!-- Post-install: enforce exec bits (NTFS/CI builds drop them) and (re)start the
@@ -887,7 +901,7 @@ chmod +x &emhttp;/bin/&slug; &emhttp;/scripts/rc.&slug; &emhttp;/event/* 2>/dev/
 &emhttp;/bin/&slug; banner 2>/dev/null
 &emhttp;/scripts/rc.&slug; restart
 echo ""
-echo "CannonadeCommander &version; installed - open the Docker tab."
+echo "CannonadeCommand &version; installed - open the Docker tab."
 </INLINE>
 </FILE>
 
@@ -912,7 +926,7 @@ pkg=$(ls /var/log/packages/ 2>/dev/null | grep -E "^&slug;(-[^-]+-[^-]+-[^-]+)?$
 if [ -n "$pkg" ]; then removepkg "$pkg" 2>/dev/null; fi
 rm -rf &emhttp;
 rm -f &plgPath;/*.txz &plgPath;/*.txz.md5 /var/run/&slug;.pid /var/run/&slug;.sock
-echo "CannonadeCommander removed (start plan kept on the flash)."
+echo "CannonadeCommand removed (start plan kept on the flash)."
 exit 0
 </INLINE>
 </FILE>
