@@ -235,6 +235,8 @@ function candidates(page, el, prop) {
         // The theming gate :where(html.tt-popups-on) names <html>, which is always there, so it
         // is no context of its own.
         const gate = /^:where\(html\b/.test(c[0]);
+        // <html> is the root, so a selector that names it again after its first compound never matches.
+        if (c.slice(1).some((x) => /^(html\b|:where\(html\b)/.test(x))) continue;
         if (c.length > (gate ? 2 : 1) && !keyed(c[c.length - 1], el) && !(el.inside && ctx.some((t) => t.some((v) => el.inside.includes(v))))) continue;
         if (el.html && c.length > 1 && /^(html\b|:where\(html\b)/.test(c[0]) && matchCompound(c[0], { tag: 'html', classes: el.html, attrs: el.htmlAttrs || {}, states: {} }) === false) continue;
         hits.forEach((d, n) => out.push({ sheet: name, selector: sel, value: d.value, important: d.important, spec: specificity(sel), order: order + n / 100 }));
