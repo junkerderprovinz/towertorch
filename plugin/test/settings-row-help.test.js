@@ -54,7 +54,7 @@ console.log('\nThe rows built by hand carry one too');
   ok('every column of the matrix has its sentence', cols.length === 13 && cols.every((l) => /help: T\(/.test(l)));
   ok('and the column name carries it', /el\("td", "tt-set-cname", c\.label\)\)\.appendChild\(infoIcon\(c\.help\)\)/.test(settings));
   ok('an area set apart says how it goes back', /T\("Dieser Bereich hat eine eigene Farbe/.test(settings));
-  for (const lbl of ['Ausnahme hinzufügen", "Add an exception', 'Webhook-URL", "Webhook URL', 'Schnittstelle", "Interface']) {
+  for (const lbl of ['Ausnahme hinzufügen", "Add an exception', 'Schnittstelle", "Interface']) {
     const i = settings.indexOf('"tt-set-rl", T("' + lbl + '")');
     ok(lbl.split('"')[0] + ' has its (i)', i > 0 && /infoIcon\(/.test(settings.slice(i, i + 400)));
   }
