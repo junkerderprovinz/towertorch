@@ -1051,6 +1051,12 @@ html[data-tt-motion="off"] .tt-loader { animation: none; }
   .tt-loader > span.in { transform: rotate(-.4turn); }
   html.tt-rb-on .tt-loader { animation: none; --tt-lc: #3DDBD9; }
 }
+/* A contrast theme drops the arcs' gradients and swaps the caps' fill, so the ring would vanish.
+   It keeps its own drawing in the theme's text colour, and the hue animation, which would set the
+   colour over that, stops. */
+@media (forced-colors: active) {
+  .tt-loader, html.tt-rb-on .tt-loader { forced-color-adjust: none; animation: none; --tt-lc: CanvasText; }
+}
 
 /* The tab-load overlay: hide Unraid's own mark and any fa-spin, dim the backdrop, and let header.js
    inject the .tt-loader.
