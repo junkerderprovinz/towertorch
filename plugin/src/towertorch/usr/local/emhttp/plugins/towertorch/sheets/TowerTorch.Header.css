@@ -55,9 +55,9 @@ html.tt-header-on #menu .nav-tile .nav-item:not(.util):not(.gui_search) > a {
      section badges */
   line-height: 1; height: var(--tt-lgb-h, 36px) !important; padding: 0 22px !important; margin: 0 3px;
   border-radius: var(--tt-radius-pill) !important;
-  background: rgba(128, 128, 128, .18) !important; color: var(--tt-header-ink, #cfcfcf) !important;
-  font-size: var(--tt-text-body) !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: 1.5px !important;
-  transition: filter .12s, background .12s, color .12s;
+  background: var(--tt-chip) !important; color: var(--tt-header-ink, #cfcfcf) !important;
+  font-size: var(--tt-text-body) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease), background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-header-on #menu .nav-tile .nav-item:not(.util):not(.gui_search):hover > a { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 /* tab icons (header.js ttTabIcons(), Tabler, MIT) join the pill's flex row, and their stroke takes
@@ -78,6 +78,7 @@ html.tt-tabtext-off #menu .nav-tile .nav-item:not(.util):not(.gui_search) > a:ha
 }
 html.tt-header-on #menu .nav-tile .nav-item:not(.util):not(.gui_search).active > a {
   background: var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo);
 }
 /* rainbow: every tab wears its own palette colour, painted inline by paintNav (tt-header-rb comes
    from header.js); the active one gets no ring either */
@@ -89,7 +90,7 @@ html.tt-header-on.tt-header-rb #menu .nav-tile .nav-item.active > a {
    --tt-rb-c/--tt-rb-ct paintNav stamps. The idle tabs are grey already; only the accent-filled
    icons and the usage meter need the neutral override. */
 html.tt-header-on.tt-header-rbneutral #menu .nav-tile .nav-item.util > a,
-html.tt-header-on.tt-header-rbneutral #menu .usage-bar > span { background: rgba(128, 128, 128, .18) !important; }
+html.tt-header-on.tt-header-rbneutral #menu .usage-bar > span { background: var(--tt-chip) !important; }
 html.tt-header-on.tt-header-rbneutral #menu .nav-tile .nav-item.util b.system,
 html.tt-header-on.tt-header-rbneutral #menu .nav-tile .nav-item.util img.system { color: var(--tt-header-ink, #cfcfcf) !important; }
 html.tt-header-on.tt-header-rbneutral #menu .nav-tile .nav-item:not(.util):not(.active) > a:hover,
@@ -110,7 +111,7 @@ html.tt-header-on #menu .nav-tile .nav-item.util > a {
   width: var(--tt-lgb-h, 36px) !important; height: var(--tt-lgb-h, 36px) !important; padding: 0 !important; margin: 0 3px;
   border-radius: var(--tt-radius-pill) !important;
   background: var(--tt-hdr-accent, #FCC419) !important;
-  transition: filter .12s;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-header-on #menu .nav-tile .nav-item.util > a:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-header-on #menu .nav-tile .nav-item.util:not(.tt-iconproxy) > a span { display: none !important; }   /* icon-only util buttons; the bell/burger proxy is exempt because the span is the icon */
@@ -137,10 +138,10 @@ html.tt-popups-on #tt-tipfloat {
   /* above every app layer, including the .unapi account popover and notification drawer at
      z-index 999999 */
   z-index: 2147483647; width: max-content; max-width: 280px;
-  background: #393939; color: #f4f4f4; border: none; border-radius: var(--tt-radius-control);
+  background: var(--tt-dark-window); color: var(--tt-dark-text); border: none; border-radius: var(--tt-radius-control);
   padding: 9px 12px; font-size: var(--tt-text-meta); font-weight: 400; line-height: 1.45;
   text-transform: none; letter-spacing: normal; white-space: pre-line; text-align: left;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .55); pointer-events: none;
+  box-shadow: var(--tt-dark-elev-2); pointer-events: none;
 }
 /* its arrow rides --tt-tip-ax (set by header.js) so it stays over the anchor even when the
    clamped bubble shifts off-centre at the viewport edge */
@@ -148,14 +149,14 @@ html.tt-popups-on #tt-tipfloat::before {
   content: ""; position: absolute; left: var(--tt-tip-ax, 50%); top: -6px; transform: translateX(-50%);
   width: 0; height: 0;
   border-style: solid; border-width: 0 6px 6px 6px;
-  border-color: transparent transparent #393939 transparent;
+  border-color: transparent transparent var(--tt-dark-window) transparent;
   pointer-events: none;
 }
 /* flipped above the anchor (header.js sets the class at the bottom edge), so the arrow points down */
 html.tt-popups-on #tt-tipfloat.tt-tip-above::before {
   top: auto; bottom: -6px;
   border-width: 6px 6px 0 6px;
-  border-color: #393939 transparent transparent transparent;
+  border-color: var(--tt-dark-window) transparent transparent transparent;
 }
 /* A short fade on open and none on close: the pointer is already waiting for the bubble, and it
    should be gone the moment it is not wanted. Going from display:none to block restarts the
@@ -165,9 +166,9 @@ html.tt-popups-on #tt-tipfloat.tt-tip-above::before {
 }
 html.tt-header-on .tooltipster-base .tooltipster-box,
 html.tt-header-on .ui-tooltip {
-  background: #393939 !important; color: #f4f4f4 !important; border: none !important;
+  background: var(--tt-dark-window) !important; color: var(--tt-dark-text) !important; border: none !important;
   border-radius: var(--tt-radius-control) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .55) !important;
+  box-shadow: var(--tt-dark-elev-2) !important;
 }
 html.tt-header-on .tooltipster-base .tooltipster-arrow { display: none !important; }   /* the arrow draws tinted edges = lines */
 
@@ -219,7 +220,7 @@ html.tt-header-on #tt-island .tt-isl-chip {
   display: inline-flex; align-items: center; white-space: nowrap;
   padding: 3px 11px;                             /* S tier: meta text + 3px pads ≈ 22px chip */
   border-radius: var(--tt-radius-pill);
-  background: rgba(128, 128, 128, .18); color: #e6e6e6;
+  background: var(--tt-chip); color: var(--tt-dark-text);
   font-size: var(--tt-text-meta); font-weight: 600; line-height: 1.4;
 }
 /* the dot is optional: text-only chips (uptime, OS) carry no .tt-isl-dot and the symmetric
@@ -240,8 +241,8 @@ html.tt-header-on #tt-island .tt-isl-fill { display: block; height: 100%; }
 /* a short label before the array, RAM and CPU bars tells the three apart; the % text stays right
    of the bar and the tooltip has the detail */
 html.tt-header-on #tt-island .tt-isl-lead {
-  flex: 0 0 auto; margin-right: 6px; font-size: var(--tt-text-meta); font-weight: 700;
-  letter-spacing: .4px; opacity: .72; text-transform: uppercase;
+  flex: 0 0 auto; margin-right: 6px; font-size: var(--tt-text-meta); font-weight: 600;
+  color: var(--tt-dark-text-chip);
 }
 /* the network up/down chip toggles bit and byte on click; its two segments sit side by side */
 html.tt-header-on #tt-island .tt-isl-net { cursor: pointer; }
@@ -302,7 +303,7 @@ html.tt-header-on.tt-usage-isl #menu .usage-bar { display: none !important; }
    its left edge flush with the first menu tab below (the measured shared alignment anchor) */
 html.tt-header-on #tt-brand {
   display: inline-flex; align-items: center; gap: 10px;
-  font-size: 30px; font-weight: 650; color: #f4f4f4; letter-spacing: .3px;
+  font-size: 30px; font-weight: 650; color: var(--tt-dark-text); letter-spacing: .3px;
   /* -8px for #header's own left offset, so the brand lines up with the tabs */
   margin-left: calc(var(--tt-align-left, 15px) - 8px);
   margin-right: 14px; order: 0;   /* leftmost on the #header flex row (island 2, version chip 3) */
@@ -315,12 +316,12 @@ html.tt-header-on #tt-brand .tt-brand-logo {
 /* the native version dropdown trigger stays FUNCTIONAL, dressed as an S-tier chip */
 html.tt-header-on unraid-header-os-version span[id^="reka-menu-trigger"] {
   display: inline-flex; align-items: center; white-space: nowrap; line-height: 1.4;
-  background: rgba(128, 128, 128, .18); color: var(--tt-header-ink, #cfcfcf);
+  background: var(--tt-chip); color: var(--tt-header-ink, #cfcfcf);
   border-radius: var(--tt-radius-pill); padding: var(--tt-sm-pad, 3px 11px);
   font-size: var(--tt-text-meta); font-weight: 600;
   /* no Tailwind ring or underline */
   outline: none !important; box-shadow: none !important; text-decoration: none !important;
-  transition: filter .12s;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-header-on unraid-header-os-version span[id^="reka-menu-trigger"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-header-on unraid-header-os-version span[id^="reka-menu-trigger"]:focus,
@@ -356,10 +357,10 @@ html.tt-header-on [data-tt-trig] {
   margin: 0 3px;
   background: var(--tt-rb-c, var(--tt-hdr-accent, #FCC419)) !important;   /* the rainbow slot colour header.js stamps, or the accent */
   border-radius: var(--tt-radius-pill);
-  color: var(--tt-rb-ct, var(--tt-hdr-accent-text, #161616)); transition: color .12s, filter .12s;
+  color: var(--tt-rb-ct, var(--tt-hdr-accent-text, #161616)); transition: color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-header-on [data-tt-trig]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
-html.tt-header-on.tt-header-rbneutral [data-tt-trig] { background: rgba(128, 128, 128, .18) !important; color: var(--tt-header-ink, #cfcfcf); }
+html.tt-header-on.tt-header-rbneutral [data-tt-trig] { background: var(--tt-chip) !important; color: var(--tt-header-ink, #cfcfcf); }
 html.tt-header-on.tt-header-rbneutral [data-tt-trig]:hover { background: var(--tt-rb-c, var(--tt-hdr-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-hdr-accent-text, #161616)); }
 /* glyphs at 16px, a notch above the 14px icon size; the colour is forced onto the svg so the
    native state tints cannot leak through */
@@ -370,7 +371,7 @@ html.tt-header-on [data-tt-trig] svg { width: 16px !important; height: 16px !imp
    like every other header button and the glyph takes the highest level's colour: alert, warning,
    or the bell's accent for a notice. The header stays dark on every theme, so the bell keeps the
    dark theme's inks on the light ones too. */
-html.tt-header-on [data-tt-trig="bell"] { position: relative; --tt-ink-min: 0.74; --tt-ink-max: 1; --tt-warn-ink: #ff832b; --tt-err-ink: #ff8389; }
+html.tt-header-on [data-tt-trig="bell"] { position: relative; --tt-ink-min: 0.74; --tt-ink-max: 1; --tt-warn-ink: oklch(0.78 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); }
 html.tt-header-on [data-tt-trig="bell"] [class*="absolute"] { display: none !important; }
 html.tt-header-on [data-tt-trig="bell"][data-tt-bell="alert"] { --tt-bell-c: var(--tt-err-ink, #ff8389); }
 html.tt-header-on [data-tt-trig="bell"][data-tt-bell="warning"] { --tt-bell-c: var(--tt-warn-ink, #ff832b); }
@@ -422,9 +423,9 @@ html.tt-header-on [data-tt-trig] :is(span, button, a):focus-visible {
    no frame, TowerTorch radius and an elevation shadow, like the ui-dialog and SweetAlert popups. Gated
    on tt-popups-on (master theming). */
 html.tt-popups-on .bg-popover {
-  background: #1a1a1a !important; color: #e6e6e6 !important; padding: 6px !important;
+  background: var(--tt-dark-window) !important; color: var(--tt-dark-text) !important; padding: 6px !important;
   border: none !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .6) !important;
+  box-shadow: var(--tt-dark-elev-2) !important;
 }
 /* dim + blur backdrop behind the bell/burger menu (header.js ttPopoverDim injects #tt-pop-dim) */
 #tt-pop-dim { position: fixed; inset: 0; background: var(--tt-backdrop-dim, rgba(0, 0, 0, .55)); backdrop-filter: var(--tt-backdrop-blur, blur(5px)); -webkit-backdrop-filter: var(--tt-backdrop-blur, blur(5px)); }
@@ -449,20 +450,20 @@ html.tt-popups-on .bg-popover [aria-selected="true"] *,
 html.tt-popups-on .bg-popover [class*="gradient"] {
   background-image: none !important;
 }
-/* the "API offline" warning row as a calm red tint without a frame; covers the first-child box
+/* the "API offline" warning row as the fault's wash without a frame; covers the first-child box
    and any red or orange bordered alert node */
 html.tt-popups-on .bg-popover li:first-child:has(> div),
 html.tt-popups-on .bg-popover [role="alert"],
 html.tt-popups-on .bg-popover [class*="border-red"],
 html.tt-popups-on .bg-popover [class*="border-orange"],
 html.tt-popups-on .bg-popover [class*="ring-red"] {
-  background: rgba(217, 67, 63, .16) !important; background-image: none !important;
+  background: var(--tt-err-wash) !important; background-image: none !important;
   border: none !important; box-shadow: none !important; outline: none !important; --tw-ring-shadow: 0 0 #0000 !important;
   border-radius: var(--tt-radius-control); padding: 8px 10px !important;
 }
 html.tt-popups-on .bg-popover li:first-child :is(.bg-red-500, [class*="bg-red"], [class*="bg-orange"]),
 html.tt-popups-on .bg-popover [role="alert"] :is([class*="bg-red"], [class*="bg-orange"]) {
-  background: transparent !important; background-image: none !important; color: #e0655f !important; font-weight: 600; border: none !important; box-shadow: none !important;
+  background: transparent !important; background-image: none !important; color: var(--tt-err-ink) !important; font-weight: 600; border: none !important; box-shadow: none !important;
 }
 
 /* Right-edge gutter. The right nav group (.nav-tile.right, justify-content:flex-end) packs to the
@@ -542,7 +543,7 @@ html.tt-header-on #menu .nav-item.tt-iconproxy .tt-proxy-ghost {
   background: var(--tt-hdr-accent, #FCC419); border-radius: var(--tt-radius-pill);
   color: var(--tt-hdr-accent-text, #161616); visibility: hidden;
 }
-html.tt-header-on.tt-header-rbneutral #menu .nav-item.tt-iconproxy .tt-proxy-ghost { background: rgba(128, 128, 128, .18); color: var(--tt-header-ink, #cfcfcf); }
+html.tt-header-on.tt-header-rbneutral #menu .nav-item.tt-iconproxy .tt-proxy-ghost { background: var(--tt-chip); color: var(--tt-header-ink, #cfcfcf); }
 html.tt-header-on #menu .nav-item.tt-iconproxy .tt-proxy-ghost svg { width: 16px; height: 16px; color: inherit; fill: currentColor; }
 /* arrange mode: the ghost takes the adopted trigger's slot instead of sitting beside it, so the row
    keeps its width and the right tile never wraps onto a second line */
@@ -555,7 +556,7 @@ html.tt-header-on #menu .usage-bar {
   height: var(--tt-md-h, 30px) !important; line-height: var(--tt-md-h, 30px) !important; width: 130px !important;
   padding: 3px !important; margin: 0 10px !important;
   border-radius: var(--tt-radius-pill) !important;
-  background: rgba(128, 128, 128, .18) !important;
+  background: var(--tt-chip) !important;
   box-shadow: none !important; border: none !important;
   overflow: hidden;   /* the track clips the slosh that runs past a full meter's end */
 }
@@ -577,19 +578,21 @@ html.tt-popups-on:not(.Theme--sidebar) #menu .nav-tile.right { position: relativ
 html.tt-popups-on:not(.Theme--sidebar) #guiSearchBoxSpan {
   position: absolute !important; top: calc(100% + 8px) !important; right: 0 !important; left: auto !important;
   width: min(92vw, 360px) !important; max-width: 92vw !important; margin: 0 !important; box-sizing: border-box !important;
-  padding: 6px !important; background: #1a1a1a !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .4) !important;
+  padding: 6px !important; background: var(--tt-dark-window) !important; border-radius: var(--tt-radius-card) !important;
+  box-shadow: var(--tt-dark-elev-2) !important;
   z-index: 10050 !important;
 }
 html.tt-popups-on:not(.Theme--sidebar) #guiSearchBox {
   width: 100% !important; max-width: 100% !important;
   height: 40px !important; padding: 0 14px 0 calc(2.4rem + 10px) !important;   /* the native 2.4rem holds the magnifier glyph (#guiSearchBoxSpan:after, left:1.5rem), and the panel's padding moves it in */
   border: none !important; border-radius: var(--tt-radius-control) !important;
-  background: #2e2e2e !important; color: #eaeaea !important; font-size: var(--tt-md-fs) !important;
-  box-shadow: none !important; outline: none !important;
+  background: var(--tt-field-rest) !important; color: var(--tt-dark-text) !important; font-size: var(--tt-md-fs) !important;
+  box-shadow: var(--tt-field-sink) !important; outline: none !important;
 }
+html.tt-popups-on:not(.Theme--sidebar) #guiSearchBox:hover { background: var(--tt-field-hover) !important; }
+html.tt-popups-on:not(.Theme--sidebar) #guiSearchBox:focus { background: var(--tt-field-focus) !important; }
 html.tt-popups-on:not(.Theme--sidebar) #guiSearchBox::placeholder { color: var(--tt-field-placeholder, #c6c6c6) !important; opacity: 1 !important; }
-html.tt-popups-on:not(.Theme--sidebar) #guiSearchBoxSpan:after { color: #8a8a8a !important; }
+html.tt-popups-on:not(.Theme--sidebar) #guiSearchBoxSpan:after { color: var(--tt-dark-text-dim) !important; }
 html.tt-popups-on:not(.Theme--sidebar) #guiSearchBoxSpan .awesomplete { width: 100% !important; }
 @media (min-width: 768px) {
   /* keep every util icon and the user menu visible while searching; !important beats gui_search's
@@ -606,7 +609,7 @@ html.tt-popups-on:not(.Theme--sidebar) #guiSearchBoxSpan .awesomplete { width: 1
    look (dark surface, no border, TowerTorch radius, elevation), and the active item and the matched <mark>
    take the colour mode. */
 html.tt-header-on .awesomplete > ul {
-  background: var(--tt-surface-window, #242424) !important; border: none !important; box-shadow: 0 14px 40px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .4) !important;
+  background: var(--tt-surface-window, #242424) !important; border: none !important; box-shadow: var(--tt-elev-2) !important;
   border-radius: var(--tt-radius-card) !important; margin-top: 6px !important; padding: 4px !important; color: var(--tt-text, #e6e6e6) !important;
 }
 html.tt-header-on .awesomplete > ul::before { display: none !important; }   /* no pointer triangle, which is drawn with border lines */
@@ -618,6 +621,7 @@ html.tt-header-on .awesomplete > ul > li:hover,
 html.tt-header-on .awesomplete > ul > li[aria-selected="true"] {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
 }
+html.tt-header-on .awesomplete > ul > li[aria-selected="true"] { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo); }
 html.tt-header-on .awesomplete mark, html.tt-header-on .awesomplete > ul > li mark {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; border-radius: calc(var(--tt-radius-control) / 4);
 }
@@ -627,8 +631,8 @@ html.tt-header-on .awesomplete mark, html.tt-header-on .awesomplete > ul > li ma
    window) and SweetAlert confirmations. The content is often an iframe out of reach, so this
    styles the window: surface, title bar, buttons, separated by fill and shadow rather than lines. */
 html.tt-popups-on .ui-dialog {
-  background: #1a1a1a !important; border: none !important; border-radius: var(--tt-radius-card) !important;   /* the dark frame of the update window, with the content in a lighter #2e2e2e card */
-  box-shadow: var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38)) !important; padding: 0 !important; overflow: hidden;
+  background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;   /* the window step of the update window, with the content in a card a step under it */
+  box-shadow: var(--tt-dark-elev-2) !important; padding: 0 !important; overflow: hidden;
   /* caps the native inline width so a dialog such as Feedback reads as a card; the iframe content wraps */
   max-width: min(92vw, 720px) !important;
 }
@@ -643,7 +647,7 @@ html.tt-popups-on .ui-dialog .ui-dialog-titlebar {
    (iframe#myIframe) inside .ui-dialog. docker.js makes its title a full-width bar; here it becomes
    the centred accent pill of the sweet-alert.nchan title. ttPopIframes themes the iframe body. */
 html.tt-popups-on .ui-dialog:has(iframe#myIframe) .ui-dialog-titlebar {
-  justify-content: center !important; background: #0f0f0f !important; border: none !important; padding: 12px 0 4px !important;
+  justify-content: center !important; background: var(--tt-surface-window-deep) !important; border: none !important; padding: 12px 0 4px !important;
 }
 html.tt-popups-on .ui-dialog:has(iframe#myIframe) .ui-dialog-title {
   flex: 0 0 auto !important; width: fit-content !important; float: none !important; text-align: center !important;
@@ -651,7 +655,7 @@ html.tt-popups-on .ui-dialog:has(iframe#myIframe) .ui-dialog-title {
   height: 44px !important; display: inline-flex !important; align-items: center !important; border-radius: var(--tt-radius-pill) !important;
   padding: 0 24px !important; font-size: var(--tt-text-title) !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .7px !important; margin: 0 auto !important;
 }
-html.tt-popups-on .ui-dialog:has(iframe#myIframe) { background: #0f0f0f !important; }
+html.tt-popups-on .ui-dialog:has(iframe#myIframe) { background: var(--tt-surface-window-deep) !important; }
 html.tt-popups-on .ui-dialog .ui-dialog-title {
   /* a full-width 40px title bar like the update window's; flex:1 rather than width:100% keeps the
      close X in its slot */
@@ -698,11 +702,11 @@ html.tt-popups-on .sweet-alert pre h3 {
 /* ShipLog's changelog renders each entry's headline as a 28px <h1>, so it becomes a compact, brighter
    subheading */
 html.tt-popups-on .sweet-alert pre h1 {
-  font-size: var(--tt-text-title) !important; font-weight: 700 !important; color: #f0f0f0 !important;
+  font-size: var(--tt-text-title) !important; font-weight: 600 !important; color: var(--tt-dark-text) !important;
   margin: 2px 0 6px !important; line-height: 1.4 !important; letter-spacing: normal !important;
 }
 html.tt-popups-on .sweet-alert pre ul { margin: 0 0 6px !important; padding-left: 20px !important; }
-html.tt-popups-on .sweet-alert pre li { color: #d6d6d6 !important; margin: 3px 0 !important; line-height: 1.5; }
+html.tt-popups-on .sweet-alert pre li { color: var(--tt-dark-text-chip) !important; margin: 3px 0 !important; line-height: 1.5; }
 /* The plugin install and update and the container update windows are .sweet-alert.nchan and stream
    a raw log, ASCII banner included, into a <pre>. The changelog rules above render markdown and
    would collapse the banner, but the ShipLog changelog window is .nchan too and holds parsed
@@ -716,8 +720,8 @@ html.tt-popups-on .sweet-alert.nchan pre:not(:has(h3)):not(:has(ul)) {
      word such as a digest. */
   white-space: pre-wrap !important; overflow-wrap: anywhere !important; text-align: left !important;
   font-family: Consolas, "SFMono-Regular", ui-monospace, monospace !important;
-  font-size: var(--tt-text-meta) !important; line-height: 1.35 !important; color: #d6d6d6 !important;
-  background: #2e2e2e !important; border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-elev-1, 0 1px 4px rgba(0, 0, 0, .35)) !important;   /* the log sits in a lighter card on the dark frame */
+  font-size: var(--tt-text-meta) !important; line-height: 1.35 !important; color: var(--tt-dark-text-chip) !important;
+  background: var(--tt-dark-base) !important; border: none !important; border-radius: var(--tt-radius-nested) !important; box-shadow: none !important;   /* the log lies in the deepest step, sunk into the window */
   padding: 12px 14px !important; max-height: 60vh; overflow: auto;
 }
 /* TowerTorch stamps .nchan on any .sweet-alert with a <pre> (System Information, changelog, container
@@ -742,7 +746,7 @@ html.tt-popups-on .sweet-alert.nchan { display: flex !important; flex-direction:
 html.tt-popups-on .sweet-alert.nchan .sa-button-container {
   order: 999 !important;   /* last in the flex column, even when Unraid streams more step cards after it */
   margin-top: auto !important; position: relative; z-index: 3 !important;
-  background: #202020 !important; padding: 12px 0 2px !important;
+  background: var(--tt-dark-window) !important; padding: 12px 0 2px !important;
 }
 /* The lock, for the streaming windows only. header.js stamps .nchan on any .sweet-alert with a
    <pre>, System Information and the ShipLog changelog included, and those hug their content. The
@@ -760,12 +764,12 @@ html.tt-popups-on .sweet-alert.nchan:is(:has(#swaltext), .tt-nchan-loading, .tt-
   position: sticky !important; top: 0 !important; z-index: 4 !important;
   /* the badge is opaque but its 14px bottom margin is not, so the window colour is extended across
      the gap without touching the badge's fill */
-  box-shadow: 0 14px 0 #1a1a1a !important;
+  box-shadow: 0 14px 0 var(--tt-dark-window) !important;
 }
 html.tt-popups-on .sweet-alert.nchan:is(:has(#swaltext), .tt-nchan-loading, .tt-nchan-done):not(.hideSweetAlert) .sa-button-container {
   flex: 0 0 auto !important; margin-top: 0 !important;
   position: sticky !important; bottom: 0 !important;
-  background: #1a1a1a !important;   /* the frame's shade, so it reads as no footer bar at all */
+  background: var(--tt-dark-window) !important;   /* the frame's shade, so it reads as no footer bar at all */
   align-items: center !important; flex-wrap: nowrap !important; min-height: var(--tt-lgb-h, 36px) !important;
 }
 /* the spinner rides in that row; keep it in flow and vertically centred so it can never wrap to its own line */
@@ -776,10 +780,11 @@ html.tt-popups-on .sweet-alert.nchan:is(:has(#swaltext), .tt-nchan-loading, .tt-
 html.tt-popups-on .sweet-alert.nchan > p,
 html.tt-popups-on .sweet-alert.nchan > pre,
 html.tt-popups-on .sweet-alert.nchan > fieldset { order: 1 !important; }
-/* the ShipLog changelog's markdown <pre> gets the same lighter #2e2e2e card as every other window */
+/* the ShipLog changelog's markdown <pre> gets the same card a step under the window as every
+   other window */
 html.tt-popups-on .sweet-alert.nchan pre#swalbody:has(h3),
 html.tt-popups-on .sweet-alert.nchan pre#swalbody:has(ul) {
-  background: #2e2e2e !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-elev-1, 0 1px 4px rgba(0, 0, 0, .35)) !important; padding: 12px 14px !important;
+  background: var(--tt-dark-1) !important; border-radius: var(--tt-radius-nested) !important; box-shadow: none !important; padding: 12px 14px !important;
 }
 /* In the 95vh streaming window a long log would squeeze the title (a shrinkable flex item), so it
    is pinned. SweetAlert's p { margin: 0 -20px } cancels the window padding, which would make the
@@ -793,8 +798,8 @@ html.tt-popups-on .sweet-alert.nchan pre#swaltext { background: transparent !imp
 /* the container update groups its steps in <fieldset>s (Lade Image, Stoppe Container, ...), shown
    as cards with an accent legend badge like the Tools page install log */
 html.tt-popups-on .sweet-alert.nchan fieldset {
-  background: #2e2e2e !important; border: none !important; border-radius: var(--tt-radius-control) !important;
-  margin: 0 0 12px !important; padding: 10px 12px !important; text-align: left !important; box-shadow: var(--tt-elev-1, 0 1px 4px rgba(0, 0, 0, .35)) !important;   /* a lighter step card on the dark frame */
+  background: var(--tt-dark-1) !important; border: none !important; border-radius: var(--tt-radius-nested) !important;
+  margin: 0 0 12px !important; padding: 10px 12px !important; text-align: left !important; box-shadow: none !important;   /* a step card a step under the window */
 }
 html.tt-popups-on .sweet-alert.nchan fieldset > legend {
   /* --tt-rb-c is the per-badge colour header.js paintPopups() stamps, so the step badges rotate
@@ -830,7 +835,7 @@ html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader.tt-nchan-check { gap: 0; }
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg { width: 26px; height: 26px; overflow: visible; display: block; }
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg .tt-ck-c { fill: var(--tt-ok, #6fdc8c); stroke: none; opacity: 1; }   /* a filled green badge rather than an outline ring */
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg .tt-ck-p {
-  fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  fill: none; stroke: var(--tt-ok-fg, #161616); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 22; stroke-dashoffset: 22; animation: tt-ck-draw .34s ease .04s forwards;
 }
 @keyframes tt-ck-draw { to { stroke-dashoffset: 0; } }
@@ -874,30 +879,32 @@ html.tt-popups-on .ui-dialog .ui-dialog-titlebar-close {
 html.tt-popups-on .ui-dialog .ui-dialog-titlebar-close:hover { opacity: 1; }
 html.tt-popups-on .ui-dialog .ui-widget-content,
 html.tt-popups-on .ui-dialog .ui-dialog-content {
-  background: #1a1a1a !important; border: none !important; color: #d6d6d6 !important;   /* the frame colour; in iframe windows ttPopIframes themes the iframe body */
+  background: var(--tt-dark-window) !important; border: none !important; color: var(--tt-dark-text) !important;   /* the frame colour; in iframe windows ttPopIframes themes the iframe body */
 }
 /* Content that is neither an iframe nor a form (info table, plugin log, allocations, Browse tree)
-   sits in a lighter #2e2e2e card inset to the title width, as in the update window. Form dialogs
-   such as "Konfiguration hinzufügen" get no card, since the fields carry their own structure. */
+   sits in a card a step under the window, inset to the title width, as in the update window. Form
+   dialogs such as "Konfiguration hinzufügen" get no card, since the fields carry their own
+   structure. */
 html.tt-popups-on .ui-dialog:not(:has(iframe)):not(:has(input)):not(:has(select)):not(:has(textarea)) .ui-dialog-content {
-  background: #2e2e2e !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-elev-1, 0 1px 4px rgba(0, 0, 0, .35)) !important;
+  background: var(--tt-dark-1) !important; border-radius: var(--tt-radius-nested) !important; box-shadow: none !important;
   margin: 0 18px 6px !important; padding: 12px 14px !important;
 }
 /* dialog buttons: lg size, centred */
 html.tt-popups-on .ui-dialog .ui-dialog-buttonpane {
-  background: #1a1a1a !important; border: none !important; margin: 0 !important; padding: 10px 18px 16px !important;
+  background: var(--tt-dark-window) !important; border: none !important; margin: 0 !important; padding: 10px 18px 16px !important;
   text-align: center !important; display: flex !important; justify-content: center !important; gap: 10px;
 }
 html.tt-popups-on .ui-dialog .ui-dialog-buttonpane .ui-dialog-buttonset { float: none !important; margin: 0 !important; display: inline-flex; gap: 10px; }
 html.tt-popups-on .ui-dialog .ui-dialog-buttonpane button,
 html.tt-popups-on .ui-dialog .ui-dialog-content button:not([class*="switch"]) {
-  border: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: none !important;
+  border: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616))) !important;
+  background-image: var(--tt-light-sheen) !important;
   height: var(--tt-lgb-h, 36px) !important; padding: 0 24px !important; font-size: var(--tt-lgb-fs) !important;
-  font-weight: 600 !important; text-transform: uppercase !important;
-  letter-spacing: .6px !important; cursor: pointer; transition: filter .12s;
+  font-weight: 600 !important; text-transform: none !important;
+  letter-spacing: normal !important; cursor: pointer; transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
-html.tt-popups-on .ui-dialog .ui-dialog-buttonpane button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-popups-on .ui-dialog .ui-dialog-buttonpane button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
 /* the page behind a popup dims and blurs through the shared backdrop tokens, like the bell menu */
 html.tt-popups-on .ui-widget-overlay,
 html.tt-popups-on .sweet-overlay {
@@ -909,24 +916,24 @@ html.tt-popups-on .sweet-overlay {
 html.tt-popups-on .sweet-alert,
 html.tt-popups-on .sweet-alert pre,
 html.tt-popups-on .sweet-alert.nchan pre,
-html.tt-popups-on .ui-dialog .ui-dialog-content { scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+html.tt-popups-on .ui-dialog .ui-dialog-content { scrollbar-width: thin; scrollbar-color: var(--tt-dark-3) transparent; }
 html.tt-popups-on .sweet-alert::-webkit-scrollbar,
 html.tt-popups-on .sweet-alert pre::-webkit-scrollbar,
 html.tt-popups-on .ui-dialog .ui-dialog-content::-webkit-scrollbar { width: 12px; }
 html.tt-popups-on .sweet-alert::-webkit-scrollbar-thumb,
 html.tt-popups-on .sweet-alert pre::-webkit-scrollbar-thumb,
 html.tt-popups-on .ui-dialog .ui-dialog-content::-webkit-scrollbar-thumb {
-  background: #4a4a4a; border-radius: var(--tt-radius-pill); border: 3px solid transparent; background-clip: padding-box;
+  background: var(--tt-dark-3); border-radius: var(--tt-radius-pill); border: 3px solid transparent; background-clip: padding-box;
 }
 html.tt-popups-on .sweet-alert::-webkit-scrollbar-thumb:hover,
-html.tt-popups-on .sweet-alert pre::-webkit-scrollbar-thumb:hover { background: #5e5e5e; background-clip: padding-box; }
+html.tt-popups-on .sweet-alert pre::-webkit-scrollbar-thumb:hover { background: var(--tt-hover-raised-dark); background-clip: padding-box; }
 html.tt-popups-on .sweet-alert::-webkit-scrollbar-track,
 html.tt-popups-on .sweet-alert pre::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
 /* SweetAlert confirmations (start/stop/remove dialogs) */
 html.tt-popups-on .sweet-alert {
-  background: #1a1a1a !important; border: none !important; border-radius: var(--tt-radius-card) !important;   /* the dark frame; the content sits in a lighter card */
-  /* the frame stays the darkest layer so the cards read as raised; no ring, a small soft shadow */
-  box-shadow: var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38)) !important;
+  background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;
+  /* the window step, dark on every theme; no ring, a soft float shadow */
+  box-shadow: var(--tt-dark-elev-2) !important;
 }
 /* SweetAlert1 sets margin-top to half the dialog's height at open time, so content that grows
    afterwards (the OS update check result, for one) pushes the top above the viewport. A transform
@@ -941,10 +948,10 @@ html.tt-popups-on .sweet-alert {
    badges, buttons, the log <pre>, the step fieldsets and the tt-nchan status badge keep their
    own fills. */
 html.tt-popups-on .sweet-alert.nchan,
-html.tt-popups-on .sweet-alert:has(pre) { background: #1a1a1a !important; }
+html.tt-popups-on .sweet-alert:has(pre) { background: var(--tt-dark-window) !important; }
 html.tt-popups-on .sweet-alert.nchan *:not(h2):not(button):not(pre):not(fieldset):not(legend):not(.sa-icon):not([class*="badge"]):not([class*="chip"]):not([class*="tt-nchan"]),
 html.tt-popups-on .sweet-alert:has(pre) *:not(h2):not(button):not(pre):not(fieldset):not(legend):not(.sa-icon):not([class*="badge"]):not([class*="chip"]):not([class*="tt-nchan"]) { background-color: transparent !important; box-shadow: none !important; border: none !important; }
-html.tt-popups-on .sweet-alert p, html.tt-popups-on .sweet-alert .sa-text { color: #bdbdbd !important; }
+html.tt-popups-on .sweet-alert p, html.tt-popups-on .sweet-alert .sa-text { color: var(--tt-dark-text-chip) !important; }
 html.tt-popups-on .sweet-alert hr { display: none !important; }
 /* the button row is a centred flex row, since a block-level button ignores text-align */
 html.tt-popups-on .sweet-alert .sa-button-container,
@@ -957,12 +964,17 @@ html.tt-popups-on .sweet-alert .sa-button-container button {
   border: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: none !important;
   display: inline-flex !important; align-items: center; float: none !important;
   height: var(--tt-lgb-h, 36px) !important; padding: 0 24px !important; font-size: var(--tt-lgb-fs) !important;
-  font-weight: 600 !important; text-transform: uppercase !important;
-  letter-spacing: .6px !important; transition: filter .12s; margin: 0 !important;   /* the flex gap spaces them; a one-sided margin would skew the centring */
+  font-weight: 600 !important; text-transform: none !important;
+  letter-spacing: normal !important; transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease); margin: 0 !important;   /* the flex gap spaces them; a one-sided margin would skew the centring */
 }
-html.tt-popups-on .sweet-alert button.confirm { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616))) !important; }   /* --tt-rb-c is this window's rotating slot from paintPopups() */
-html.tt-popups-on .sweet-alert button.cancel { background: #2e2e2e !important; color: #e6e6e6 !important; }
+/* --tt-rb-c is this window's rotating slot from paintPopups() */
+html.tt-popups-on .sweet-alert button.confirm {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616))) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
+}
+html.tt-popups-on .sweet-alert button.cancel { background: var(--tt-dark-3) !important; color: var(--tt-dark-text) !important; }
 html.tt-popups-on .sweet-alert .sa-button-container button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-popups-on .sweet-alert .sa-button-container button.confirm:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
 /* SweetAlert1 reuses one dialog node, so the "Bist du sicher?" step leaves a button.cancel that
    Unraid hides inline once the stream finishes. The inline-flex !important above would show it
    again between the status badge and Fertig; the attribute selector restores the native hide. */
@@ -991,15 +1003,16 @@ html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) h2 {
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) > p {
   margin: 0 !important; padding: 6px 14px 4px !important; box-sizing: border-box; max-height: calc(92vh - 110px); overflow-y: auto;
   background: none !important; box-shadow: none !important;
-  color: #e6e6e6 !important; font-size: var(--tt-text-subline) !important; font-weight: 400 !important; text-align: start !important; overflow-wrap: anywhere;
+  color: var(--tt-dark-text) !important; font-size: var(--tt-text-subline) !important; font-weight: 400 !important; text-align: start !important; overflow-wrap: anywhere;
 }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) fieldset { margin: 0 !important; padding: 0 !important; border: none !important; }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) fieldset input {
   width: 100% !important; box-sizing: border-box !important; height: auto !important; margin: 10px 0 0 !important; padding: 7px 10px !important;
-  background: #2e2e2e !important; color: #e6e6e6 !important; border: none !important; border-radius: var(--tt-radius-control) !important;
-  box-shadow: none !important; outline: none !important; font-size: var(--tt-text-subline) !important; line-height: 1.4 !important;
+  background: var(--tt-field-rest) !important; color: var(--tt-dark-text) !important; border: none !important; border-radius: var(--tt-radius-control) !important;
+  box-shadow: var(--tt-field-sink) !important; outline: none !important; font-size: var(--tt-text-subline) !important; line-height: 1.4 !important;
 }
-html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) fieldset input:focus { background: #383838 !important; }
+html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) fieldset input:hover { background: var(--tt-field-hover) !important; }
+html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) fieldset input:focus { background: var(--tt-field-focus) !important; }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container {
   justify-content: flex-end !important; gap: 8px; margin: 0 !important; padding: 10px 0 0 !important;
 }
@@ -1007,21 +1020,22 @@ html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-c
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button {
   min-width: 96px; height: auto !important; min-height: 32px; padding: 6px 14px !important; justify-content: center;
   font-size: var(--tt-text-meta) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important;
-  transition: background-color .12s, color .12s;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
-html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button.cancel { order: 1; background: #2e2e2e !important; color: #e6e6e6 !important; }
+html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button.cancel { order: 1; background: var(--tt-dark-3) !important; color: var(--tt-dark-text) !important; }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button.cancel:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616))) !important; box-shadow: none !important;
 }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button.confirm:hover {
-  background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) 85%, #e6e6e6) !important; box-shadow: none !important;
+  background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))) 85%, var(--tt-dark-text)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) .sa-button-container button:focus-visible {
   outline: none !important; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important;
 }
 /* The close badge keeps its dark-window colours on a light theme, where the tokens it reads turn
    light; it is shown on a confirmation only, since the node also serves the streaming windows. */
-html.tt-popups-on .sweet-alert > .tt-win-x { background: #2e2e2e; color: #e6e6e6; }
+html.tt-popups-on .sweet-alert > .tt-win-x { background: var(--tt-dark-3); color: var(--tt-dark-text); }
 html.tt-popups-on .sweet-alert > .tt-win-x:hover { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616))); }
 .sweet-alert > .tt-win-x { display: none; }
 html.tt-popups-on .sweet-alert:not(.nchan, .tt-only-loader):not(:has(pre)) > .tt-win-x { display: inline-flex; }
@@ -1062,7 +1076,7 @@ html.tt-popups-on .sweet-alert.hideSweetAlert {
    the same dark surface and TowerTorch pill buttons; the .swal-modal prefix beats the plugin's own button
    rules. */
 html.tt-popups-on .swal-overlay { background: var(--tt-backdrop-dim, rgba(0, 0, 0, .55)) !important; backdrop-filter: var(--tt-backdrop-blur, blur(5px)) !important; -webkit-backdrop-filter: var(--tt-backdrop-blur, blur(5px)) !important; }
-html.tt-popups-on .swal-modal { background: #1a1a1a !important; border: none !important; border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38)) !important; padding: 18px !important; }   /* frame and soft shadow as in the update window */
+html.tt-popups-on .swal-modal { background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-dark-elev-2) !important; padding: 18px !important; }   /* frame and soft shadow as in the update window */
 html.tt-popups-on .swal-modal .swal-icon { display: none !important; }   /* no native icon ring; the accent title bar carries the identity */
 /* a full-width 40px accent title bar, as in the update window */
 html.tt-popups-on .swal-modal .swal-title {
@@ -1072,21 +1086,21 @@ html.tt-popups-on .swal-modal .swal-title {
   background: var(--tt-rbaccent, var(--tt-hdr-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-hdr-accent-text, #161616)) !important;
   font-size: var(--tt-lgb-fs) !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .6px !important;
 }
-/* the body text sits in a lighter #2e2e2e card */
+/* the body text sits in a card a step under the window */
 html.tt-popups-on .swal-modal .swal-text {
-  color: #d6d6d6 !important; text-align: center !important;
-  background: #2e2e2e !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-elev-1, 0 1px 4px rgba(0, 0, 0, .35)) !important;
+  color: var(--tt-dark-text) !important; text-align: center !important;
+  background: var(--tt-dark-1) !important; border-radius: var(--tt-radius-nested) !important; box-shadow: none !important;
   padding: 12px 14px !important; margin: 0 0 14px !important;
 }
 html.tt-popups-on .swal-modal .swal-footer { text-align: center !important; margin: 0 !important; padding: 0 !important; }
 html.tt-popups-on .swal-modal .swal-button {
-  border: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important;
+  border: none !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important; border-radius: var(--tt-radius-pill) !important;
   height: var(--tt-lgb-h, 36px); padding: 0 24px !important; font-size: var(--tt-lgb-fs) !important;
-  font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .6px !important;
-  cursor: pointer; transition: filter .12s;
-  background: var(--tt-hdr-accent, #FCC419) !important; background-image: none !important; color: var(--tt-hdr-accent-text, #161616) !important;
+  font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
+  cursor: pointer; transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
+  background: var(--tt-hdr-accent, #FCC419) !important; background-image: var(--tt-light-sheen) !important; color: var(--tt-hdr-accent-text, #161616) !important;
 }
-html.tt-popups-on .swal-modal .swal-button--cancel { background: #2e2e2e !important; color: #e6e6e6 !important; }
+html.tt-popups-on .swal-modal .swal-button--cancel { background: var(--tt-dark-3) !important; color: var(--tt-dark-text) !important; box-shadow: none !important; }
 html.tt-popups-on .swal-modal .swal-button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-popups-on .swal-modal .swal-button:focus { box-shadow: none !important; outline: none !important; }
 
@@ -1122,9 +1136,9 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background:not(.top-1\/2) {
 }
 /* Wider list gutters and taller rows. The card list lines up with the header controls at a 12px
    inset, and a thin scrollbar keeps the right edge close. */
-html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll { padding-left: 12px !important; padding-right: 8px !important; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll { padding-left: 12px !important; padding-right: 8px !important; scrollbar-width: thin; scrollbar-color: var(--tt-scrollbar-thumb) transparent; }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll::-webkit-scrollbar { width: 6px; }
-html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: var(--tt-radius-pill); }
+html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll::-webkit-scrollbar-thumb { background: var(--tt-scrollbar-thumb); border-radius: var(--tt-radius-pill); }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background .overflow-y-scroll::-webkit-scrollbar-track { background: transparent; }
 /* the heading badge sits 4px in on an ml-1 wrapper; pull it back in line with the tabs, filters and cards */
 html.tt-popups-on .unapi div.fixed.z-50.bg-background h2 { margin-left: -4px !important; }
@@ -1136,13 +1150,13 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background h2 {
   border-radius: var(--tt-radius-pill) !important; padding: var(--tt-sec-pad) !important; min-height: var(--tt-sec-h) !important; line-height: 1.2 !important;
   font-size: var(--tt-sec-fs) !important; font-weight: var(--tt-sec-fw) !important; text-transform: uppercase; letter-spacing: var(--tt-sec-ls) !important;
 }
-/* The close control is the square icon badge every TowerTorch window has in its corner: the chip grey at
-   rest, the colour chain under the pointer. The selector outweighs the 30px floor further down that
-   every button in a reka dialog gets. */
+/* The close control is the square icon badge every TowerTorch window has in its corner: the raised
+   step at rest, the colour chain under the pointer. The selector outweighs the 30px floor further
+   down that every button in a reka dialog gets. */
 html.tt-popups-on .unapi [id^="reka-dialog-content"] .tt-notif-x[role="button"] {
   width: var(--tt-icon-badge, 26px) !important; height: var(--tt-icon-badge, 26px) !important; min-height: 0 !important; padding: 0 !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important; opacity: 1 !important;
-  background: var(--tt-surface-chip) !important; color: var(--tt-ink-dim) !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip) !important;
 }
 html.tt-popups-on .unapi [id^="reka-dialog-content"] .tt-notif-x[role="button"]:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
@@ -1172,11 +1186,9 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background .tt-notif-actions {
 html.tt-popups-on .tt-notif-badge {
   text-decoration: none !important; font-weight: 600 !important; font-size: var(--tt-text-body) !important;
   border-radius: var(--tt-radius-pill) !important; padding: 7px 14px !important; line-height: 1 !important;
-  cursor: pointer; user-select: none; transition: background-color .12s, color .12s, filter .12s;
+  cursor: pointer; user-select: none; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .tt-notif-badge:hover { text-decoration: none !important; box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
-html.tt-popups-on .tt-notif-arch { background: #2a2a2a !important; color: #e6e6e6 !important; }
-html.tt-popups-on .tt-notif-arch:hover { background: var(--tt-hover-dark) !important; color: #fff !important; }
 /* The rest of the notification centre in TowerTorch style; the Tailwind hooks fail soft. */
 
 /* The top wrapper is h-full, but the drawer's height is auto with a max-height, so height:100%
@@ -1207,30 +1219,26 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background .shrink-0 > a[href*="Notif
   display: inline-flex !important; align-items: center; justify-content: center;
   border-radius: var(--tt-radius-pill) !important;
   min-height: 28px !important; height: 28px !important; padding: 0 12px !important; border: none !important;
-  font-size: var(--tt-text-meta) !important; font-weight: 600 !important; line-height: 1 !important; text-decoration: none !important; transition: filter .12s, opacity .12s;
+  font-size: var(--tt-text-meta) !important; font-weight: 600 !important; line-height: 1 !important; text-decoration: none !important; transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease), opacity var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
-/* The tabs and type filters carry the colour mode at rest (a rotated --tt-rb-c per badge in
-   rainbow mode, the accent otherwise). Inactive ones are dimmer, so the active one stands out. */
+/* The tabs and type filters rest on the raised step. The chosen one is filled with the colour mode
+   (a rotated --tt-rb-c per badge in rainbow mode, the accent otherwise) and catches the light, and
+   the others take their colour under the pointer. */
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"],
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed]:not(.tt-notif-badge) {
-  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; box-shadow: none !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip) !important; box-shadow: none !important;
 }
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"]:not([data-state="active"]),
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed="false"]:not(.tt-notif-badge) { opacity: .5; }
-/* the active badge is marked by full opacity, not by a ring */
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"]:is([data-state="active"], :hover),
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed]:not(.tt-notif-badge):is([aria-pressed="true"], :hover) {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
+}
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"][data-state="active"],
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed="true"]:not(.tt-notif-badge) { opacity: 1 !important; box-shadow: none !important; }
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"]:hover,
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed]:not(.tt-notif-badge):hover { opacity: 1 !important; box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
-/* in the reactive sub-mode the inactive tabs and filters rest on the neutral chip surface; the
-   active one keeps its colour and hover shows it */
-html.tt-popups-on.tt-header-rbneutral .unapi div.fixed.z-50.bg-background [role="tab"]:not([data-state="active"]):not(:hover),
-html.tt-popups-on.tt-header-rbneutral .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed="false"]:not(.tt-notif-badge):not(:hover) {
-  background: var(--tt-surface-chip) !important; color: var(--tt-ink-dim) !important; opacity: 1 !important;
-}
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed="true"]:not(.tt-notif-badge) { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo) !important; }
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="tab"][data-state="active"]:hover,
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [role="button"][aria-pressed="true"]:not(.tt-notif-badge):hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-light-halo) !important; }
 /* the gear is a neutral icon button that takes the colour mode on hover, like the archive and
    delete icons beside it */
-html.tt-popups-on .unapi div.fixed.z-50.bg-background .shrink-0 > a[href*="Notification"] { background: var(--tt-surface-chip) !important; color: var(--tt-ink-dim) !important; box-shadow: none !important; }
+html.tt-popups-on .unapi div.fixed.z-50.bg-background .shrink-0 > a[href*="Notification"] { background: var(--tt-surface-3) !important; color: var(--tt-text-chip) !important; box-shadow: none !important; }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background .shrink-0 > a[href*="Notification"]:hover { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
 /* the gear <a> wraps a native <span> with its own pill and transition, which is flattened so only
    the outer square badge shows */
@@ -1249,9 +1257,9 @@ html.tt-popups-on .tt-notif-del {
 }
 html.tt-popups-on .tt-notif-arch svg,
 html.tt-popups-on .tt-notif-del svg { width: 15px !important; height: 15px !important; }
-/* Delete is archive's twin: a neutral chip at rest and the solid --tt-rb-c from ttPaintRotate on
+/* Delete is archive's twin: the raised step at rest and the solid --tt-rb-c from ttPaintRotate on
    hover. The armed confirm state keeps that fill and says the rest in its tooltip, never in red. */
-html.tt-popups-on :is(.tt-notif-arch, .tt-notif-del) { background: var(--tt-surface-chip) !important; color: var(--tt-ink-dim) !important; }
+html.tt-popups-on :is(.tt-notif-arch, .tt-notif-del) { background: var(--tt-surface-3) !important; color: var(--tt-text-chip) !important; }
 html.tt-popups-on :is(.tt-notif-arch, .tt-notif-del):hover,
 html.tt-popups-on .tt-notif-del.tt-notif-armed { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
 
@@ -1264,8 +1272,8 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] h4 {
    Archiv in the accent */
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] a[class*="text-primary"] {
   display: inline-flex !important; align-items: center; justify-content: center;
-  background: var(--tt-surface-chip) !important; color: var(--tt-ink) !important; border-radius: var(--tt-radius-pill) !important;
-  min-height: 30px !important; height: 30px !important; padding: 0 14px !important; font-size: var(--tt-text-subline) !important; font-weight: 600 !important; text-decoration: none !important; transition: background-color .12s, color .12s;
+  background: var(--tt-surface-3) !important; color: var(--tt-text) !important; border-radius: var(--tt-radius-pill) !important;
+  min-height: 30px !important; height: 30px !important; padding: 0 14px !important; font-size: var(--tt-text-subline) !important; font-weight: 600 !important; text-decoration: none !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] a[class*="text-primary"]:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
@@ -1274,20 +1282,20 @@ html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] a[cl
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] span[class*="rounded-md"][class*="inline-flex"] {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
   border-radius: var(--tt-radius-pill) !important; min-height: 30px !important; height: 30px !important; padding: 0 14px !important;
-  font-size: var(--tt-text-subline) !important; font-weight: 600 !important; box-shadow: none !important; border: none !important; transition: background-color .12s, color .12s, filter .12s;
+  font-size: var(--tt-text-subline) !important; font-weight: 600 !important; box-shadow: none !important; border: none !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] span[class*="rounded-md"][class*="inline-flex"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 /* A card's buttons come in under the pointer or with the focus inside it, as every list row's do,
    and stay on a touch screen, which has no hover. Opacity keeps their place, so the card does not
    jump, and keeps them in the tab order. */
-html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] :is(a[class*="text-primary"], span[class*="rounded-md"][class*="inline-flex"]) { opacity: 0; transition: opacity .12s, background-color .12s, color .12s; }
+html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] :is(a[class*="text-primary"], span[class*="rounded-md"][class*="inline-flex"]) { opacity: 0; transition: opacity var(--tt-motion-control-dur) var(--tt-motion-ease), background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease); }
 html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"]:is(:hover, :focus-within) :is(a[class*="text-primary"], span[class*="rounded-md"][class*="inline-flex"]) { opacity: 1; }
 @media (hover: none) {
   html.tt-popups-on .unapi div.fixed.z-50.bg-background [class~="group/item"] :is(a[class*="text-primary"], span[class*="rounded-md"][class*="inline-flex"]) { opacity: 1; }
 }
 /* in the reactive sub-mode (tt-header-rbneutral) Archiv rests neutral and colours on hover */
 html.tt-popups-on.tt-header-rbneutral .unapi div.fixed.z-50.bg-background [class~="group/item"] span[class*="rounded-md"][class*="inline-flex"]:not(:hover) {
-  background: var(--tt-surface-chip) !important; color: var(--tt-ink) !important; filter: none !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text) !important; filter: none !important;
 }
 
 /* Drag-and-drop tab ordering. The cursor stays the normal pointer; a press-and-hold (about 450ms,
@@ -1336,12 +1344,12 @@ html.tt-popups-on .ui-dialog { animation: tt-pop-in .17s ease-out; }
 html.tt-header-on #menu .nav-item,
 html.tt-header-on #tt-brand,
 html.tt-docker-on .tt-badge,
-html.tt-shares-on .tt-badge { transition: background-color .14s ease, color .14s ease, filter .12s ease; }
+html.tt-shares-on .tt-badge { transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease); }
 /* clickable badges (the ShipLog chip row, the Docker update and changelog chips) step on hover */
 html.tt-docker-on .sl-chiprow > *,
 html.tt-docker-on .tt-3p,
 html.tt-docker-on a.tt-badge,
-html.tt-docker-on .tt-badge[onclick] { transition: filter .12s ease, background-color .14s ease; cursor: pointer; }
+html.tt-docker-on .tt-badge[onclick] { transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease), background-color var(--tt-motion-control-dur) var(--tt-motion-ease); cursor: pointer; }
 html.tt-docker-on .sl-chiprow > *:hover,
 html.tt-docker-on a.tt-badge:hover,
 html.tt-docker-on .tt-badge[onclick]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
@@ -1360,7 +1368,7 @@ html.tt-docker-on .tt-badge[onclick]:hover { box-shadow: inset 0 0 0 100vmax var
 .tt-toast {
   pointer-events: auto; cursor: default; box-sizing: border-box;
   width: 24rem; max-width: calc(100vw - 36px);
-  padding: 12px 14px; background: #0f0f0f; color: #e8e8e8;
+  padding: 12px 14px; background: var(--tt-surface-window); color: var(--tt-text);
   font-size: var(--tt-text-body); line-height: 20px; text-align: start; overflow-wrap: anywhere;
   border: none; border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38));
@@ -1449,9 +1457,9 @@ html:where(.tt-popups-on)[data-tt-motion="off"] .ui-dialog *:not(.tt-shake) { tr
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-tt-motion="off"]) #tt-island { animation: tt-fade-rise .40s cubic-bezier(.2, .9, .3, 1) both; }
   html:not([data-tt-motion="off"]).tt-header-on #tt-brand { animation: tt-fade-rise .46s cubic-bezier(.2, .9, .3, 1) both; }
-  html:not([data-tt-motion="off"]) .tt-card { transition: transform .16s ease, box-shadow .18s ease, background-color .14s ease; }
-  html:not([data-tt-motion="off"]) .tt-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }
-  html:not([data-tt-motion="off"]) .tt-b:hover, html:not([data-tt-motion="off"]) .tt-navtab:hover { transition: transform .12s ease, filter .12s ease; }
+  html:not([data-tt-motion="off"]) .tt-card { transition: transform var(--tt-motion-shape-dur) var(--tt-motion-spring), box-shadow var(--tt-motion-control-dur) var(--tt-motion-ease), background-color var(--tt-motion-control-dur) var(--tt-motion-ease); }
+  html:not([data-tt-motion="off"]) .tt-card:hover { transform: translateY(-2px); box-shadow: var(--tt-elev-2); }
+  html:not([data-tt-motion="off"]) .tt-b:hover, html:not([data-tt-motion="off"]) .tt-navtab:hover { transition: transform var(--tt-motion-shape-dur) var(--tt-motion-spring), filter var(--tt-motion-control-dur) var(--tt-motion-ease); }
 }
 
 /* Aligns the content column with the menu bar on pages that no area sheet covers, such as the
@@ -1478,16 +1486,16 @@ html.tt-popups-on .sweet-alert.nchan p:has(> button.confirm) { flex-direction: r
   position: fixed !important; top: 64px; right: 16px; z-index: 100001;
   width: 40px !important; height: 40px !important; min-width: 0 !important; max-width: none !important; box-sizing: border-box !important;
   display: inline-flex !important; align-items: center; justify-content: center; flex: none !important;
-  background: #1c1c1c !important; border: none !important; border-radius: var(--tt-radius-pill) !important; cursor: pointer; color: #c9c9c9; padding: 0 !important; margin: 0 !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .5); transition: background .14s, color .14s, transform .12s, box-shadow .14s; text-transform: none; letter-spacing: normal; outline: none !important;
+  background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-pill) !important; cursor: pointer; color: var(--tt-dark-text-chip); padding: 0 !important; margin: 0 !important;
+  box-shadow: var(--tt-dark-elev-2); transition: background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), transform var(--tt-motion-shape-dur) var(--tt-motion-spring), box-shadow var(--tt-motion-control-dur) var(--tt-motion-ease); text-transform: none; letter-spacing: normal; outline: none !important;
 }
-#tt-arrange-lock:hover { transform: translateY(-1px); color: #fff; }
+#tt-arrange-lock:hover { transform: translateY(-1px); color: var(--tt-dark-text); }
 #tt-arrange-lock svg { width: 20px; height: 20px; display: block; }
 #tt-arrange-lock svg rect { fill: currentColor; }
-#tt-arrange-lock svg .tt-lk-sh { fill: none; stroke: currentColor; stroke-width: 2; transition: transform .18s ease; }
+#tt-arrange-lock svg .tt-lk-sh { fill: none; stroke: currentColor; stroke-width: 2; transition: transform var(--tt-motion-shape-dur) var(--tt-motion-spring); }
 #tt-arrange-lock.tt-arrange-on {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616));
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .55), 0 0 0 3px rgba(255, 255, 255, .08);
+  background-image: var(--tt-light-sheen-on); box-shadow: var(--tt-dark-elev-2), var(--tt-light-halo);
 }
 #tt-arrange-lock.tt-arrange-on svg .tt-lk-sh { transform: translate(4px, -1px) rotate(12deg); transform-origin: 16px 11px; }   /* shackle springs open */
 /* arrange-mode cursors (the wiggle itself is the existing tt-nav-wiggle + .tt-isl-arranging animations) */
@@ -1495,21 +1503,21 @@ html.tt-arrange #menu .nav-item, html.tt-arrange #tt-island .tt-isl-chip { curso
 html.tt-arrange #menu .nav-item.tt-dragging, html.tt-arrange #tt-island .tt-isl-chip.tt-isl-dragging { cursor: grabbing; }
 
 /* Unraid's top-of-page notices (.upgrade_notice for boot parameter changes and plugin updates,
-   .ca_element_notice for CA) in the semantic status colours rather than the accent, so a warning
-   reads as a warning in any colour mode. .alert and .done are Unraid's error and success classes
-   on the same element. */
+   .ca_element_notice for CA) as the wash of their state under its ink rather than the accent, so a
+   warning reads as a warning in any colour mode. .alert and .done are Unraid's error and success
+   classes on the same element. */
 html.tt-popups-on .upgrade_notice,
 html.tt-popups-on .ca_element_notice {
-  background: var(--tt-warn, #ff832b) !important; color: var(--tt-warn-fg, #161616) !important;
+  background: var(--tt-warn-wash) !important; color: var(--tt-warn-ink) !important;
   border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: none !important;
 }
 html.tt-popups-on .upgrade_notice.alert,
 html.tt-popups-on .ca_element_notice.alert {
-  background: var(--tt-err, #ff8389) !important; color: var(--tt-err-fg, #161616) !important;
+  background: var(--tt-err-wash) !important; color: var(--tt-err-ink) !important;
 }
 html.tt-popups-on .upgrade_notice.done,
 html.tt-popups-on .ca_element_notice.done {
-  background: var(--tt-ok, #6fdc8c) !important; color: var(--tt-ok-fg, #161616) !important;
+  background: var(--tt-ok-wash) !important; color: var(--tt-ok-ink) !important;
 }
 /* the fa-warning glyph rides the same colour so it never mismatches the banner it sits in */
 html.tt-popups-on .upgrade_notice i, html.tt-popups-on .ca_element_notice i { color: inherit !important; }
@@ -1519,35 +1527,32 @@ html.tt-popups-on .upgrade_notice a, html.tt-popups-on .ca_element_notice a { co
 #tt-cmd { position: fixed; inset: 0; z-index: 100002; display: none; }
 #tt-cmd.tt-cmd-open { display: block; }
 #tt-cmd .tt-cmd-bd { position: absolute; inset: 0; background: var(--tt-backdrop-dim, rgba(0, 0, 0, .55)); backdrop-filter: var(--tt-backdrop-blur, blur(5px)); -webkit-backdrop-filter: var(--tt-backdrop-blur, blur(5px)); }
-#tt-cmd .tt-cmd-box { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: min(92vw, 560px); background: #0f0f0f; border-radius: var(--tt-radius-card); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); overflow: hidden; }
-#tt-cmd .tt-cmd-in { width: 100%; box-sizing: border-box; background: #171717 !important; color: #eaeaea !important; border: none !important; outline: none !important; padding: 16px 20px !important; font-size: var(--tt-text-title) !important; border-radius: 0 !important; }
+#tt-cmd .tt-cmd-box { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); width: min(92vw, 560px); background: var(--tt-dark-window); border-radius: var(--tt-radius-card); box-shadow: var(--tt-dark-elev-3); overflow: hidden; }
+#tt-cmd .tt-cmd-in { width: 100%; box-sizing: border-box; background: var(--tt-field-rest) !important; color: var(--tt-dark-text) !important; border: none !important; outline: none !important; padding: 16px 20px !important; font-size: var(--tt-text-title) !important; border-radius: 0 !important; }
 #tt-cmd .tt-cmd-in::placeholder { color: var(--tt-field-placeholder, #c6c6c6); }
 #tt-cmd .tt-cmd-list { max-height: 52vh; overflow-y: auto; padding: 6px; }
 #tt-cmd .tt-cmd-item { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border-radius: var(--tt-radius-control); cursor: pointer; }
-#tt-cmd .tt-cmd-item.tt-cmd-on { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); }
+#tt-cmd .tt-cmd-item.tt-cmd-on { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
 #tt-cmd .tt-cmd-item.tt-cmd-on .tt-cmd-lbl, #tt-cmd .tt-cmd-item.tt-cmd-on .tt-cmd-sub { color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
-#tt-cmd .tt-cmd-lbl { color: #ededed; font-size: var(--tt-text-body); font-weight: 600; }
-#tt-cmd .tt-cmd-sub { color: #8f8f8f; font-size: var(--tt-text-meta); margin-left: auto; white-space: nowrap; }
+#tt-cmd .tt-cmd-lbl { color: var(--tt-dark-text); font-size: var(--tt-text-body); font-weight: 600; }
+#tt-cmd .tt-cmd-sub { color: var(--tt-dark-text-dim); font-size: var(--tt-text-meta); margin-left: auto; white-space: nowrap; }
 
 /* the reused native lock icon glows in the accent while arranging */
 html.tt-arrange #menu .nav-item.LockButton b, html.tt-arrange #tt-lock-item b { color: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; }
 
-/* Light themes (Theme--white, Theme--azure). TowerTorch is dark-first: solid dark badges and cards read fine
-   on a light page, but faint or transparent fills with light text vanish on white, so those get a
-   light surface and dark text. The island sits in the brand header, which stays dark in every
-   theme, so it keeps light text with a subtle light fill on the chips. */
+/* Light themes (Theme--white, Theme--azure). The island sits in the brand header, which stays dark in
+   every theme, so it keeps the dark ramp's ink, state marks and neutral grey, with a subtle light
+   fill on the chips. With the state colours off the marks take the accent there too. The reactive
+   rest-grey badges write in the light ramp's chip ink. */
 html.Theme--white #tt-island,
-html.Theme--azure #tt-island { color: #e8e8e8; }
+html.Theme--azure #tt-island {
+  color: var(--tt-dark-text); --tt-neutral-ink: #a8a8a8;
+  --tt-ok: oklch(0.8 0.13 152); --tt-warn: oklch(0.78 0.14 55); --tt-err: oklch(0.74 0.14 22);
+}
+html.tt-state-mono:is(.Theme--white, .Theme--azure) #tt-island { --tt-ok: var(--tt-accent); --tt-warn: var(--tt-accent); --tt-err: var(--tt-accent); }
 html.Theme--white #tt-island .tt-isl-chip,
-html.Theme--azure #tt-island .tt-isl-chip { background: rgba(255, 255, 255, .12); color: #e8e8e8; }
-html.Theme--white.tt-tools-on #displaybox dl > dt,
-html.Theme--azure.tt-tools-on #displaybox dl > dt { color: #303030; }
-html.Theme--white.tt-tools-on #displaybox dl > dd,
-html.Theme--azure.tt-tools-on #displaybox dl > dd { color: #303030; }
-html.Theme--white .tt-toast,
-html.Theme--azure .tt-toast { background: #f4f4f4; color: #1c1c1c; }
-/* the reactive rest-grey (rgba grey .18 + light text) needs darker text on a light page */
-html.Theme--white.tt-shares-rbneutral .tt-badge { color: #303030 !important; }
+html.Theme--azure #tt-island .tt-isl-chip { background: rgba(255, 255, 255, .12); }
+html.Theme--white.tt-shares-rbneutral .tt-badge { color: var(--tt-text-chip) !important; }
 
 /* The Connect notifications drawer (a reka-ui dialog): each message becomes a card instead of a
    .divide-y line, and the tabs and buttons share one height and radius. Scoped to reka dialogs and
@@ -1570,17 +1575,17 @@ html.tt-popups-on [id^="reka-dialog-content"] [class*="inline-flex"][class*="jus
    more specific rules. */
 html.tt-popups-on ul.dropdown-menu.dropdown-context {
   min-width: 180px !important; padding: 6px !important; margin: 0 !important;
-  background: #1a1a1a !important; color: #e6e6e6 !important; border: none !important;
-  border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-elev-3, 0 10px 24px rgba(0, 0, 0, .5)) !important;
+  background: var(--tt-dark-window) !important; color: var(--tt-dark-text) !important; border: none !important;
+  border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-dark-elev-3) !important;
 }
 html.tt-popups-on ul.dropdown-menu.dropdown-context::before,
 html.tt-popups-on ul.dropdown-menu.dropdown-context::after { display: none !important; }   /* the white pointer triangle, drawn with borders */
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li { margin: 0 !important; border: none !important; }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a {
   display: flex !important; align-items: center; gap: 10px; padding: 7px 10px !important;
-  border-radius: var(--tt-radius-control) !important; background: transparent !important; color: #e6e6e6 !important;
+  border-radius: var(--tt-radius-control) !important; background: transparent !important; color: var(--tt-dark-text) !important;
   font-size: var(--tt-text-subline) !important; line-height: 1.4 !important; white-space: nowrap; text-decoration: none !important;
-  transition: background-color .12s, color .12s;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-visible) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
@@ -1589,8 +1594,8 @@ html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-v
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a i { width: 1.25em; margin: 0 !important; font-size: var(--tt-text-body) !important; color: inherit !important; text-align: center; }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li.divider { height: 1px !important; margin: 4px 6px !important; padding: 0 !important; background: rgba(255, 255, 255, .08) !important; border: none !important; }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li.dropdown-header {
-  padding: 6px 10px 4px !important; color: #8a8a8a !important; background: none !important;
-  font-size: var(--tt-text-meta) !important; font-weight: 600; letter-spacing: .4px; text-transform: uppercase;
+  padding: 6px 10px 4px !important; color: var(--tt-dark-text-dim) !important; background: none !important;
+  font-size: var(--tt-text-meta) !important; font-weight: 600; letter-spacing: normal; text-transform: none;
 }
 
 /* CA's app cards: Installieren, the installed states, Mehr anzeigen and the ribbons are buttons and
@@ -1620,16 +1625,17 @@ html.tt-userlist #displaybox form[action$="/UserAdd"] input[type="submit"] {
 html.tt-userlist #displaybox form[action$="/UserAdd"] input[type="submit"]:hover:not(:disabled) {
   box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-2, 0 10px 28px rgba(0, 0, 0, .38)) !important;
 }
-/* Fertig stays in the list as the one secondary action, grey until the pointer reaches it. */
+/* Fertig stays in the list as the one secondary action, on the raised step until the pointer
+   reaches it. */
 html.tt-userlist #displaybox form[action$="/UserAdd"] input[type="button"]:not(:hover) {
-  background: rgba(128, 128, 128, .18) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text) !important; box-shadow: none !important;
 }
 
 /* The account popover (Lizenz verwalten, Auf Updates prüfen, Konto, Einstellungen) sits in the
    body, outside #displaybox, so these rules are page-global. header.js tags it .tt-acctmenu and
    folds its description into a .tt-acctinfo (i) bubble. It gets TowerTorch elevation and a colour-mode
    hover from the --tt-rb-c that ttPaintRotate stamps on each item. */
-html.tt-header-on .tt-acctmenu { box-shadow: 0 12px 30px rgba(0, 0, 0, .55) !important; border: none !important; }
+html.tt-header-on .tt-acctmenu { box-shadow: var(--tt-dark-elev-2) !important; border: none !important; }
 /* The close badge sits in the top right corner as in every TowerTorch window, the notification drawer's
    badge in look and size, on a strip of its own so it never covers the first entry's (i). */
 html.tt-popups-on .tt-acctmenu { position: relative; padding-top: 38px !important; }
@@ -1638,7 +1644,7 @@ html.tt-popups-on .tt-acctmenu .tt-acct-x {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px);
   border-radius: var(--tt-radius-pill); background: var(--tt-surface-chip); color: var(--tt-ink-dim);
-  cursor: pointer; transition: background-color .12s, color .12s;
+  cursor: pointer; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .tt-acctmenu .tt-acct-x:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
@@ -1661,8 +1667,8 @@ html.tt-popups-on .tt-acctmenu .tt-acct-tools { display: flex; flex-wrap: wrap; 
 html.tt-popups-on .tt-acctmenu .tt-acct-tool {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: var(--tt-lgb-h, 36px); height: var(--tt-lgb-h, 36px); border-radius: var(--tt-radius-pill);
-  background: var(--tt-surface-chip); color: var(--tt-text-chip, #cfcfcf); font-size: var(--tt-text-title);
-  cursor: pointer; transition: background-color .12s, color .12s;
+  background: var(--tt-surface-chip); color: var(--tt-ink-dim); font-size: var(--tt-text-title);
+  cursor: pointer; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .tt-acctmenu .tt-acct-tool:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
@@ -1670,7 +1676,7 @@ html.tt-popups-on .tt-acctmenu .tt-acct-tool:hover {
 html.tt-popups-on .tt-acctmenu .tt-acct-tool:focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
 html.tt-popups-on .tt-acctmenu .tt-acct-tool > * { color: inherit !important; }
 html.tt-header-on .tt-acctmenu li > span,
-html.tt-header-on .tt-acctmenu li > a { border-radius: var(--tt-radius-control) !important; transition: background .12s, color .12s; }
+html.tt-header-on .tt-acctmenu li > a { border-radius: var(--tt-radius-control) !important; transition: background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease); }
 html.tt-header-on .tt-acctmenu li > span:hover,
 html.tt-header-on .tt-acctmenu li > a:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
@@ -1688,10 +1694,10 @@ html.tt-header-on .tt-acctinfo svg { width: 15px; height: 15px; display: block; 
 /* the pinned info bubble the (i) opens, like the hover bubble and above every .unapi layer */
 html.tt-popups-on #tt-acctinfo-pop {
   position: fixed; z-index: 2147483647; width: max-content; max-width: 280px;
-  background: #393939; color: #f4f4f4; border: none; border-radius: var(--tt-radius-control);
+  background: var(--tt-dark-window); color: var(--tt-dark-text); border: none; border-radius: var(--tt-radius-control);
   padding: 9px 12px; font-size: var(--tt-text-meta); font-weight: 400; line-height: 1.45;
   white-space: pre-line; text-align: left;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  box-shadow: var(--tt-dark-elev-2);
 }
 /* Every help text lives in an (i) bubble, so the native Help ("?") button, which only toggled the
    inline help, is hidden. The nav-tile and util classes outrank the base util display rule. */
@@ -1718,9 +1724,10 @@ html.tt-header-on .fixed.top-1\/2.left-1\/2 {
 html.tt-apikeyspage [aria-haspopup="menu"][role="button"] {
   background: var(--tt-rbaccent, var(--tt-hdr-accent, var(--tt-accent, #FCC419))) !important;
   color: var(--tt-rbaccent-text, var(--tt-hdr-accent-text, var(--tt-accent-text, #161616))) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
   height: var(--tt-lgb-h, 36px) !important; padding: 0 16px !important;
 }
-html.tt-apikeyspage [aria-haspopup="menu"][role="button"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-apikeyspage [aria-haspopup="menu"][role="button"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
 html.tt-apikeyspage [aria-haspopup="menu"][role="button"] svg { display: none !important; }
 
 /* border.rounded-lg.border-muted is the card of this reka/Tailwind component family, so this catches
@@ -1750,42 +1757,44 @@ html.tt-header-on.tt-page-on #displaybox .Panels:has(.user-list) { gap: 20px !im
 html.tt-header-on.tt-page-on #displaybox .user-list { display: contents; }
 html.tt-header-on.tt-page-on #displaybox .user-list > a {
   display: inline-flex !important; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px;
-  text-decoration: none !important; color: var(--tt-ink-dim, #cfcfcf) !important; padding: 6px !important;
-  transition: color .12s, transform .12s;
+  text-decoration: none !important; color: var(--tt-text-chip) !important; padding: 6px !important;
+  transition: color var(--tt-motion-control-dur) var(--tt-motion-ease), transform var(--tt-motion-shape-dur) var(--tt-motion-spring);
 }
-html.tt-header-on.tt-page-on #displaybox .user-list > a:hover { transform: translateY(-2px); color: var(--tt-ink, #e8e8e8) !important; }
+html.tt-header-on.tt-page-on #displaybox .user-list > a:hover { transform: translateY(-2px); color: var(--tt-text) !important; }
 html.tt-header-on.tt-page-on #displaybox .user-list > a br { display: none; }
 html.tt-header-on.tt-page-on #displaybox .user-list > a img.picture {
   width: 76px !important; height: 76px !important; min-width: 76px !important; max-width: 76px !important; flex: none !important;
   box-sizing: border-box !important; padding: 13px !important;
   border-radius: var(--tt-radius-control) !important;
   background: var(--tt-iconbg-color, var(--tt-accent, #FCC419)) !important;
-  object-fit: contain; transition: filter .12s; border: none !important;
+  object-fit: contain; transition: box-shadow var(--tt-motion-control-dur) var(--tt-motion-ease); border: none !important;
 }
-html.tt-header-on.tt-page-on #displaybox .user-list > a:hover img.picture { filter: brightness(1.1); }
+html.tt-header-on.tt-page-on #displaybox .user-list > a:hover img.picture { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash); }
 /* the /Users action buttons (Benutzer hinzufügen, Fertig) as accent pills like the other form
    buttons, since tt-tools-on is not set there */
 html.tt-header-on.tt-page-on #displaybox:has(.user-list) input[type="button"],
 html.tt-header-on.tt-page-on #displaybox:has(.user-list) input[type="submit"],
 html.tt-header-on.tt-page-on #displaybox:has(.user-list) a.button {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
-  border: none !important; outline: none !important; box-shadow: none !important;
+  background-image: var(--tt-light-sheen) !important;
+  border: none !important; outline: none !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
   border-radius: var(--tt-radius-pill) !important; height: var(--tt-md-h, 30px); padding: 0 18px !important;
-  font-weight: 600; text-transform: uppercase; letter-spacing: .6px; cursor: pointer; transition: filter .12s;
+  font-weight: 600; text-transform: none; letter-spacing: normal; cursor: pointer; transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-header-on.tt-page-on #displaybox:has(.user-list) input[type="button"]:hover:not(:disabled),
-html.tt-header-on.tt-page-on #displaybox:has(.user-list) input[type="submit"]:hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-header-on.tt-page-on #displaybox:has(.user-list) input[type="submit"]:hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
 
-/* Table header rows as GlimStone's eyebrow: no fill, the meta size in the muted ink, uppercase and
-   tracked, set apart from the rows by the space under them. Only background-color changes, not the
-   background shorthand, so tablesorter's sort arrow image, the widths and sorting stay native. */
+/* Table header rows as GlimStone sets a column head: no fill, the meta size in the muted ink in
+   ordinary case, set apart from the rows by the space under them. Only background-color changes,
+   not the background shorthand, so tablesorter's sort arrow image, the widths and sorting stay
+   native. */
 html.tt-header-on.tt-page-on .tablesorter > thead > tr > th,
 html.tt-header-on.tt-page-on #kvm_table > thead > tr > th {
   background-color: transparent !important;
   color: var(--tt-text-dim, #8a8a8a) !important;
   font-weight: 500 !important;
-  letter-spacing: 1.2px !important;
-  text-transform: uppercase !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
   font-size: var(--tt-text-meta) !important;
   box-shadow: none !important;
   padding-top: 8px !important; padding-bottom: 12px !important;
@@ -1794,7 +1803,7 @@ html.tt-header-on.tt-page-on .tablesorter > thead > tr,
 html.tt-header-on.tt-page-on #kvm_table > thead > tr { border: none !important; }
 
 /* the island's fill bars glide on each nchan tick instead of jumping */
-html.tt-header-on .tt-isl-fill { transition: width .5s ease, background-color .4s ease; }
+html.tt-header-on .tt-isl-fill { transition: width var(--tt-motion-shape-dur) var(--tt-motion-ease), background-color var(--tt-motion-control-dur) var(--tt-motion-ease); }
 
 /* The wild motion level: strong motion on top of the subtle transitions. The selectors name the
    quiet levels rather than wild, so they also cover the attribute before header.js stamps it. Like
@@ -1831,8 +1840,8 @@ html.tt-header-on .tt-isl-fill { transition: width .5s ease, background-color .4
   html:where(.tt-popups-on):not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) #menu .nav-tile > .nav-item:hover { position: relative !important; z-index: 4 !important; }
   /* springy lift on any TowerTorch pill / action icon; the limit gear also spins a quarter-turn */
   html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-b:hover,
-  html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-actbtn:hover { transform: translateY(-2px) scale(1.06); transition: transform .18s cubic-bezier(.34,1.56,.64,1) !important; }
-  html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-limbtn:hover { transform: translateY(-2px) scale(1.08) rotate(90deg); transition: transform .22s cubic-bezier(.34,1.56,.64,1) !important; }
+  html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-actbtn:hover { transform: translateY(-2px) scale(1.06); transition: transform var(--tt-motion-shape-dur) var(--tt-motion-spring) !important; }
+  html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-limbtn:hover { transform: translateY(-2px) scale(1.08) rotate(90deg); transition: transform var(--tt-motion-shape-dur) var(--tt-motion-spring) !important; }
   /* a bouncier popover/menu/dropdown entrance */
   @keyframes tt-wild-pop { 0%{opacity:0;transform:translateY(12px) scale(.9)} 60%{transform:translateY(-4px) scale(1.02)} 100%{opacity:1;transform:none} }
   html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-pop, html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-menu, html:not([data-tt-motion="subtle"]):not([data-tt-motion="off"]) .tt-drop { animation: tt-wild-pop .32s cubic-bezier(.34,1.56,.64,1) !important; }

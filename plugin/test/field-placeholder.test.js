@@ -43,8 +43,18 @@ for (const sheet of SHEETS) {
   ok(sheet, rules.length > 0 && off.length === 0, off.map((r) => r.selector + ' => ' + r.decls.find((d) => d.prop === 'color').value).join(' | '));
 }
 const login = read('styles/login.css');
-ok('the login page carries the same two values', /html \{[^}]*--tt-field-placeholder: #c6c6c6;/.test(login) && /html\.Theme--azure \{[^}]*--tt-field-placeholder: #525252;/.test(login));
-for (const f of ['#eceff3', '#e2e6ec']) ok(`login, light: 4.5:1 on ${f}`, ratio('#525252', f) >= 4.5, ratio('#525252', f).toFixed(2));
+{
+  // The login page does not load Tokens.css, so it writes the placeholder's step out: the chip ink
+  // of the dark ramp and of the light one.
+  const step = (l, share, cap) => 'oklch(from var(--tt-accent) ' + l + ' min(calc(c * ' + share + '), ' + cap + ') h)';
+  const dark = (/html \{[^}]*--tt-field-placeholder: ([^;]+);/.exec(login) || [])[1], light = (/html\.Theme--azure \{[^}]*--tt-field-placeholder: ([^;]+);/.exec(login) || [])[1];
+  ok('the login page carries the same two steps', dark === step(0.8, 0.05, 0.009) && light === step(0.43, 0.07, 0.011), dark + ' / ' + light);
+  const { contrast } = require('./colour');
+  const fill = (/html\.Theme--azure \{[^}]*--tt-field: ([^;]+);/.exec(login) || [])[1], card = (/html\.Theme--azure \{[^}]*--tt-card: ([^;]+);/.exec(login) || [])[1];
+  const r = (v) => v.replace(/var\(--tt-accent\)/g, '#FCC419');
+  const lr = fill && card && light ? contrast(r(light), r(fill), r(card)) : 0;
+  ok('login, light: 4.5:1 on the field wash over the card', lr >= 4.5, lr.toFixed(2));
+}
 ok('the settings page\'s own sheet too', /"#tt-settings input::placeholder\{color:var\(--tt-field-placeholder,#c6c6c6\);opacity:1\}"/.test(read('scripts/settings.js')));
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

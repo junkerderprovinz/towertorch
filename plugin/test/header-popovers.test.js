@@ -4,7 +4,9 @@
 // colour chain on the highlighted menu entry and a neutral (i).
 const fs = require('fs');
 const path = require('path');
-const { DIR, candidates } = require('./cascade');
+const { DIR, candidates, tokens, resolve } = require('./cascade');
+const { contrast, oklabL } = require('./colour');
+const DARK = tokens(false), LIGHT = tokens(true);
 const read = (rel) => fs.readFileSync(path.join(DIR, rel), 'utf8');
 
 let pass = 0, fail = 0;
@@ -21,7 +23,12 @@ console.log('\nThe notification drawer');
   ok('in the section badge type', val(h2, 'font-size') === 'var(--tt-sec-fs)' && val(h2, 'font-weight') === 'var(--tt-sec-fw)' && val(h2, 'letter-spacing') === 'var(--tt-sec-ls)');
   const x = { tag: 'span', classes: ['tt-notif-x', 'inline-flex', 'justify-center'], attrs: { role: 'button', class: 'tt-notif-x inline-flex items-center justify-center', id: '' }, inside: SHEET, outside: ['.shrink-0'] };
   ok('its close control is the square icon badge of every TowerTorch window', val(x, 'width') === 'var(--tt-icon-badge, 26px)' && val(x, 'height') === 'var(--tt-icon-badge, 26px)' && val(x, 'border-radius') === 'var(--tt-radius-pill)' && val(x, 'min-height') === '0', val(x, 'min-height'));
-  ok('on the chip grey at rest', /--tt-surface-chip/.test(val(x, 'background')));
+  // The drawer follows the theme, so its close badge rests on the raised step of the page's ramp
+  // and stands off the drawer by GlimStone's 1.36:1 on dark and 1.14:1 on light.
+  const xbg = val(x, 'background');
+  ok('on the raised step at rest, off the drawer on every theme', /--tt-surface-3/.test(xbg) &&
+    contrast(resolve(xbg, DARK), resolve('var(--tt-surface-window)', DARK)) >= 1.36 &&
+    contrast(resolve(xbg, LIGHT), resolve('var(--tt-surface-window)', LIGHT)) >= 1.14, xbg);
   ok('and in the colour chain under the pointer', CHAIN.test(val(Object.assign({}, x, { states: { hover: true } }), 'background') || ''));
   const header = read('scripts/header.js');
   ok('header.js marks it and names it in a bubble, in both languages', /x\.classList\.add\("tt-notif-x"\)/.test(header) && /x\.setAttribute\("data-tt-tip", T\("Schließen", "Close"\)\)/.test(header));
@@ -36,7 +43,8 @@ console.log('\nThe notification drawer');
 
 console.log('\nThe account menu');
 {
-  ok('a dark frame like the TowerTorch windows', val({ tag: 'div', classes: ['bg-popover'] }, 'background') === '#1a1a1a');
+  const frame = val({ tag: 'div', classes: ['bg-popover'] }, 'background');
+  ok('the window step of the TowerTorch windows, dark on every theme', resolve(frame, DARK) === resolve('var(--tt-surface-window)', DARK) && oklabL(resolve(frame, LIGHT)) < 0.35, frame);
   const item = { tag: 'span', classes: [], attrs: { 'data-highlighted': '' }, inside: ['.bg-popover'] };
   ok('the highlighted entry takes its own palette slot, the colour chain', CHAIN.test(val(item, 'background') || ''), val(item, 'background'));
   const info = { tag: 'span', classes: ['tt-acctinfo'], inside: ['.bg-popover'], states: { hover: true } };

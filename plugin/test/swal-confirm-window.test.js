@@ -6,7 +6,15 @@
 // closes the way Escape does, through SweetAlert's own Cancel.
 const fs = require('fs');
 const path = require('path');
-const { DIR, candidates } = require('./cascade');
+const { DIR, candidates, tokens, resolve } = require('./cascade');
+const { contrast } = require('./colour');
+const DARK = tokens(false), LIGHT = tokens(true);
+// A quiet button in a window stands off it by at least GlimStone's 1.36:1, and its words read at
+// 4.5:1, measured with the dark and the light theme's tokens, since the window stays dark on both.
+const standsOff = (bg, ink) => [DARK, LIGHT].every((t) => {
+  const w = resolve('var(--tt-dark-window)', t), b = resolve(bg, t);
+  return contrast(b, w) >= 1.36 && contrast(resolve(ink, t), b) >= 4.5;
+});
 const read = (rel) => fs.readFileSync(path.join(DIR, rel), 'utf8');
 
 let pass = 0, fail = 0;
@@ -33,7 +41,8 @@ console.log('\nThe buttons');
   const row = inSa('div', ['sa-button-container']);
   ok('they stand at the bottom right', win(row, 'justify-content') === 'flex-end', win(row, 'justify-content'));
   ok('the forward action comes last', win(inSa('div', ['sa-confirm-button-container']), 'order') === '2' && win(inSa('button', ['cancel']), 'order') === '1');
-  ok('Cancel is grey', win(inSa('button', ['cancel']), 'background') === '#2e2e2e', win(inSa('button', ['cancel']), 'background'));
+  const cancel = inSa('button', ['cancel']);
+  ok('Cancel rests on the raised step, off the window on every theme', standsOff(win(cancel, 'background'), win(cancel, 'color')), win(cancel, 'background'));
   ok('the forward action is the filled one', /^var\(--tt-rb-c, var\(--tt-rbaccent/.test(win(inSa('button', ['confirm']), 'background')), win(inSa('button', ['confirm']), 'background'));
   ok('in the window\'s button size, not as uppercase lg pills', win(inSa('button', ['confirm']), 'text-transform') === 'none' && win(inSa('button', ['confirm']), 'min-height') === '32px');
   const header = read('scripts/header.js');
@@ -44,7 +53,7 @@ console.log('\nThe close badge');
 {
   const x = inSa('span', ['tt-win-x']);
   ok('a confirmation shows it', win(x, 'display') === 'inline-flex', win(x, 'display'));
-  ok('in the dark window\'s grey on every theme', win(x, 'background') === '#2e2e2e');
+  ok('on the dark window\'s raised step on every theme', standsOff(win(x, 'background'), win(x, 'color')), win(x, 'background'));
   ok('with popups off it stays hidden', win(Object.assign({}, x, { html: [] }), 'display') === 'none', win(Object.assign({}, x, { html: [] }), 'display'));
   const css = read('sheets/TowerTorch.Header.css').replace(/\/\*[\s\S]*?\*\//g, '');
   ok('it is shown only where the frame is neither a stream nor the loader', /html\.tt-popups-on \.sweet-alert:not\(\.nchan, \.tt-only-loader\):not\(:has\(pre\)\) > \.tt-win-x \{ display: inline-flex; \}/.test(css));
