@@ -628,6 +628,71 @@
     }
   }
 
+  // The head of the list (GlimStone's StatusSummary): one sentence on how many plugins are up to
+  // date, and the waiting updates with Unraid's update all. A plugin Unraid has not checked yet
+  // counts as not up to date but wants nothing, since some can never be checked.
+  function plugSummaryView(list, canUpdate) {
+    if (!list.length) return null;
+    var de = LANG === "de", n = list.length;
+    var up = list.filter(function (p) { return p.update; }).length, cur = list.filter(function (p) { return p.current; }).length;
+    var title = up ? (n === 1 ? (de ? "Für das Plugin gibt es ein Update." : "The plugin has an update.")
+        : de ? "Für " + up + " von " + n + " Plugins gibt es ein Update." : up + " of " + n + " plugins " + (up === 1 ? "has" : "have") + " an update.")
+      : cur === n ? (n === 1 ? (de ? "Das Plugin ist aktuell." : "The plugin is up to date.") : (de ? "Alle " + n + " Plugins sind aktuell." : "All " + n + " plugins are up to date."))
+      : !cur ? (n === 1 ? (de ? "Das Plugin ist noch nicht geprüft." : "The plugin has not been checked yet.") : (de ? "Noch ist keins der " + n + " Plugins geprüft." : "None of the " + n + " plugins has been checked yet."))
+      : de ? cur + " von " + n + " Plugins " + (cur === 1 ? "ist" : "sind") + " aktuell." : cur + " of " + n + " plugins " + (cur === 1 ? "is" : "are") + " up to date.";
+    var needs = up ? [{ key: "update", count: up, tone: "warn", label: up === 1 ? (de ? "Update bereit" : "update ready") : (de ? "Updates bereit" : "updates ready"),
+      action: de ? "Alle aktualisieren" : "Update all", glyph: "Update", disabled: !canUpdate }] : [];
+    return { tone: needs.length ? "warn" : "ok", title: title, needs: needs };
+  }
+  // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count
+  // that wants something with the button that takes care of it. docker.js and plugins.js draw it
+  // with the same function.
+  function summaryBox(view, run) {
+    var T = window.TTTheme || {};
+    var box = el("div", "tt-sum");
+    box.setAttribute("data-tone", view.tone);
+    var line = el("div", "tt-sum-line"), mark = el("span", "tt-sum-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = T.glyph ? T.glyph(view.tone === "ok" ? "Check" : view.tone === "fail" ? "Close" : "Warning") : "";
+    line.appendChild(mark);
+    line.appendChild(el("p", "tt-sum-title", view.title));
+    box.appendChild(line);
+    if (!view.needs.length) return box;
+    var list = el("ul", "tt-sum-needs");
+    view.needs.forEach(function (need) {
+      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count)), btn = el("button", "tt-btn tt-sum-btn");
+      count.setAttribute("data-tone", need.tone);
+      btn.type = "button"; btn.disabled = need.disabled;
+      if (T.labelled) T.labelled(btn, need.glyph, need.action); else btn.textContent = need.action;
+      // The whole row leads there, and the button is its stop for the keyboard.
+      li.addEventListener("click", function () { if (!need.disabled) run(need); });
+      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label)); li.appendChild(btn);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    return box;
+  }
+  // The summary stands above the list and the tiles, read from Unraid's status column, and is drawn
+  // again only when what it says changed, so a keyboard user keeps the button they are on.
+  function plugSyncSummary() {
+    var tb = document.getElementById("plugin_table"), list = document.getElementById("plugin_list"), old = document.getElementById("tt-plug-sum");
+    if (!tb || !list) { if (old) old.remove(); return; }
+    var rows = Array.prototype.filter.call(list.children, function (tr) { return tr.children.length >= 6; }).map(function (tr) {
+      var sid = tr.children[4], update = !!sid.querySelector("input.update:not(:disabled)");
+      return { update: update, current: !update && !!sid.querySelector(".green-text, .fa-check") };
+    });
+    var ua = document.querySelector("#updateall input");
+    var view = plugSummaryView(rows, !!ua && !ua.disabled);
+    if (!view) { if (old) old.remove(); return; }
+    var sig = JSON.stringify(view);
+    if (old && old.dataset.ttSig === sig) return;
+    var box = summaryBox(view, function () { var b = document.querySelector("#updateall input"); if (b && !b.disabled) b.click(); });
+    box.id = "tt-plug-sum"; box.dataset.ttSig = sig;
+    var focus = old ? Array.prototype.indexOf.call(old.querySelectorAll("button"), document.activeElement) : -1;
+    var at = tb.closest(".TableContainer") || tb;
+    if (old) old.parentNode.replaceChild(box, old); else at.parentNode.insertBefore(box, at);
+    if (focus >= 0) { var again = box.querySelectorAll("button")[focus]; if (again) again.focus(); }
+  }
   // Colours the page tab buttons: colorFor() gives the accent, or a rotated palette colour in
   // rainbow mode, so the active tab follows the theme.
   function colorTabs() {
@@ -772,6 +837,7 @@
           b2.setAttribute(MARK, "1");
         }
       });
+      plugSyncSummary();
       // The tiles read the rows this pass has just painted (plugintiles.js).
       if (typeof window.ttPluginTilesApply === "function") window.ttPluginTilesApply();
     } catch (e) {}

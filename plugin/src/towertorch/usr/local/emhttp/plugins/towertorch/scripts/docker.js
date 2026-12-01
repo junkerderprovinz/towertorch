@@ -470,6 +470,7 @@
         else if (b.classList.contains("tt-ct-statedot")) b.setAttribute("data-tip", unh ? unhealthyTip() : stateLabel(s));   // the dot's tooltip is the state, not an action
       });
       syncActionBars(); // the action bar's icons need the same live sync
+      syncSummary();
     } catch (e) {}
   }
   // The action bar's counterpart to syncStateBadges. The bar is built once per row in
@@ -1749,6 +1750,7 @@
         } catch (e9) {}
       }
     } finally { ttAdvCache = null; }
+    syncSummary();
   }
   // Measures where .outer actually sits inside td.ct-name and compensates with a translateY,
   // because Unraid's own rules differ per build and theme and no fixed CSS covers them all. Each
@@ -1967,6 +1969,90 @@
     return Promise.all(names.map(function (n) { return api("POST", "action", { name: n, action: action }).catch(function () {}); }))
       .then(function () { return load(); })
       .then(function () { flash(t("done")); if (onDone) onDone(); });
+  }
+  // The head of the list (GlimStone's StatusSummary): one sentence on how many containers run, and
+  // only the counts that want something, each with the action that takes care of it. A container
+  // stopped by choice wants nothing, one set to autostart that is not running does.
+  function summaryView(list, canUpdate) {
+    if (!list.length) return null;
+    var de = LANG === "de", n = list.length;
+    var run = list.filter(function (c) { return c.state === "running"; }).length;
+    function names(pick) { return list.filter(pick).map(function (c) { return c.name; }); }
+    var sick = names(function (c) { return c.unhealthy; });
+    var halted = names(function (c) { return c.autostart && c.state !== "running" && c.state !== "paused"; });
+    var updates = names(function (c) { return c.update; });
+    var title = run === n ? (n === 1 ? (de ? "Der Container läuft." : "The container is running.") : (de ? "Alle " + n + " Container laufen." : "All " + n + " containers are running."))
+      : !run ? (n === 1 ? (de ? "Der Container läuft nicht." : "The container is not running.") : (de ? "Keiner der " + n + " Container läuft." : "None of the " + n + " containers is running."))
+      : de ? run + " von " + n + " Containern " + (run === 1 ? "läuft." : "laufen.") : run + " of " + n + " containers " + (run === 1 ? "is running." : "are running.");
+    var needs = [];
+    function need(key, who, tone, one, many, action, glyph, off) {
+      if (who.length) needs.push({ key: key, count: who.length, names: who, tone: tone, label: who.length === 1 ? one : many, action: action, glyph: glyph, disabled: !!off });
+    }
+    need("restart", sick, "fail", de ? "Container meldet unhealthy" : "container reports unhealthy", de ? "Container melden unhealthy" : "containers report unhealthy", de ? "Neu starten" : "Restart", "Retry");
+    need("start", halted, "warn", de ? "Container mit Autostart ist gestoppt" : "container set to autostart is stopped", de ? "Container mit Autostart sind gestoppt" : "containers set to autostart are stopped", de ? "Starten" : "Start", "Play");
+    need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", de ? "Alle aktualisieren" : "Update all", "Update", !canUpdate);
+    return { tone: sick.length ? "fail" : needs.length ? "warn" : "ok", title: title, needs: needs };
+  }
+  // Every container the engine knows, the ones a folder of FolderView Plus keeps in its own row too.
+  function summaryRows() {
+    var rows = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#docker_list tr"), function (tr) { rows[norm(rowName(tr))] = tr; });
+    return containers.map(function (c) {
+      var tr = rows[norm(c.name)], auto = nativeAutostart(c.name);
+      return { name: c.name, state: c.state || "unknown", unhealthy: showUnhealthy(c), update: !!tr && updateReady(c.name, tr), autostart: !!(auto && auto.checked) };
+    });
+  }
+  // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count
+  // that wants something with the button that takes care of it. docker.js and plugins.js draw it
+  // with the same function.
+  function summaryBox(view, run) {
+    var T = window.TTTheme || {};
+    var box = el("div", "tt-sum");
+    box.setAttribute("data-tone", view.tone);
+    var line = el("div", "tt-sum-line"), mark = el("span", "tt-sum-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = T.glyph ? T.glyph(view.tone === "ok" ? "Check" : view.tone === "fail" ? "Close" : "Warning") : "";
+    line.appendChild(mark);
+    line.appendChild(el("p", "tt-sum-title", view.title));
+    box.appendChild(line);
+    if (!view.needs.length) return box;
+    var list = el("ul", "tt-sum-needs");
+    view.needs.forEach(function (need) {
+      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count)), btn = el("button", "tt-btn tt-sum-btn");
+      count.setAttribute("data-tone", need.tone);
+      btn.type = "button"; btn.disabled = need.disabled;
+      if (T.labelled) T.labelled(btn, need.glyph, need.action); else btn.textContent = need.action;
+      // The whole row leads there, and the button is its stop for the keyboard.
+      li.addEventListener("click", function () { if (!need.disabled) run(need); });
+      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label)); li.appendChild(btn);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    return box;
+  }
+  function runNeed(need) {
+    if (need.key !== "update") { runBulkAction(need.names, need.key); return; }
+    var jsa = document.querySelector("div.js-actions"), b = jsa && barNative(jsa, "updateAll");
+    if (b && !b.disabled) b.click();
+  }
+  // The summary stands above the list and the card views and is drawn again only when what it says
+  // changed, so a keyboard user keeps the button they are on.
+  function syncSummary() {
+    try {
+      var old = document.getElementById("tt-docker-sum"), tb = nativeTable();
+      if (dead || !themingOn() || !tb || !tb.parentNode) { if (old) old.remove(); return; }
+      var jsa = document.querySelector("div.js-actions"), upd = jsa && barNative(jsa, "updateAll");
+      var view = summaryView(summaryRows(), !!upd && !upd.disabled);
+      if (!view) { if (old) old.remove(); return; }
+      var sig = JSON.stringify(view);
+      if (old && old.dataset.ttSig === sig) return;
+      var box = summaryBox(view, runNeed);
+      box.id = "tt-docker-sum"; box.dataset.ttSig = sig;
+      var at = old ? Array.prototype.indexOf.call(old.querySelectorAll("button"), document.activeElement) : -1;
+      if (old) old.parentNode.replaceChild(box, old);
+      else tb.parentNode.insertBefore(box, gridHolder && gridHolder.parentNode === tb.parentNode ? gridHolder : tb);
+      if (at >= 0) { var again = box.querySelectorAll("button")[at]; if (again) again.focus(); }
+    } catch (e) {}
   }
   function ttBulkRun(action) {
     runBulkAction(Object.keys(ttBulkSel), action, function () { ttBulkSel = {}; ttBulkClearMarks(); ttBulkBarSync(); });
@@ -3103,6 +3189,7 @@
       if (mode === "grid") { removeEnhanceClasses(); clearRowBadges(); hideNative(true); renderGrid(); }
       else if (mode === "folder") { removeEnhanceClasses(); clearRowBadges(); hideNative(true); renderFolderView(); }
       else { hideNative(false); removeGridHolder(); applyEnhanceClasses(); injectAllRowBadges(); }
+      syncSummary();
     } catch (e) { try { hideNative(false); } catch (e2) {} } // the native list must never be left hidden
   }
   // The folder view filters through a full re-render, which recomputes the per-card visibility
@@ -4608,7 +4695,7 @@
       removeEnhanceClasses();
       clearRowBadges();
       try { var rs = document.documentElement.style; ["--tt-icon-color", "--tt-icon-strength", "--tt-accent", "--tt-density"].forEach(function (p) { rs.removeProperty(p); }); } catch (e) {}
-      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names")).forEach(function (n) { n.remove(); });
+      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names, #tt-docker-sum")).forEach(function (n) { n.remove(); });
       if (ttBulkBarEl) { ttBulkBarEl.remove(); ttBulkBarEl = null; } ttBulkSel = {};
       document.documentElement.classList.remove("tt-bulk-picked");
       hideNative(false);
