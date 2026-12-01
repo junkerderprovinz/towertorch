@@ -57,11 +57,12 @@ function page(store, opt = {}) {
       removeItem: (k) => { delete store[k]; },
     },
     setTimeout: (f) => timers.push(f), clearTimeout: () => {},
-    getComputedStyle: () => ({ getPropertyValue: (p) => (p === '--tt-accent' ? '#1f9d55' : p === '--tt-text' ? '#e6e6e6' : '') }),
+    getComputedStyle: (el) => ({ getPropertyValue: (p) => (p === '--tt-accent' ? '#1f9d55' : ''), color: el && el.style && el.style.color === 'var(--tt-text)' ? '#e6e6e6' : '' }),
     document: {
       readyState: 'complete',
       documentElement: { lang: 'de', classList: { toggle() {} } },
       querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {},
+      createElement: () => ({ style: {}, remove() {} }), body: { appendChild() {} },
     },
   };
   Object.assign(win, { localStorage: ctx.localStorage });

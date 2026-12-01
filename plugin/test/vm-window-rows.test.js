@@ -63,7 +63,7 @@ console.log('\nThe icon colouring is TowerTorch\'s dropdown');
   const after = body('#tt-vmlim .tt-dsel-trigger::after');
   ok('the trigger draws its arrow', /border-top:\s*5px solid/.test(after), after);
   const trig = body('#tt-vmlim .tt-dsel-trigger');
-  ok('on the field fill every other field in the window has', /var\(--tt-surface-3/.test(decl(trig, 'background-color')), decl(trig, 'background-color'));
+  ok('on the field wash every other field in the window has', /var\(--tt-field-rest/.test(decl(trig, 'background-color')), decl(trig, 'background-color'));
   ok('its items rest without a fill in every colour mode', /background:\s*transparent/.test(body('#tt-vmlim .tt-dsel-opt')));
 }
 

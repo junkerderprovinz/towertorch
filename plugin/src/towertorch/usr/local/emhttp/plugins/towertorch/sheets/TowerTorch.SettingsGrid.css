@@ -33,7 +33,7 @@ html.tt-settingsgrid-on #displaybox .Panel > a > span {
   margin: 0 auto !important; padding: 0 !important;
   border-radius: var(--tt-radius-control) !important;
   background: var(--tt-iconbg-color, var(--tt-accent, #FCC419)) !important;
-  transition: filter .12s;
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-settingsgrid-on #displaybox .Panel > a:hover > span { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 
@@ -72,7 +72,7 @@ html.tt-settingsgrid-on #displaybox .Panel > a > span > i.favo {
 /* tile labels show on hover only, muted and not underlined; the fade keeps the grid calm and the
    reserved line height stops it from jumping */
 html.tt-settingsgrid-on #displaybox .Panel .PanelText {
-  margin-top: 4px; opacity: 0; transition: opacity .12s;
+  margin-top: 4px; opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease);
   color: var(--tt-text-chip, #cfcfcf) !important; text-decoration: none !important;
 }
 html.tt-settingsgrid-on #displaybox .Panel:hover .PanelText,
@@ -87,7 +87,7 @@ html.tt-settingsgrid-on #displaybox .Panel > a { color: var(--tt-text-chip, #cfc
    background. Paired with .tt-settingsgrid-on because paintGrid does not clear -rbneutral when the
    badges or the area turn off. A configured logo background colour wins over the rainbow colour on
    hover, for the background and the glyph alike. */
-html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a > span { background: rgba(128, 128, 128, .18) !important; }
+html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a > span { background: var(--tt-chip) !important; }
 html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a > span > i.PanelIcon,
 html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a > span { color: var(--tt-text-chip, #cfcfcf) !important; }   /* span = tailscale-mask ink twin */
 html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a:hover > span {
@@ -101,7 +101,7 @@ html.tt-settingsgrid-on.tt-settingsgrid-rbneutral #displaybox .Panel > a:hover >
 /* The same grey-at-rest, colour-on-hover behaviour for the global signal (shares.js sets
    html.tt-shares-rbneutral on every page for tt.rbmode=active), so the tiles react when only that
    class is present. Category headings are exempt: section heads always keep their colour. */
-html.tt-shares-rbneutral.tt-settingsgrid-on #displaybox .Panel > a > span { background: rgba(128, 128, 128, .18) !important; }
+html.tt-shares-rbneutral.tt-settingsgrid-on #displaybox .Panel > a > span { background: var(--tt-chip) !important; }
 html.tt-shares-rbneutral.tt-settingsgrid-on #displaybox .Panel > a > span > i.PanelIcon,
 html.tt-shares-rbneutral.tt-settingsgrid-on #displaybox .Panel > a > span { color: var(--tt-text-chip, #cfcfcf) !important; }   /* span = tailscale-mask ink twin */
 html.tt-shares-rbneutral.tt-settingsgrid-on #displaybox .Panel > a:hover > span {
@@ -143,7 +143,7 @@ html.tt-settingsgrid-heads-on #displaybox div.title > span.left {
   background: var(--tt-accent, #FCC419) !important; color: var(--tt-accent-text, #161616) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   padding: var(--tt-sec-pad, 0 12px) !important; margin: 0 !important;
-  text-decoration: none !important; transition: filter .12s;
+  text-decoration: none !important; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 /* The glyph takes the badge ink and the gap replaces the native i.title margin. img.icon is what
    tab_title() renders for a category whose Tag= is a .png. */
@@ -173,7 +173,7 @@ html.tt-settingsgrid-heads-on #displaybox div.title > span.left:has(> img.icon[s
    at rest, filled one step up under the pointer like any tile without a fill of its own. */
 html.tt-settingsgrid-heads-on:not(.tt-settingsgrid-on) #displaybox .Panel > a {
   display: block; border-radius: var(--tt-radius-control); text-decoration: none !important;
-  color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color .12s, color .12s;
+  color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-settingsgrid-heads-on:not(.tt-settingsgrid-on) #displaybox .Panel > a .PanelText { color: inherit !important; text-decoration: none !important; }
 html.tt-settingsgrid-heads-on:not(.tt-settingsgrid-on) #displaybox .Panel > a:hover { background: var(--tt-hover); color: var(--tt-text, #e6e6e6) !important; }

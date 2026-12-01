@@ -26,7 +26,7 @@ html.tt-vms-on #displaybox table.tablesorter { background: none; }
 html.tt-vms-on #displaybox #kvm_list tr.sortable > td { border: none !important; vertical-align: middle !important; padding-top: var(--tt-density, 9px) !important; padding-bottom: var(--tt-density, 9px) !important; }
 html.tt-vms-on #displaybox table.tablesorter thead th {
   background: transparent !important; color: var(--tt-text-dim, #8a8a8a) !important; font-size: var(--tt-text-meta) !important;
-  font-weight: 500 !important; text-transform: uppercase !important; letter-spacing: 1.2px !important;
+  font-weight: 500 !important; text-transform: none !important; letter-spacing: normal !important;
   border: none !important; box-shadow: none !important; padding-top: 8px !important; padding-bottom: 12px !important;
 }
 html.tt-vms-on #displaybox table.tablesorter thead tr { border: none !important; box-shadow: none !important; }
@@ -74,14 +74,14 @@ html.tt-vms-on #kvm_list .tt-b-desc .tt-b-v { font-family: inherit; }
 html.tt-vms-on #kvm_list .tt-b a,
 html.tt-vms-on #kvm_list .tt-b a:hover,
 html.tt-vms-on #kvm_list .tt-b .tt-b-v a { color: inherit !important; text-decoration: none !important; }
-html.tt-vms-on #kvm_list .tt-b-copy { cursor: pointer; transition: filter .12s, transform .12s; }
+html.tt-vms-on #kvm_list .tt-b-copy { cursor: pointer; transition: box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), transform var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring); }
 html.tt-vms-on #kvm_list .tt-b-copy:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; transform: translateY(-1px); }
 /* state badge colours as in docker.css: started -> running, paused -> paused, stopped -> exited */
-html.tt-vms-on #kvm_list .tt-badge-running { background: var(--tt-ok, #6fdc8c); color: var(--tt-ok-fg, #161616); }
-html.tt-vms-on #kvm_list .tt-badge-paused  { background: var(--tt-warn, #ff832b); color: var(--tt-warn-fg, #161616); }
+html.tt-vms-on #kvm_list .tt-badge-running { background: var(--tt-ok-wash); color: var(--tt-ok-ink); }
+html.tt-vms-on #kvm_list .tt-badge-paused  { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
 html.tt-vms-on #kvm_list .tt-badge-exited,
-html.tt-vms-on #kvm_list .tt-badge-created { background: var(--tt-badge-neutral, #3c3c3c); color: var(--tt-text-chip, #cfcfcf); }
-html.tt-vms-on #kvm_list .tt-badge-dead    { background: var(--tt-err, #ff8389); color: var(--tt-err-fg, #161616); }
+html.tt-vms-on #kvm_list .tt-badge-created { background: var(--tt-neutral-wash); color: var(--tt-neutral-ink); }
+html.tt-vms-on #kvm_list .tt-badge-dead    { background: var(--tt-err-wash); color: var(--tt-err-ink); }
 /* IP pills and disk badges stacked one per line */
 html.tt-vms-on #kvm_list .tt-namemeta,
 html.tt-vms-on #kvm_list .tt-vmb-ips,
@@ -94,17 +94,17 @@ html.tt-vms-on #kvm_list .tt-resline { display: inline-flex; align-items: center
    the idle, hover and set look underneath. */
 html.tt-vms-on #kvm_list .tt-limbtn { display: inline-flex; align-items: center; justify-content: center; width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text, #e6e6e6); cursor: pointer; font-size: var(--tt-text-meta); margin: 0; }   /* as on Docker */
 html.tt-vms-on #kvm_list .tt-limbtn:hover { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
-html.tt-vms-on #kvm_list .tt-limbtn-set { color: var(--tt-ok-fg, #161616); background: var(--tt-ok, #6fdc8c); }   /* filled when a limit is configured */
+html.tt-vms-on #kvm_list .tt-limbtn-set { color: var(--tt-ok-ink); background: var(--tt-ok-wash); }   /* filled when a limit is configured */
 html.tt-vms-on.tt-vm-rainbow #kvm_list .tt-limbtn-set { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
 /* The CPU core picker in the VM limits editor, as on Docker. Scoped to the #tt-vmlim window
    because the modal lives on document.body, not in #kvm_list. */
 #tt-vmlim .tt-cores { display: flex; flex-wrap: wrap; gap: 5px; }
-#tt-vmlim .tt-corebox { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; background: var(--tt-surface-1, #1e1e1e); border: none; border-radius: var(--tt-radius-control); align-items: stretch; }
-#tt-vmlim .tt-corebox-tag { text-align: center; font-size: var(--tt-text-meta); line-height: 1; color: var(--tt-text-dim, #8a8a8a); letter-spacing: .5px; user-select: none; }
+#tt-vmlim .tt-corebox { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; background: var(--tt-surface-card); border: none; border-radius: var(--tt-radius-control); align-items: stretch; }
+#tt-vmlim .tt-corebox-tag { text-align: center; font-size: var(--tt-text-meta); line-height: 1; color: var(--tt-text-dim, #8a8a8a); user-select: none; }
 #tt-vmlim .tt-corebox-p .tt-corebox-tag { color: var(--tt-accent-ink, #FCC419); }
-#tt-vmlim .tt-corebox-e .tt-corebox-tag { color: var(--tt-warn, #ff832b); }
-#tt-vmlim .tt-core { width: 34px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-dim, #9a9a9a); border: none; border-radius: var(--tt-radius-pill); font-size: var(--tt-text-meta); cursor: pointer; user-select: none; box-sizing: border-box; transition: background .1s, color .1s; }
-#tt-vmlim .tt-core:hover { background: var(--tt-hover); color: var(--tt-text, #e6e6e6); }
+#tt-vmlim .tt-corebox-e .tt-corebox-tag { color: var(--tt-warn-ink, #ff832b); }
+#tt-vmlim .tt-core { width: 34px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip); border: none; border-radius: var(--tt-radius-pill); font-size: var(--tt-text-meta); cursor: pointer; user-select: none; box-sizing: border-box; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
+#tt-vmlim .tt-core:hover { background: var(--tt-hover-raised); color: var(--tt-text, #e6e6e6); }
 #tt-vmlim .tt-core-on { background: var(--tt-accent, #FCC419); color: var(--tt-accent-text, #161616); }
 /* rainbow: colour each selected core by its physical-core group, as in docker.css */
 html.tt-vm-rainbow #tt-vmlim .tt-core-on.tt-rb-0 { background: #FF8389; color: #161616; }
@@ -152,7 +152,7 @@ html.tt-vms-on.tt-vm-iconbg #kvm_list td.vm-name .outer > span.hand {
 html.tt-vms-on.tt-vm-iconbg.tt-vm-rainbow:not(.tt-vm-rbneutral) #kvm_list td.vm-name .outer > span.hand {
   background: var(--tt-iconbg-color, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)))) !important;
 }
-html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral #kvm_list td.vm-name .outer > span.hand { background: rgba(128, 128, 128, .18) !important; }
+html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral #kvm_list td.vm-name .outer > span.hand { background: var(--tt-chip) !important; }
 html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral #kvm_list tr:hover td.vm-name .outer > span.hand {
   background: var(--tt-iconbg-color, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)))) !important;
 }
@@ -171,6 +171,9 @@ html.tt-vms-on #kvm_list td.vm-name .inner > span.state.tt-badge {
   gap: 0 !important; border-radius: 50% !important; font-size: 0 !important; line-height: 0 !important;
   flex: 0 0 auto; box-shadow: 0 0 0 2px rgba(0, 0, 0, .25); overflow: hidden;
 }
+html.tt-vms-on #kvm_list td.vm-name .inner > span.state.tt-badge-paused { background: var(--tt-warn); }
+html.tt-vms-on #kvm_list td.vm-name .inner > span.state:is(.tt-badge-exited, .tt-badge-created) { background: var(--tt-badge-neutral); }
+html.tt-vms-on #kvm_list td.vm-name .inner > span.state.tt-badge-dead { background: var(--tt-err); }
 
 /* VM name: plain bold text like Docker's .appname (15px/600), not a filled pill */
 html.tt-vms-on #kvm_list td.vm-name .inner > a:first-child {
@@ -189,15 +192,15 @@ html.tt-vms-on #kvm_list .switch-button-background {
   border: none !important; outline: none !important; box-shadow: none !important;
   background: var(--tt-toggle-track-off, #3a3a3a) !important; transform: none !important; position: relative !important;
   display: inline-block; vertical-align: middle; margin: 0 12px 0 3px; cursor: pointer;
-  transition: background .15s; box-sizing: border-box;
+  transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); box-sizing: border-box;
 }
-html.tt-vms-on #kvm_list .switch-button-background.checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; }   /* follows the colour mode */
+html.tt-vms-on #kvm_list .switch-button-background.checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo) !important; }   /* follows the colour mode */
 html.tt-vms-on #kvm_list .switch-button-background .switch-button-button {
   width: 18px !important; height: 18px !important; top: 3px !important; left: 3px !important;
-  border-radius: var(--tt-radius-pill) !important; background: #fff !important; box-shadow: none !important;
-  border: none !important; transition: left .15s;
+  border-radius: var(--tt-radius-pill) !important; background: var(--tt-toggle-knob) !important; box-shadow: var(--tt-toggle-knob-shadow) !important;
+  border: none !important; transition: left var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring);
 }
-html.tt-vms-on #kvm_list .switch-button-background.checked .switch-button-button { left: 21px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
+html.tt-vms-on #kvm_list .switch-button-background.checked .switch-button-button { left: 23px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
 html.tt-vms-on #kvm_list .switch-button-label { display: none !important; }
 
 /* Actions column: Docker's action bar retargeted to #kvm_list. Grey icon buttons that vms.js
@@ -208,14 +211,13 @@ html.tt-vms-on #kvm_list td.tt-actcell { white-space: nowrap; vertical-align: mi
 html.tt-vms-on .tt-actbar { display: flex; flex-direction: column; gap: 4px; }
 /* The row's buttons come in on hover and on focus and stay on a touch screen, as on the Docker
    rows (GlimStone rule 6). */
-html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s); }
+html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
 html.tt-vms-on #kvm_list tr:is(:hover, :focus-within) .tt-actbar,
 html.tt-vms-on .tt-actbar.tt-act-flash { opacity: 1; }
 @media (hover: none) { html.tt-vms-on .tt-actbar { opacity: 1; } }
 html.tt-vms-on .tt-actrow { display: flex; gap: 4px; }
-html.tt-vms-on .tt-actbtn { width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--tt-text-subline); user-select: none; transition: background .12s, color .12s, box-shadow .12s; }
-html.tt-vms-on .tt-actoff { opacity: .35; cursor: default; }
-html.tt-vms-on .tt-actoff:hover { background: #2e2e2e; color: #c9c9c9; }
+html.tt-vms-on .tt-actbtn { width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--tt-text-subline); user-select: none; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
+html.tt-vms-on .tt-actbtn:is(.tt-actoff, .tt-actoff:hover) { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: default; }
 html.tt-vms-on .tt-act-flash .tt-actbtn { animation: tt-actflash .5s ease 3; }
 @keyframes tt-actflash { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 0 3px var(--tt-accent, #FCC419); } }
 
@@ -233,23 +235,25 @@ html.tt-vms-on #displaybox input[type="button"]:not(.autostart) {
   height: var(--tt-md-h, 30px) !important; padding: var(--tt-md-btnpad, 0 14px) !important; min-width: 0 !important; box-sizing: border-box !important;
   border-radius: var(--tt-radius-pill) !important; cursor: pointer;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
-  background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color .12s, color .12s;
+  background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-vms-on #displaybox input[type="button"]:not(.autostart):hover:not(:disabled) { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
 html.tt-vms-on #displaybox input#btnAddVM { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
-html.tt-vms-on #displaybox input#btnAddVM:hover:not(:disabled) { background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)) !important; }
+html.tt-vms-on #displaybox input#btnAddVM:not(:disabled) { background-image: var(--tt-light-sheen) !important; }
+html.tt-vms-on #displaybox input#btnAddVM:not(:disabled, :focus-visible) { box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important; }
+html.tt-vms-on #displaybox input#btnAddVM:hover:not(:disabled) { background-color: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)) !important; }
 html.tt-vms-on #displaybox div.js-actions:has(> #btnAddVM) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 html.tt-vms-on #displaybox div.js-actions > #btnAddVM { order: 1; margin-left: auto !important; }
-html.tt-vms-on #displaybox input[type="button"]:not(.autostart):disabled { opacity: .45 !important; filter: grayscale(.4) !important; cursor: not-allowed !important; }
+html.tt-vms-on #displaybox input[type="button"]:not(.autostart):disabled { background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; cursor: not-allowed !important; }
 
 /* VM logo context menu (addVMContext appends ul.dropdown-menu.dropdown-context to <body>) */
 html.tt-vms-on ul.dropdown-menu.dropdown-context {
-  background: #303030 !important; border: none !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: var(--tt-elev-3, 0 12px 30px rgba(0, 0, 0, .6)) !important; padding: 6px !important;
+  background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;
+  box-shadow: var(--tt-dark-elev-3) !important; padding: 6px !important;
 }
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > a,
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > span {
-  color: #ececec !important; border-radius: var(--tt-radius-pill) !important; padding: 6px 12px !important; transition: background .12s, color .12s;
+  color: var(--tt-dark-text) !important; border-radius: var(--tt-radius-pill) !important; padding: 6px 12px !important; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > a:hover {
   background: var(--tt-accent, #FCC419) !important; color: var(--tt-accent-text, #161616) !important;
@@ -288,8 +292,8 @@ html.tt-vms-on #vmstats tbody td.advanced > span:first-child {
    span.tt-vmstat-chip on every re-render), so every stat cell reads as a badge */
 html.tt-vms-on #vmstats .tt-vmstat-chip {
   display: inline-flex; flex-direction: column; align-items: flex-start;
-  background: rgba(255, 255, 255, .07); border-radius: var(--tt-radius-pill);
-  padding: 4px 11px; line-height: 1.4; color: #dcdcdc;
+  background: var(--tt-chip); border-radius: var(--tt-radius-pill);
+  padding: 4px 11px; line-height: 1.4; color: var(--tt-text-chip);
   font-family: Consolas, "SFMono-Regular", monospace; font-size: var(--tt-md-fs);
 }
 /* live usage bar (native .usage-disk.mm) -> accent fill on a subtle rounded track */
@@ -332,11 +336,12 @@ html.tt-vms-on #displaybox .tt-vm-seg { display: inline-flex; gap: 3px; padding:
 html.tt-vms-on #displaybox .tt-vm-seg .tt-seg-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border: 0; border-radius: var(--tt-radius-pill);
   background: transparent; color: var(--tt-text-hint); font-size: var(--tt-text-subline); line-height: 1; box-shadow: none; cursor: pointer; user-select: none;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-vms-on #displaybox .tt-vm-seg .tt-seg-btn .tt-glyph { width: 1em; height: 1em; flex: none; }
 html.tt-vms-on #displaybox .tt-vm-seg .tt-seg-btn:hover { background: var(--tt-hover); color: var(--tt-text); }
 html.tt-vms-on #displaybox .tt-vm-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
+html.tt-vms-on:not(.tt-vm-rbneutral) #displaybox .tt-vm-seg .tt-seg-btn[aria-pressed="true"]:not(:focus-visible) { background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
 html.tt-vms-on.tt-vm-rbneutral #displaybox .tt-vm-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-surface-3); color: var(--tt-text); }
 html.tt-vms-on.tt-vm-rbneutral #displaybox .tt-vm-vsw:hover .tt-vm-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
 /* A phone gives the switch a line of its own under the sub-tabs, flush right. */
@@ -352,10 +357,10 @@ html.tt-vms-on.tt-vmgrid #displaybox #kvm_table { display: none !important; }
 html.tt-vms-on .tt-vm-grid-holder { --tt-card-space: 12px; margin: 6px 0 14px; color: var(--tt-text, #e6e6e6); font-size: var(--tt-text-subline); line-height: 1.45; }
 html.tt-vms-on .tt-vm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: var(--tt-card-space); }
 html.tt-vms-on .tt-vmc {
-  background: var(--tt-surface-1, #1e1e1e); border: none; border-radius: var(--tt-radius-card); padding: var(--tt-card-space);
-  display: flex; flex-direction: column; gap: var(--tt-card-space); min-width: 0; transition: transform .12s, box-shadow .12s;
+  background: var(--tt-surface-1, #1e1e1e); border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: var(--tt-card-space);
+  display: flex; flex-direction: column; gap: var(--tt-card-space); min-width: 0; transition: transform var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
-html.tt-vms-on .tt-vmc:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }   /* elevation, not a border tint */
+html.tt-vms-on .tt-vmc:hover { transform: translateY(-1px); box-shadow: var(--tt-elev-2); }   /* elevation, not a border tint */
 /* The head: the logo at the size the list uses, the name with its IP, and the corner on the right.
    A card too narrow for the corner beside the name puts it on a line of its own. */
 html.tt-vms-on .tt-vmc-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tt-card-space); }
@@ -371,7 +376,7 @@ html.tt-vms-on .tt-vmc-icobox > i.img {
 /* The logo tile takes the list's colour chain: the picked colour, then the row's rainbow slot. */
 html.tt-vms-on.tt-vm-iconbg .tt-vmc-icobox { background: var(--tt-iconbg-color, var(--tt-accent, #FCC419)); }
 html.tt-vms-on.tt-vm-iconbg.tt-vm-rainbow:not(.tt-vm-rbneutral) .tt-vmc-icobox { background: var(--tt-iconbg-color, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)))); }
-html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral .tt-vmc-icobox { background: rgba(128, 128, 128, .18); }
+html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral .tt-vmc-icobox { background: var(--tt-chip); }
 html.tt-vms-on.tt-vm-iconbg.tt-vm-rbneutral .tt-vmc:hover .tt-vmc-icobox { background: var(--tt-iconbg-color, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)))); }
 html.tt-vms-on .tt-vmc-name { flex: 1 1 100px; min-width: 0; }
 html.tt-vms-on .tt-vmc-title { font-weight: 600; font-size: var(--tt-text-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -395,10 +400,10 @@ html.tt-vms-on .tt-vmc-res .tt-resline { display: inline-flex; align-items: cent
 html.tt-vms-on .tt-vmc :is(.tt-b, .tt-badge) { height: var(--tt-icon-badge, 26px); box-sizing: border-box; padding-block: 0; margin: 0; }
 html.tt-vms-on .tt-vmc-res .tt-b { padding-inline: 8px; gap: 4px; }
 /* The autostart switch, TowerTorch's toggle over Unraid's own checkbox. */
-html.tt-vms-on .tt-vmc .tt-set-toggle { width: 44px; height: 24px; border-radius: var(--tt-radius-pill); border: none; padding: 0; background: var(--tt-toggle-track-off, #3a3a3a); position: relative; cursor: pointer; transition: background .15s; flex: none; box-sizing: border-box; }
-html.tt-vms-on .tt-vmc .tt-set-toggle-on { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); }
-html.tt-vms-on .tt-vmc .tt-set-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--tt-radius-pill); background: #fff; transition: left .15s; }
-html.tt-vms-on .tt-vmc .tt-set-toggle-on .tt-set-knob { left: 21px; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
+html.tt-vms-on .tt-vmc .tt-set-toggle { width: 44px; height: 24px; border-radius: var(--tt-radius-pill); border: none; padding: 0; background: var(--tt-toggle-track-off, #3a3a3a); position: relative; cursor: pointer; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); flex: none; box-sizing: border-box; }
+html.tt-vms-on .tt-vmc .tt-set-toggle-on { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); background-image: var(--tt-light-sheen-on); box-shadow: var(--tt-light-halo); }
+html.tt-vms-on .tt-vmc .tt-set-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--tt-radius-pill); background: var(--tt-toggle-knob); box-shadow: var(--tt-toggle-knob-shadow); transition: left var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring); }
+html.tt-vms-on .tt-vmc .tt-set-toggle-on .tt-set-knob { left: 23px; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
 
 /* The tiles' badges and gears take the list's look and colours. */
 html.tt-vms-on .tt-vm-grid .tt-b,
@@ -412,8 +417,8 @@ html.tt-vms-on .tt-vm-grid .tt-b-v { font-family: Consolas, "SFMono-Regular", mo
 html.tt-vms-on .tt-vm-grid .tt-b a,
 html.tt-vms-on .tt-vm-grid .tt-b a i { color: inherit !important; text-decoration: none !important; }
 html.tt-vms-on .tt-vm-grid .tt-badge { padding-inline: 11px; }
-html.tt-vms-on .tt-vm-grid .tt-badge-paused { background: var(--tt-warn, #ff832b); color: var(--tt-warn-fg, #161616); }
-html.tt-vms-on .tt-vm-grid .tt-badge-exited { background: var(--tt-badge-neutral, #3c3c3c); color: var(--tt-text-chip, #cfcfcf); }
+html.tt-vms-on .tt-vm-grid .tt-badge-paused { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
+html.tt-vms-on .tt-vm-grid .tt-badge-exited { background: var(--tt-neutral-wash); color: var(--tt-neutral-ink); }
 html.tt-vms-on.tt-vm-rainbow .tt-vm-grid .tt-b-cpu { background: var(--tt-rb-cpu, var(--tt-accent, #FCC419)); color: var(--tt-rb-cpu-t, var(--tt-accent-text, #161616)); }
 html.tt-vms-on.tt-vm-rainbow .tt-vm-grid .tt-b-ram { background: var(--tt-rb-ram, var(--tt-accent, #FCC419)); color: var(--tt-rb-ram-t, var(--tt-accent-text, #161616)); }
 html.tt-vms-on.tt-vm-rainbow .tt-vm-grid .tt-b-bw { background: var(--tt-rb-bw, var(--tt-accent, #FCC419)); color: var(--tt-rb-bw-t, var(--tt-accent-text, #161616)); }
@@ -428,7 +433,7 @@ html.tt-vms-on.tt-vm-rbneutral .tt-vm-grid .tt-vmc:hover .tt-b.tt-b-vol { backgr
 html.tt-vms-on.tt-vm-rbneutral .tt-vm-grid .tt-vmc:hover .tt-actbtn:not(.tt-actoff) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
 html.tt-vms-on .tt-vm-grid .tt-limbtn { display: inline-flex; align-items: center; justify-content: center; width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text, #e6e6e6); cursor: pointer; margin: 0; }
 html.tt-vms-on .tt-vm-grid .tt-limbtn:hover { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
-html.tt-vms-on .tt-vm-grid .tt-limbtn-set { color: var(--tt-ok-fg, #161616); background: var(--tt-ok, #6fdc8c); }
+html.tt-vms-on .tt-vm-grid .tt-limbtn-set { color: var(--tt-ok-ink); background: var(--tt-ok-wash); }
 html.tt-vms-on.tt-vm-rainbow .tt-vm-grid .tt-limbtn-set { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
 
 /* No IP yet: a muted dash with the explanation in its (i), in the list and on the tile. docker.css,
@@ -471,19 +476,21 @@ html.tt-vms-on #kvm_list .switch-button-background .switch-button-button {
 #tt-vmlim .tt-vm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
 #tt-vmlim .tt-vm-block { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
 #tt-vmlim .tt-vm-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: var(--tt-text-subline); color: var(--tt-text, #e6e6e6); }
-#tt-vmlim .tt-vm-row > input { width: 140px; box-sizing: border-box; flex: none; background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text, #e6e6e6); border: none; border-radius: var(--tt-radius-control); padding: 6px 10px; font-size: var(--tt-text-subline); outline: none; }
+#tt-vmlim .tt-vm-row > input { width: 140px; box-sizing: border-box; flex: none; background: var(--tt-field-rest); box-shadow: var(--tt-field-sink); color: var(--tt-text, #e6e6e6); border: none; border-radius: var(--tt-radius-control); padding: 6px 10px; font-size: var(--tt-text-subline); outline: none; }
+#tt-vmlim .tt-vm-row > input:hover { background: var(--tt-field-hover); }
+#tt-vmlim .tt-vm-row > input:focus { background: var(--tt-field-focus); }
 #tt-vmlim .tt-vm-row > input::placeholder { color: var(--tt-field-placeholder, #c6c6c6); opacity: 1; }   /* a hint, not Unraid's link blue */
 /* vms.js vmDsel: the settings page's dropdown, on the window's field fill. */
 #tt-vmlim .tt-dsel { position: relative; display: inline-flex; flex: none; min-width: 200px; }
 #tt-vmlim .tt-dsel-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
   flex: 1; min-width: 0; height: 32px; box-sizing: border-box;
-  background-color: var(--tt-surface-3, #2e2e2e); color: var(--tt-text, #e6e6e6);
+  background-color: var(--tt-field-rest); box-shadow: var(--tt-field-sink); color: var(--tt-text, #e6e6e6);
   border: 0; border-radius: var(--tt-radius-control); padding: 0 12px; font-size: var(--tt-text-subline); font-weight: 600;
-  cursor: pointer; transition: background-color .12s;
+  cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
-#tt-vmlim .tt-dsel-trigger:hover { background-color: var(--tt-hover); }
-#tt-vmlim .tt-dsel-trigger:focus-visible { background-color: color-mix(in srgb, var(--tt-surface-3, #2e2e2e) 85%, var(--tt-text, #e6e6e6)); }
+#tt-vmlim .tt-dsel-trigger:hover { background-color: var(--tt-field-hover); }
+#tt-vmlim .tt-dsel-trigger:focus-visible { background-color: var(--tt-field-focus); }
 #tt-vmlim .tt-dsel-trigger::after {
   content: ""; flex: 0 0 auto; width: 0; height: 0; margin-left: 8px;
   border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--tt-text, #e6e6e6);
@@ -498,7 +505,7 @@ html.tt-vms-on #kvm_list .switch-button-background .switch-button-button {
 #tt-vmlim .tt-dsel-opt {
   display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; border-radius: var(--tt-radius-control); white-space: nowrap;
   background: transparent; color: var(--tt-text, #e6e6e6);
-  transition: background .12s;
+  transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 #tt-vmlim .tt-dsel-opt:hover, #tt-vmlim .tt-dsel-opt:focus-visible { background: var(--tt-hover); }
 #tt-vmlim .tt-dsel-opt.is-selected { font-weight: 600; }
