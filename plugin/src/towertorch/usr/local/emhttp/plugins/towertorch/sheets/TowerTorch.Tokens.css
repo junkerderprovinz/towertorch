@@ -355,6 +355,9 @@ html {
      that is not one of these tokens takes the same mix inline. Where the fill is painted inline or
      differs per badge, --tt-hover-wash laid over it as an inset shadow gives the same step. */
   --tt-accent-hover: var(--tt-accent-hover-dark, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)));
+  /* The accent a quiet button on the raised hover step fills with under the pointer, a step off
+     that hover where the accent itself stands too close to it (TTTheme.accentRaised). */
+  --tt-accent-raised: var(--tt-accent-raised-dark, var(--tt-accent));
   --tt-hover-wash:   color-mix(in srgb, var(--tt-text) 15%, transparent);
   /* GlimStone's --hover: the ground of whatever unfilled thing the pointer is over, a quiet
      button, a row, a menu entry or a dropdown option, in one colour, so two things lit side by
@@ -530,6 +533,7 @@ html.Theme--azure {
   --tt-hover: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.885 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
   --tt-hover-raised: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.86 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
   --tt-accent-hover: var(--tt-accent-hover-light, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)));
+  --tt-accent-raised: var(--tt-accent-raised-light, var(--tt-accent));
   --tt-accent-ink: var(--tt-accent-ink-light, oklab(from var(--tt-accent) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))));
   --tt-ok:   oklch(0.5 0.12 152);   --tt-ok-fg:   #fff;  --tt-ok-ink:   oklch(0.46 0.11 152);
   --tt-warn: oklch(0.56 0.14 52);   --tt-warn-fg: #fff;  --tt-warn-ink: oklch(0.48 0.12 52);
@@ -574,6 +578,7 @@ html.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-popover, ul.dro
   --tt-elev-control: var(--tt-dark-elev-control);  --tt-elev-tile: var(--tt-dark-elev-tile);
   --tt-accent-ink:   var(--tt-accent-ink-dark, oklab(from var(--tt-accent) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))));
   --tt-accent-hover: var(--tt-accent-hover-dark, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)));
+  --tt-accent-raised: var(--tt-accent-raised-dark, var(--tt-accent));
   --tt-hover-wash:   color-mix(in srgb, var(--tt-text) 15%, transparent);
   --tt-hover: var(--tt-hover-dark);  --tt-hover-raised: var(--tt-hover-raised-dark);
   --tt-ok-hover:   color-mix(in srgb, var(--tt-ok) 85%, var(--tt-text));
