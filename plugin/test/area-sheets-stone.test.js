@@ -82,7 +82,8 @@ console.log('\nThe light engine reaches the main action and what is chosen');
   ok('while focused it shows the keyboard ring instead', /^0 0 0 var\(--tt-focus-ring-width/.test(top(btn({ focus: true, 'focus-visible': true }), 'box-shadow') || ''), top(btn({ focus: true, 'focus-visible': true }), 'box-shadow'));
   const css = fs.readFileSync(path.join(DIR, 'styles/docker.css'), 'utf8');
   ok('a chosen segment glows', /\.tt-seg-btn\.tt-seg-on:not\(:focus-visible\) \{ background-image: var\(--tt-light-sheen\); box-shadow: var\(--tt-light-halo\); \}/.test(css));
-  ok('a chosen settings tab glows', /\.tt-set-tab-on:not\(:focus-visible\) \{ background-image: var\(--tt-light-sheen\) !important; box-shadow: var\(--tt-light-halo\) !important; \}/.test(css));
+  ok('a chosen settings section glows', /#tt-settings \.tt-set-tabs \.tt-set-tab\.tt-set-tab-on \{[^}]*background-image: var\(--tt-light-sheen\) !important;/.test(css) &&
+    /#tt-settings \.tt-set-tabs \.tt-set-tab\.tt-set-tab-on:not\(:focus-visible\) \{ box-shadow: var\(--tt-elev-accent\), var\(--tt-light-halo\) !important; \}/.test(css));
   ok('the action bar\'s main button glows', /tt-bar-primary:not\(:disabled, :focus-visible\) \{ box-shadow: var\(--tt-elev-accent\), var\(--tt-light-halo\) !important; \}/.test(css));
 }
 

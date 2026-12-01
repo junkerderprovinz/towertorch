@@ -43,7 +43,7 @@ console.log('\nThe filter and its empty state');
     new Card('Notifications', [new Row('Unraid notifications'), new Row('Webhook URL')])
   ];
   const empty = { style: { display: 'none' } }, hint = { textContent: '' };
-  const tile = { cls: new Set(['tt-set-tab-on']), attrs: {}, classList: { remove(c) { tile.cls.delete(c); } }, setAttribute(k, v) { tile.attrs[k] = v; } };
+  const tile = { cls: new Set(['tt-set-tab-on']), attrs: { 'aria-current': 'page' }, classList: { remove(c) { tile.cls.delete(c); } }, removeAttribute(k) { delete tile.attrs[k]; } };
   const fortress = { style: {}, textContent: 'Fortress Join a fortress', getAttribute: () => null, querySelectorAll: () => [] };
   let restored = 0;
   const env = {
@@ -53,7 +53,7 @@ console.log('\nThe filter and its empty state');
   };
   const runFilter = new Function('env', 'with (env) { ' + grabFn(settings, 'runFilter') + '\nreturn runFilter; }')(env);
   runFilter('hop');
-  ok('no tile stays chosen while the matches come from every tab', !tile.cls.has('tt-set-tab-on') && tile.attrs['aria-selected'] === 'false');
+  ok('no tile stays chosen while the matches come from every tab', !tile.cls.has('tt-set-tab-on') && !('aria-current' in tile.attrs));
   ok('a card whose bubble matches stays', cards[0].style.display === '' && cards[0].rows[1].style.display === '');
   ok('its other rows go', cards[0].rows[0].style.display === 'none');
   ok('a card with no match goes', cards[1].style.display === 'none');
