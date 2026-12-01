@@ -71,7 +71,7 @@ console.log('\nA dropdown or a one-line field stands beside its name');
   ok('focus is the field\'s brightest wash rather than a coloured line', /--tt-field-focus/.test(val(win(page, Object.assign({}, txt, { states: { focus: true } }), 'background'))));
   const drop = grabFn(settings, 'dropRow');
   ok('a dropdown row puts the name first and the dropdown after it', /row\.appendChild\(rl\);[\s\S]*row\.appendChild\(ttDsel\(sel\)\)/.test(drop));
-  for (const id of ['tt-set-webhook', 'tt-set-iface']) {
+  for (const id of ['tt-set-iface']) {
     const at = settings.indexOf('id = "' + id + '"');
     const around = settings.slice(settings.lastIndexOf('el("div", "tt-set-row")', at), settings.indexOf('\n', settings.indexOf('Child(', at + 200)));
     ok(id + ' stands in the same row as its name', /el\("span", "tt-set-rl", T\(/.test(around), around.slice(0, 80));

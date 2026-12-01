@@ -413,24 +413,173 @@
   var density = get("tt.density", "normal");
   var colview = loadColview();
 
-  // Notifications are engine config rather than localStorage, loaded and saved through the
+  // The shaping interface is engine config rather than localStorage, loaded and saved through the
   // same-origin proxy. The whole config is kept, so a save here never drops the per-container
   // schedules and watchdogs set in the Docker tab.
   var PROXY = "/plugins/towertorch/server/ttapi.php";
   var fullConfig = { schedules: [], watchdogs: [], notify: { unraid: false, webhook: "" } };
-  var notify = { unraid: false, webhook: "" };
   var shapeIface = "";       // the interface the egress shaping runs on; blank means eth0
-  var notifyDirty = false;
   var shapeDirty = false;
   // While a TollRoll of the fortress sends the alerts, the Notifications card says so above the
-  // switches it stands in for. A render keeps what the engine last said.
+  // channels it stands in for. A render keeps what the engine last said.
   var notifyHub = false;
   function hubNote() {
     var p = el("p", "tt-set-hubnote"); p.id = "tt-set-hubnote"; p.setAttribute("role", "note"); p.hidden = !notifyHub;
     p.appendChild(el("span", "tt-set-hubnote-g")).innerHTML = glyph("Info");
-    p.appendChild(el("span", null, T("TollRoll verschickt die Warnungen von TowerTorch, solange es der Hub der Festung ist. Hört es damit auf, übernehmen wieder Unraid und der Webhook unten.",
-      "TollRoll sends TowerTorch's alerts while it is the fortress's hub. Unraid and the webhook below take over again as soon as it stops.")));
+    p.appendChild(el("span", null, T("TollRoll verschickt die Warnungen von TowerTorch, solange es der Hub der Festung ist. Hört es damit auf, übernehmen wieder die Kanäle unten.",
+      "TollRoll sends TowerTorch's alerts while it is the fortress's hub. The channels below take over again as soon as it stops.")));
     return p;
+  }
+  // The channels stand in the house's notification card (notify-card.js), the file the other
+  // plugins draw too, and keep to the kit's notify format. Secrets come back masked and the
+  // engine puts them back when they return unchanged, so no token reaches the browser.
+  // The card is mounted once and carried into every render, so a repaint keeps an open window.
+  // Healthchecks is left out, since TowerTorch sends no pings.
+  var NC_KINDS = ["unraid", "discord", "slack", "ntfy", "gotify", "matrix", "apprise", "smtp", "webhook"];
+  // The kinds of the engine's alerts (internal/monitor/notify.go), each a box in a channel's form.
+  var NC_EVENTS = [
+    ["towertorch.watchdog", "Watchdog-Neustarts", "Watchdog restarts"],
+    ["towertorch.recovered", "Ein Container läuft wieder", "A container is running again"],
+    ["towertorch.start_failed", "Fehlgeschlagene Starts", "Failed starts"],
+    ["towertorch.schedule", "Zeitplan-Fehler", "Schedule errors"],
+    ["towertorch.idle_stop", "Auto-Stop bei Leerlauf", "Auto-stop when idle"],
+    ["towertorch.bandwidth", "Bandbreitenlimits, die nicht greifen", "Bandwidth limits that don't take effect"],
+    ["towertorch.maintenance", "Zusammenfassung des Wartungsplans", "The maintenance plan's summary"]
+  ];
+  var NC_WORDS = {
+    nc_add: ["Kanal hinzufügen", "Add a channel"],
+    nc_add_hint: ["Wähle, wohin die Warnungen gehen. Ein Dienst lässt sich auch mehrmals hinzufügen, etwa für zwei Discord-Kanäle.", "Pick where the alerts go. A service can be added more than once, say for two Discord channels."],
+    nc_services: ["Dienste", "Services"],
+    nc_standards: ["E-Mail und Webhooks", "Email and webhooks"],
+    nc_search: ["Dienste suchen", "Search services"],
+    nc_clear: ["Suche leeren", "Clear the search"],
+    nc_none: ["Nichts passt zu „{query}“. Ein Webhook erreicht fast jeden Dienst.", "Nothing matches “{query}”. A webhook reaches almost any service."],
+    nc_empty: ["Noch kein Kanal. Leg einen an, dann erreichen dich die Warnungen von TowerTorch, wo immer du bist.", "No channel yet. Add one, and TowerTorch's alerts reach you wherever you are."],
+    nc_name: ["Name", "Name"],
+    nc_name_hint: ["Steht über dem Kanal und im Log, wenn eine Warnung nicht ankommt.", "Shown above the channel and in the log when an alert does not get through."],
+    nc_on: ["Benachrichtigen", "Notify"],
+    nc_on_always: ["Alles", "Everything"],
+    nc_on_failure: ["Nur Probleme", "Only problems"],
+    nc_events: ["Was er schickt", "What it sends"],
+    nc_events_hint: ["Hak an, worüber dieser Kanal dich informieren soll. Sind alle Kästchen angehakt, bekommt er auch, was TowerTorch später dazulernt.", "Tick what this channel should tell you about. With every box ticked, it also carries what TowerTorch adds later."],
+    nc_off: ["Ausgeschaltet", "Switched off"],
+    nc_no_address: ["Noch keine Adresse", "No address yet"],
+    nc_saved: ["Gespeichert", "Saved"],
+    nc_address: ["Adresse", "Address"],
+    nc_token: ["Token", "Token"],
+    nc_token_hint: ["Leer lassen, wenn die Adresse schon einen enthält.", "Leave it empty when the address already carries one."],
+    nc_prio_fail: ["Priorität bei Problemen", "Priority of a problem"],
+    nc_prio_ok: ["Priorität sonst", "Priority otherwise"],
+    nc_method: ["Methode", "Method"],
+    nc_headers: ["Header", "Headers"],
+    nc_headers_hint: ["Einer pro Zeile, als Name: Wert.", "One per line, as Name: value."],
+    nc_body: ["Inhalt", "Body"],
+    nc_body_hint: ["Wird so gesendet, wie er dasteht. %%title%%, %%body%%, %%ok%%, %%time%% und %%link%% werden für jede Warnung eingesetzt.", "Sent as written. %%title%%, %%body%%, %%ok%%, %%time%% and %%link%% are filled in for each alert."],
+    nc_smtp: ["E-Mail", "Email"],
+    nc_smtp_hint: ["Schickt jede Warnung als reine Text-E-Mail über deinen Mailserver.", "Sends each alert as a plain-text email through your mail server."],
+    nc_smtp_host: ["Mailserver", "Mail server"],
+    nc_smtp_port: ["Port", "Port"],
+    nc_smtp_tls: ["Verschlüsselung", "Encryption"],
+    nc_tls_none: ["Keine", "None"],
+    nc_smtp_user: ["Benutzername", "User name"],
+    nc_smtp_password: ["Passwort", "Password"],
+    nc_smtp_from: ["Von", "From"],
+    nc_smtp_to: ["An", "To"],
+    nc_smtp_to_hint: ["Mehrere Adressen werden durch Kommas getrennt.", "Several addresses are separated by commas."],
+    nc_apprise_hint: ["Schickt an einen Apprise-API-Server, den du selbst betreibst. Er reicht die Warnung an jeden Dienst weiter, für den sein Schlüssel eingerichtet ist.", "Posts to an Apprise API server you run yourself, which passes the alert on to every service its key is set up for."],
+    nc_apprise_urls: ["Apprise-Adressen", "Apprise addresses"],
+    nc_apprise_urls_hint: ["Etwa tgram://... oder pover://..., durch Leerzeichen getrennt. Mit ihnen ist die Adresse oben der /notify-Endpunkt des Servers ohne Schlüssel.", "Such as tgram://... or pover://..., separated by spaces. With these, the address above is the server's /notify without a key."],
+    nc_apprise_tags: ["Tags", "Tags"],
+    nc_apprise_tags_hint: ["Nur die Dienste mit einem dieser Tags bekommen die Warnung. Leer schickt an alle.", "Only the services with one of these tags get the alert. Empty sends to all of them."],
+    nc_matrix_hint: ["Schreibt in einen Raum, als das Konto, dem das Zugangstoken gehört. Dieses Konto muss im Raum sein.", "Posts into a room as the account the access token belongs to. That account has to be in the room."],
+    nc_matrix_home: ["Matrix-Heimserver", "Matrix homeserver"],
+    nc_matrix_room: ["Matrix-Raum", "Matrix room"],
+    nc_matrix_token: ["Matrix-Zugangstoken", "Matrix access token"],
+    nc_discord_hint: ["Schickt jede Warnung über die Webhook-Adresse in einen Discord-Kanal.", "Posts each alert to a Discord channel through its webhook address."],
+    nc_slack_hint: ["Schickt jede Warnung über einen eingehenden Webhook in einen Slack-Kanal.", "Posts each alert to a Slack channel through an incoming webhook."],
+    nc_ntfy_hint: ["Veröffentlicht jede Warnung in einem ntfy-Thema. Probleme kommen mit hoher Priorität.", "Publishes each alert to an ntfy topic. Problems arrive with high priority."],
+    nc_gotify_hint: ["Schickt jede Warnung an deinen Gotify-Server. Probleme kommen mit höherer Priorität.", "Sends each alert to your Gotify server. Problems arrive with a higher priority."],
+    nc_unraid_hint: ["Zeigt jede Warnung in Unraids eigenen Benachrichtigungen. Unraid gibt sie an alle Agenten weiter, die du dort eingerichtet hast.", "Shows each alert in Unraid's own notifications. Unraid passes it on to every agent you set up there."],
+    nc_webhook: ["Webhook", "Webhook"],
+    nc_webhook_hint: ["Schickt jede Warnung an eine Adresse deiner Wahl, mit der Methode, den Headern und dem Inhalt, die du festlegst.", "Sends each alert to an address of your choice, with the method, headers and body you set."],
+    nc_hc_hint: ["Meldet sich bei einem Check von Healthchecks.io.", "Reports to a check on Healthchecks.io."],
+    nc_test: ["Test senden", "Send a test"],
+    nc_testing: ["Wird gesendet", "Sending"],
+    nc_test_ok: ["Gesendet", "Sent"],
+    nc_test_failed: ["Nicht gesendet", "Not sent"],
+    nc_edit: ["Bearbeiten", "Edit"],
+    nc_edit_title: ["Kanal bearbeiten", "Edit the channel"],
+    nc_remove: ["Entfernen", "Remove"],
+    nc_close: ["Schließen", "Close"],
+    nc_cancel: ["Abbrechen", "Cancel"],
+    nc_back: ["Zurück", "Back"],
+    nc_save: ["Speichern", "Save"],
+    nc_saved_line: ["Benachrichtigungen gespeichert", "Notifications saved"],
+    nc_not_saved: ["Nicht gespeichert", "Not saved"],
+    nc_fail_engine: ["TowerTorch ist gerade nicht erreichbar. Lade die Seite gleich noch einmal.", "TowerTorch can't be reached right now. Reload the page in a moment."],
+    nc_fail_invalid: ["Etwas fehlt, oder eine Adresse ist keine.", "Something is missing, or an address is not one."],
+    nc_fail_canceled: ["Der Test wurde abgebrochen.", "The test was cancelled."],
+    nc_fail_dns: ["Der Name des Servers wurde nicht gefunden.", "The server's name could not be found."],
+    nc_fail_refused: ["Der Server hat die Verbindung abgelehnt.", "The server refused the connection."],
+    nc_fail_tls: ["Die sichere Verbindung ist gescheitert.", "The secure connection failed."],
+    nc_fail_timeout: ["Keine Antwort innerhalb der Frist.", "No answer in time."],
+    nc_fail_network: ["Das Netzwerk ist ausgefallen.", "The network failed."],
+    nc_fail_auth: ["Der Server hat Token oder Anmeldung nicht angenommen.", "The server did not accept the token or the login."],
+    nc_fail_not_found: ["Der Server kennt diese Adresse nicht.", "The server knows no such address."],
+    nc_fail_redirect: ["Der Server hat die Warnung an eine andere Adresse weitergeleitet, dorthin wird nicht gefolgt.", "The server sent the alert on to another address, which is not followed."],
+    nc_fail_rejected: ["Der Server hat die Warnung abgelehnt.", "The server turned the alert down."],
+    nc_fail_rate_limited: ["Der Server bittet, vor der nächsten Warnung zu warten.", "The server asks to wait before the next alert."],
+    nc_fail_server: ["Beim Server ist ein Fehler aufgetreten.", "The server ran into an error."],
+    nc_fail_script: ["Das Benachrichtigungsskript von Unraid ist gescheitert.", "Unraid's notify script failed."],
+    nc_fail_no_starttls: ["Der Mailserver bietet kein STARTTLS an.", "The mail server offers no STARTTLS."],
+    nc_fail_missing_id: ["Dem Kanal fehlt seine Kennung.", "The channel has no id."],
+    nc_fail_duplicate_id: ["Zwei Kanäle tragen dieselbe Kennung.", "Two channels share one id."],
+    nc_fail_unknown_kind: ["Diesen Dienst kennt TowerTorch nicht.", "TowerTorch does not know this service."],
+    nc_fail_bad_on: ["Wähle, worüber der Kanal benachrichtigt.", "Pick what the channel notifies about."],
+    nc_fail_bad_attempts: ["So viele Versuche gehen nicht.", "That many tries are not possible."],
+    nc_fail_bad_timeout: ["So lange kann ein Versuch nicht warten.", "A try cannot wait that long."],
+    nc_fail_missing_settings: ["Dem Kanal fehlen seine Einstellungen.", "The channel's settings are missing."],
+    nc_fail_missing_field: ["Ein Feld, das der Kanal braucht, ist noch leer.", "A field the channel needs is still empty."],
+    nc_fail_bad_url: ["Eine Adresse stimmt so noch nicht.", "An address isn't quite right yet."],
+    nc_fail_bad_template: ["Ein Platzhalter ist nicht geschlossen. Er steht zwischen zwei %%.", "A placeholder is not closed. It goes between two %%."],
+    nc_fail_bad_header: ["Ein Header braucht einen Namen.", "A header needs a name."],
+    nc_fail_bad_method: ["Die Methode kann POST, PUT oder GET sein.", "The method can be POST, PUT or GET."],
+    nc_fail_bad_priority: ["Prioritäten gehen von 0 bis 10.", "Priorities go from 0 to 10."],
+    nc_fail_bad_tls: ["Wähle eine der Verschlüsselungen.", "Pick one of the encryptions."],
+    nc_fail_bad_port: ["Der Port ist eine Zahl von 1 bis 65535.", "The port is a number from 1 to 65535."]
+  };
+  var notifyEl = null;
+  var notifyAdapter = {
+    load: function () {
+      return api("GET", "notify").then(function (d) {
+        if (!d || !Array.isArray(d.channels)) throw { code: "engine" };
+        return d.channels;
+      }, function () { throw { code: "engine" }; });
+    },
+    // A list the engine cannot use comes back with the kit's problems, which the card puts under
+    // their rows. A list it took is read back masked, as the card shows it from then on.
+    save: function (list) {
+      return api("PUT", "notify", { channels: list }).then(function (r) {
+        if (!r || !r.ok) throw { code: "invalid", problems: (r && r.problems) || [] };
+        return notifyAdapter.load();
+      }, function () { throw { code: "engine" }; });
+    },
+    test: function (channel) {
+      return api("POST", "notifytest", channel).then(function (r) { return { ok: !!(r && r.ok), code: r && r.code }; });
+    }
+  };
+  function notifyCard() {
+    if (!notifyEl && window.GlimNotifyCard) {
+      var words = {};
+      Object.keys(NC_WORDS).forEach(function (k) { words[k] = T(NC_WORDS[k][0], NC_WORDS[k][1]); });
+      notifyEl = el("div", "tt-set-notify");
+      window.GlimNotifyCard.mount(notifyEl, notifyAdapter, {
+        t: words, lang: de ? "de" : "en", kinds: NC_KINDS, marks: window.GlimNotifyMarks, classes: { button: "tt-btn" },
+        events: NC_EVENTS.map(function (e) { return { id: e[0], label: T(e[1], e[2]) }; }),
+        saved: function (ok, text) { if (window.TTTheme && window.TTTheme.toast) window.TTTheme.toast(text, ok ? "ok" : "error"); }
+      });
+    }
+    return notifyEl;
   }
   function loadNotifyHub() {
     return api("GET", "notifyhub").then(function (d) {
@@ -2035,19 +2184,9 @@
     }
 
     // Notifications are engine-side and saved to the flash.
-    var c5 = card(T("Benachrichtigungen", "Notifications"), T("Warnungen bei Watchdog-Neustarts, fehlgeschlagenen Starts und Zeitplan-Fehlern.", "Alerts on watchdog restarts, failed starts and schedule errors."));
+    var c5 = card(T("Benachrichtigungen", "Notifications"), T("Jeder Kanal schickt die Warnungen von TowerTorch an einen Dienst: Watchdog-Neustarts, fehlgeschlagene Starts, Zeitplan-Fehler und mehr. Leg so viele an, wie du magst, und teste jeden für sich.", "Each channel sends TowerTorch's alerts to one service: watchdog restarts, failed starts, schedule errors and more. Add as many as you like and test each one on its own."));
     c5.appendChild(hubNote());
-    var ntg = toggle(notify.unraid, function (v) {
-      notify.unraid = v; notifyDirty = true;
-      saveNotify(ntg, function () { notify.unraid = !v; ntg._setOn(!v); });
-    });
-    c5.appendChild(inlineRow(T("Unraid-Benachrichtigungen", "Unraid notifications"), T("Schickt die Warnungen auch als Unraid-Benachrichtigung.", "Also sends the alerts as Unraid notifications."), ntg));
-    var wrow = el("div", "tt-set-row"), wl = wrow.appendChild(el("span", "tt-set-rl", T("Webhook-URL", "Webhook URL")));
-    wl.appendChild(infoIcon(T("Eine Adresse, an die jede Warnung zusätzlich geht. Leer heißt aus.", "An address every alert is also sent to. Empty means off.")));
-    var win = el("input", "tt-set-txt"); win.id = "tt-set-webhook"; win.type = "url"; win.placeholder = "https://…"; win.value = notify.webhook || "";
-    // a render in the meantime replaces the field, so the save looks it up again when it fires
-    win.addEventListener("input", function () { notify.webhook = win.value.trim(); notifyDirty = true; afterQuiet("notify", function () { saveNotify(document.getElementById("tt-set-webhook")); }); });
-    wrow.appendChild(win); c5.appendChild(wrow);
+    if (notifyCard()) c5.appendChild(notifyCard());
     wrap.appendChild(c5);
     if (window.TTMaint) wrap.appendChild(window.TTMaint.card(card(window.TTMaint.t("mw.title"), window.TTMaint.t("mw.info")), function () { jumpTo("fortress"); }));
 
@@ -2620,10 +2759,9 @@
   // (tt-theme.js); without the stamp each option would show the flat accent in rainbow and flag
   // mode. It runs from the same render step as paintToggles(), so the two cannot drift apart.
   function paintSelects() { try { if (window.TTTheme && window.TTTheme.paintSelects) window.TTTheme.paintSelects(root || document); } catch (e) {} }
-  // Notifications and the shaping interface save as they change: a switch at once, reverting when
-  // the engine refuses, and a text field once typing has been quiet for a moment, keeping what was
-  // typed. Each save reads the live config, changes its own field and writes it back, so the
-  // schedules, the watchdogs and the other card's field survive, and a failed read writes nothing.
+  // The shaping interface saves as it changes, once typing has been quiet for a moment, keeping
+  // what was typed. Each save reads the live config, changes its own field and writes it back, so
+  // the schedules, the watchdogs and the rest survive, and a failed read writes nothing.
   function saveConfigField(change) {
     return withConfigLock(function () {
       return api("GET", "config").then(function (c) {
@@ -2635,10 +2773,6 @@
   }
   var quietT = {};
   function afterQuiet(key, fn) { clearTimeout(quietT[key]); quietT[key] = setTimeout(fn, 800); }
-  function saveNotify(ctl, revert) {
-    return saveConfigField(function (c) { c.notify = { unraid: !!notify.unraid, webhook: notify.webhook || "" }; })
-      .catch(function () { if (revert) revert(); failed(ctl, T("Nicht gespeichert. Ist die Engine erreichbar?", "Not saved. Is the engine reachable?")); });
-  }
   function saveShape(ctl) {
     return saveConfigField(function (c) { c.shape_iface = shapeIface || ""; })
       .catch(function (e) { failed(ctl, /bad shaping interface/.test(String(e && e.message)) ? T("Ungültige Schnittstelle", "Invalid interface") : T("Nicht gespeichert. Ist die Engine erreichbar?", "Not saved. Is the engine reachable?")); });
@@ -3337,9 +3471,8 @@
 
   render();
   loadNotifyHub();
-  // Pulls the engine config so the Notifications card shows what is saved, then re-renders. With
-  // the engine down the defaults stay. An edit made during the round trip is kept rather than
-  // overwritten.
+  // Pulls the engine config so the page shows what is saved, then re-renders. With the engine
+  // down the defaults stay. An edit made during the round trip is kept rather than overwritten.
   var bootBusy = uiUnsynced();
   apiRead("config").then(function (c) {
     if (!c || typeof c !== "object") return;
@@ -3350,7 +3483,6 @@
     if (adoptUISettings._migrated) { try { api("PUT", "config", c); } catch (e8) {} }
     if (!c.ui_settings || !Object.keys(c.ui_settings).length) { var seed9 = collectUISettings(); if (Object.keys(seed9).length) { Object.keys(seed9).forEach(function (k9) { uiPending[k9] = 1; }); pushUISettings(); } } // seed the mirror
     // An edit already in progress stays; otherwise the loaded values apply.
-    if (!notifyDirty) notify = { unraid: !!fullConfig.notify.unraid, webhook: fullConfig.notify.webhook || "" };
     if (!shapeDirty) shapeIface = fullConfig.shape_iface || "";
     render();
   }).catch(function () {});
