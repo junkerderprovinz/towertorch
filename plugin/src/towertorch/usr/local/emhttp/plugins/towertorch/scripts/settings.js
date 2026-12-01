@@ -371,6 +371,8 @@
   var OFF_BY_DEFAULT = { "tt.enable.main": true, "tt.enable.header": true, "tt.enable.shares": true };
   // render() points this at its own tabs; a row that names who decides its value jumps there.
   var jumpTo = function () {};
+  // On a phone the section list and a section's page take turns; true while the list shows.
+  var setRoot = null;
   // The colour field is TowerTorch's one colour picker, shared through tt-theme.js with the
   // colour fields of Unraid's own forms.
   var PRESETS = window.TTTheme.PRESETS, colourField = window.TTTheme.colorPicker, swMark = window.TTTheme.swMark, swMarkRow = window.TTTheme.swMarkRow;
@@ -382,6 +384,50 @@
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  // The section column's order with cards, GlimStone's settingsNavOrder: every section in the
+  // person's order. A section the stored order does not know yet goes in after the one before it in
+  // the menu's order, so it turns up where the menu puts it, and an id that is gone is dropped.
+  function setNavOrder(own, stored) {
+    var out = [];
+    (stored || []).forEach(function (id) { if (own.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id); });
+    own.forEach(function (id, i) {
+      if (out.indexOf(id) >= 0) return;
+      var at = 0;
+      for (var k = i - 1; k >= 0; k--) { if (out.indexOf(own[k]) >= 0) { at = out.indexOf(own[k]) + 1; break; } }
+      out.splice(at, 0, id);
+    });
+    return out;
+  }
+  function setNavReordered(own, stored) { return setNavOrder(own, stored).some(function (id, i) { return id !== own[i]; }); }
+  function storedSetOrder() { try { var o = JSON.parse(get("tt.setorder", "null")); return Array.isArray(o) ? o : null; } catch (e) { return null; } }
+  // An order that matches the menu's is no order of its own, so the key goes and the column follows
+  // the menu again the next time it is rearranged.
+  function saveSetOrder(own, order) { if (setNavReordered(own, order)) set("tt.setorder", JSON.stringify(order)); else del("tt.setorder"); }
+  // The order with `id` at place `to` among the shown sections, passing over the hidden ones, or
+  // null when it cannot go there.
+  function moveSetTile(order, shown, id, to) {
+    var vis = order.filter(function (x) { return shown.indexOf(x) >= 0; }), from = vis.indexOf(id);
+    if (from < 0 || to < 0 || to >= vis.length || to === from) return null;
+    var out = order.filter(function (x) { return x !== id; }), at = out.indexOf(vis[to]);
+    out.splice(to > from ? at + 1 : at, 0, id);
+    return out;
+  }
+  // Alt and the up or down arrow move a tile one place: -1, 1, and 0 for every other key.
+  function reorderStep(e) {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return 0;
+    return e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+  }
+  function setNavMoved(page, index, count) { return T(page + ", Platz " + index + " von " + count, page + ", place " + index + " of " + count); }
+  // The place a held tile lands on. It passes a neighbour once its edge in the direction it moves
+  // crosses the neighbour's middle, so it reaches both ends of the column.
+  function dragPlace(boxes, from, dy) {
+    var at = boxes[from], edge = dy < 0 ? at.top + dy : at.top + dy + at.h, to = 0;
+    boxes.forEach(function (b, i) { if (i !== from && b.top + b.h / 2 < edge) to++; });
+    return to;
+  }
+  // How far the tile at `i` slides aside while the held one passes from `from` to `to`.
+  function dragShift(i, from, to, step) { return from < to && i > from && i <= to ? -step : to < from && i >= to && i < from ? step : 0; }
+  function phoneNow() { return !!(window.matchMedia && window.matchMedia("(max-width: 600px)").matches); }
   // Whether the icons under a key prefix are tinted. An unset icontint means "on whenever an icon
   // colour is set", which keeps the tint of installs that predate the switch.
   function tintOnAt(prefix) { var v = get(prefix + "icontint", null); return v == null ? !!get(prefix + "iconcolor", "") : v === "1"; }
@@ -1145,8 +1191,8 @@
 
     // the header names the page, so Unraid's title strip would say it twice
     try { Array.prototype.slice.call(document.querySelectorAll("div.title")).forEach(function (tt) { tt.style.setProperty("display", "none", "important"); }); } catch (e9) {}
-    // three sections: Docker Tab | Plugin Tab | VM Tab (minimal tab row)
-    var tabRow = el("div", "tt-set-tabs");
+    // the section column and one wrap of cards per section
+    var tabRow = el("nav", "tt-set-tabs");
     var wrap = el("div", "tt-set-wrap");
     var wrapPlugin = el("div", "tt-set-wrap"), wrapVms = el("div", "tt-set-wrap"), wrapHeader = el("div", "tt-set-wrap"), wrapShares = el("div", "tt-set-wrap");
     var wrapSettings = el("div", "tt-set-wrap");
@@ -1431,7 +1477,14 @@
     // The fortress stands just above Info, as in every plugin.
     SECS.push({ id: "fortress", t: T("Festung", "Fortress"), w: wrapFortress, key: null });
     SECS.push({ id: "info", t: T("Info", "Info"), w: wrapInfo, key: null });   // GlimStone's Info tile comes last
-    var tabBtns = [];
+    // Without cards the sections stand in these groups, the menu's areas in the middle.
+    var SET_GROUPS = [
+      { id: "tt", t: "TowerTorch", ids: ["general", "header"] },
+      { id: "areas", t: T("Bereiche", "Areas") },
+      { id: "more", t: T("Mehr", "More"), ids: ["fortress", "info"] }
+    ];
+    var NAV_NAME = "TowerTorch";
+    var tabBtns = [], resetOrderRow = null;
     function areaOn(key) { if (!key) return true; var v = localStorage.getItem(key); return v == null ? !OFF_BY_DEFAULT[key] : v !== "0"; }
     function showSec(i) {
       if (!SECS[i] || !areaOn(SECS[i].key)) i = 0; // never land on a hidden section
@@ -1440,16 +1493,20 @@
         var on = j === i;
         sc.w.style.display = on ? "" : "none";
         tabBtns[j].classList.toggle("tt-set-tab-on", on);
-        tabBtns[j].setAttribute("aria-selected", on ? "true" : "false");
+        if (on) tabBtns[j].setAttribute("aria-current", "page"); else tabBtns[j].removeAttribute("aria-current");
         tabBtns[j].setAttribute("tabindex", on ? "0" : "-1");
       });
       paintSetTabs();
     }
+    function phoneStep(list) { setRoot = list; if (list) body.setAttribute("data-root", ""); else body.removeAttribute("data-root"); }
+    // A press opens the section, and on a phone its page takes the list's place.
+    function openSec(i) { phoneStep(false); showSec(i); if (phoneNow()) window.scrollTo(0, 0); }
     // Opens a tab and brings one of its cards into view, for a row that names who decides its value.
     jumpTo = function (secId, cardTitle) {
       var ix = -1; SECS.forEach(function (sc, j) { if (sc.id === secId) ix = j; });
       if (ix < 0) return;
       if (setSearch.value) { setSearch.value = ""; searchBadge.classList.remove("tt-open"); restore(); }
+      phoneStep(false);
       showSec(ix);
       var target = null;
       Array.prototype.forEach.call(SECS[ix].w.querySelectorAll(".tt-set-card > .tt-set-h"), function (h) { if (!target && (h.textContent || "").trim() === cardTitle) target = h.parentNode; });
@@ -1458,19 +1515,26 @@
       var first = target.querySelector("[tabindex='0'], a[href], input, .tt-dsel-trigger");
       if (first) try { first.focus({ preventScroll: true }); } catch (e) {}
     };
-    // GlimStone's tab-strip colour rule: every tab owns a rainbow position, which its glyph shows
-    // at rest and its fill once chosen, and the banner takes the first. The sheet does the
-    // painting from these vars; reactive mode rests the idle glyphs grey through the class on the root.
+    function shownTiles() { return Array.prototype.filter.call(tabRow.querySelectorAll(".tt-set-tab"), function (b) { return !b.hidden; }); }
+    function navCards() { return tabRow.classList.contains("tt-set-tiles"); }
+    // Every tile owns the rainbow position of its place in the column, which its fill shows once it
+    // is chosen and its glyph under the pointer, and the banner takes the first. The sheet does the
+    // painting from these vars. A chosen fill under the pointer steps toward the text, or away from
+    // its ink where that step would cost the words their contrast, as the accent's own hover does.
     function paintSetTabs() {
       var rb = get("tt.rainbow", "0") === "1", rbC = (window.TTTheme && window.TTTheme.rbColor) || function (i, a) { return a; };
-      root.classList.toggle("tt-set-reactive", get("tt.rbmode", "all") === "active");
-      tabBtns.forEach(function (b, i) {
-        if (rb) { var c = rbC(i, accent); b.style.setProperty("--tt-rb-c", c); b.style.setProperty("--tt-rb-ct", idealText(c)); }
-        else { b.style.removeProperty("--tt-rb-c"); b.style.removeProperty("--tt-rb-ct"); }
+      var hovers = window.TTTheme && window.TTTheme.accentHovers, ramp = navCards() || !(window.TTTheme && window.TTTheme.lightTheme()) ? "dark" : "light";
+      shownTiles().forEach(function (b, i) {
+        if (rb) {
+          var c = rbC(i, accent), h = hovers ? hovers(c)[ramp] : "";
+          b.style.setProperty("--tt-rb-c", c); b.style.setProperty("--tt-rb-ct", idealText(c));
+          b.style.setProperty("--tt-rb-ch", h || "color-mix(in srgb, " + c + " 85%, var(--tt-text))");
+        } else { b.style.removeProperty("--tt-rb-c"); b.style.removeProperty("--tt-rb-ct"); b.style.removeProperty("--tt-rb-ch"); }
       });
       if (rb) hero.style.setProperty("--tt-hero-tint", rbC(0, accent)); else hero.style.removeProperty("--tt-hero-tint");
     }
-    // A switched-off area loses its tile at once, and if its tab was open, Allgemein opens.
+    // A switched-off area loses its tile at once, and if its tab was open, Allgemein opens. A group
+    // left with no tile goes with it.
     function refreshTabs() {
       var activeHidden = false;
       SECS.forEach(function (sc, j) {
@@ -1478,21 +1542,49 @@
         tabBtns[j].hidden = !on;
         if (!on && tabBtns[j].classList.contains("tt-set-tab-on")) { activeHidden = true; sc.w.style.display = "none"; }
       });
-      if (activeHidden) showSec(0);
+      Array.prototype.forEach.call(tabRow.querySelectorAll(".tt-set-group"), function (g9) { g9.hidden = !g9.querySelector(".tt-set-tab:not([hidden])"); });
+      if (activeHidden) showSec(0); else paintSetTabs();
     }
-    // GlimStone's vertical tiles: one tab stop with a roving tabindex, where the arrows, Home and
-    // End move the focus and Enter, Space or a click opens the tab.
-    tabRow.setAttribute("role", "tablist"); tabRow.setAttribute("aria-orientation", "vertical");
+    function groupOf(id) { var g = "areas"; SET_GROUPS.forEach(function (g9) { if (g9.ids && g9.ids.indexOf(id) >= 0) g = g9.id; }); return g; }
+    // GlimStone's settings navigation. With cards the tiles stand in one column in the person's
+    // order; without cards they are rows under the group titles in the menu's order, and a stored
+    // order waits until the layout is with cards again.
+    function buildNav() {
+      var cards = document.documentElement.getAttribute("data-tt-layout") !== "flat", own = SECS.map(function (sc) { return sc.id; });
+      tabRow.className = "tt-set-tabs " + (cards ? "tt-set-tiles" : "tt-set-list");
+      tabRow.textContent = "";
+      if (cards) setNavOrder(own, storedSetOrder()).forEach(function (id) { tabRow.appendChild(tabBtns[own.indexOf(id)]); });
+      else SET_GROUPS.forEach(function (g9) {
+        var grp = tabRow.appendChild(el("div", "tt-set-group")), title = grp.appendChild(el("div", "tt-set-group-t", g9.t));
+        title.id = "tt-set-group-" + g9.id;
+        grp.setAttribute("role", "group"); grp.setAttribute("aria-labelledby", title.id);
+        SECS.forEach(function (sc, j) { if (groupOf(sc.id) === g9.id) grp.appendChild(tabBtns[j]); });
+      });
+      tabBtns.forEach(function (b) { if (cards) b.setAttribute("aria-keyshortcuts", "Alt+ArrowUp Alt+ArrowDown"); else b.removeAttribute("aria-keyshortcuts"); });
+      if (resetOrderRow) resetOrderRow.hidden = !setNavReordered(own, storedSetOrder());
+      refreshTabs();
+    }
+    tabRow.setAttribute("aria-label", NAV_NAME);
     SECS.forEach(function (sc, i) {
       var b = el("button", "tt-set-tab"); b.type = "button";
-      b.setAttribute("role", "tab"); b.setAttribute("aria-label", sc.t);
+      b.setAttribute("aria-label", sc.t);
       b.appendChild(tabGlyph(sc.id)); b.appendChild(el("span", "tt-set-tablbl", sc.t));
-      b.addEventListener("click", function () { showSec(i); });
-      tabBtns.push(b); tabRow.appendChild(b);
+      var chev = b.appendChild(el("span", "tt-set-chev")); chev.setAttribute("aria-hidden", "true"); chev.innerHTML = glyph("Back");
+      b.addEventListener("click", function () { openSec(i); });
+      tabBtns.push(b);
     });
-    tabRow.addEventListener("keydown", function (e) {
-      var shown = tabBtns.filter(function (b) { return !b.hidden; }), at = shown.indexOf(document.activeElement), to = -1;
+    // One tab stop with a roving tabindex: the arrows, Home and End move the focus along the column
+    // and Enter, Space or a click opens the section. With cards Alt and an arrow move the tile.
+    function navKey(e) {
+      var shown = shownTiles(), at = shown.indexOf(document.activeElement), by = reorderStep(e), to = -1;
       if (at < 0) return;
+      if (by) {
+        if (!navCards()) return;
+        e.preventDefault();
+        if (at + by >= 0 && at + by < shown.length) moveTile(shown[at], at + by, true);
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowDown") to = Math.min(shown.length - 1, at + 1);
       else if (e.key === "ArrowUp") to = Math.max(0, at - 1);
       else if (e.key === "Home") to = 0;
@@ -1501,16 +1593,101 @@
       e.preventDefault();
       shown.forEach(function (b, j) { b.setAttribute("tabindex", j === to ? "0" : "-1"); });
       shown[to].focus();
+    }
+    tabRow.addEventListener("keydown", navKey);
+    // Puts a tile at a place among the shown ones and keeps the new order. A move from the keyboard
+    // keeps the focus on the tile and is said aloud.
+    function moveTile(b, to, keyboard) {
+      var own = SECS.map(function (sc) { return sc.id; }), sc = SECS[tabBtns.indexOf(b)];
+      var next = moveSetTile(setNavOrder(own, storedSetOrder()), shownTiles().map(function (t) { return SECS[tabBtns.indexOf(t)].id; }), sc.id, to);
+      if (!next) return;
+      slideTiles(function () { saveSetOrder(own, next); buildNav(); });
+      if (!keyboard) return;
+      b.focus();
+      say(setNavMoved(sc.t, to + 1, shownTiles().length));
+    }
+    // The tiles slide from where they were drawn into their new places.
+    function slideTiles(change) {
+      var tiles = shownTiles(), was = tiles.map(function (t) { return t.getBoundingClientRect().top; });
+      tiles.forEach(function (t) { t.classList.add("tt-set-still"); t.style.translate = ""; });
+      change();
+      tiles.forEach(function (t, i) { var d = was[i] - t.getBoundingClientRect().top; t.style.translate = d ? "0 " + d + "px" : ""; });
+      void tabRow.offsetHeight;
+      tiles.forEach(function (t) { t.classList.remove("tt-set-still"); t.style.translate = ""; });
+    }
+    var navSay = el("div", "tt-set-say"); navSay.setAttribute("role", "status"); navSay.setAttribute("aria-live", "polite");
+    function say(text) { navSay.textContent = text; }
+    // GlimStone's reordering by dragging, with cards: a mouse lifts a tile once it has moved 4px with
+    // the button down and a finger once it has rested 450ms. The held tile follows the pointer while
+    // the others tremble and slide aside, Escape puts it back, and a drop opens nothing.
+    var press = null, drag = null;
+    function armDrag() {
+      var tiles = shownTiles(), from = tiles.indexOf(press.item);
+      if (from < 0) return;
+      var boxes = tiles.map(function (t) { return { top: t.offsetTop, h: t.offsetHeight }; });
+      drag = { item: press.item, from: from, to: from, boxes: boxes, step: boxes[1] ? boxes[1].top - boxes[0].top : boxes[0].h };
+      tabRow.classList.add("tt-set-armed"); drag.item.classList.add("tt-set-lift");
+      window.addEventListener("keydown", dragEscape, true);
+      try { drag.item.setPointerCapture(press.id); } catch (e) {}
+    }
+    function followDrag(y) {
+      var b = drag.boxes, at = b[drag.from], end = b[b.length - 1];
+      var dy = Math.max(b[0].top - at.top, Math.min(y - press.y, end.top + end.h - at.top - at.h));
+      drag.to = dragPlace(b, drag.from, dy);
+      shownTiles().forEach(function (t, i) {
+        if (t === drag.item) return;
+        var s = dragShift(i, drag.from, drag.to, drag.step);
+        t.style.translate = s ? "0 " + s + "px" : "";
+      });
+      drag.item.style.translate = "0 " + dy + "px";
+    }
+    function dropDrag(cancel) {
+      var d = drag; drag = null;
+      window.removeEventListener("keydown", dragEscape, true);
+      tabRow.classList.remove("tt-set-armed"); d.item.classList.remove("tt-set-lift");
+      if (cancel || d.to === d.from) slideTiles(function () {}); else moveTile(d.item, d.to, false);
+    }
+    function dragEscape(e) { if (e.key !== "Escape" || !drag) return; e.preventDefault(); e.stopPropagation(); press = null; dropDrag(true); }
+    function endPress(e, cancel) {
+      if (!press || e.pointerId !== press.id) return;
+      clearTimeout(press.timer); press = null;
+      if (!drag) return;
+      if (!cancel) {
+        var stop = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+        tabRow.addEventListener("click", stop, true);
+        setTimeout(function () { tabRow.removeEventListener("click", stop, true); }, 0);
+      }
+      dropDrag(cancel);
+    }
+    tabRow.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 || drag || !navCards()) return;
+      var t = e.target && e.target.closest ? e.target.closest(".tt-set-tab") : null;
+      if (!t || t.parentNode !== tabRow) return;
+      press = { id: e.pointerId, touch: e.pointerType !== "mouse", x: e.clientX, y: e.clientY, item: t };
+      if (press.touch) press.timer = setTimeout(armDrag, 450);
     });
-    // Below 1024px the column shows the glyphs alone, and each name moves into its bubble.
+    tabRow.addEventListener("pointermove", function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      if (drag) { followDrag(e.clientY); return; }
+      var far = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+      if (press.touch && far > 8) { clearTimeout(press.timer); press = null; }
+      else if (!press.touch && far > 4) { armDrag(); if (drag) followDrag(e.clientY); }
+    });
+    tabRow.addEventListener("pointerup", function (e) { endPress(e, false); });
+    tabRow.addEventListener("pointercancel", function (e) { endPress(e, true); });
+    // A finger that has lifted a tile moves the tile, not the page, and a long press opens no menu.
+    tabRow.addEventListener("touchmove", function (e) { if (drag) e.preventDefault(); }, { passive: false });
+    tabRow.addEventListener("contextmenu", function (e) { if (drag || (press && press.touch)) e.preventDefault(); });
+    // Between a phone and 1024px the column shows the glyphs alone, and each name moves into its
+    // bubble.
     window.__ttSetTabTips = function () {
-      var narrow = window.matchMedia && window.matchMedia("(max-width: 1023px)").matches;
+      var narrow = window.matchMedia && window.matchMedia("(min-width: 601px) and (max-width: 1023px)").matches;
       tabBtns.forEach(function (b, i) { if (narrow) b.setAttribute("data-tip", SECS[i].t); else b.removeAttribute("data-tip"); });
     };
     window.__ttSetTabTips();
     if (!window.__ttSetTabTipsBound && window.matchMedia) {
       window.__ttSetTabTipsBound = true;
-      var narrowMq = window.matchMedia("(max-width: 1023px)");
+      var narrowMq = window.matchMedia("(min-width: 601px) and (max-width: 1023px)");
       var onNarrow = function () { window.__ttSetTabTips(); };
       if (narrowMq.addEventListener) narrowMq.addEventListener("change", onNarrow); else narrowMq.addListener(onNarrow);
     }
@@ -1523,9 +1700,17 @@
     hero.appendChild(heroText);
     root.appendChild(hero);
     var body = el("div", "tt-set-body"), main = el("div", "tt-set-main");
-    body.appendChild(tabRow); body.appendChild(main);
+    body.appendChild(tabRow); body.appendChild(main); body.appendChild(navSay);
     root.appendChild(body);
+    buildNav();
+    // On a phone the page opens on the list of sections, and a render keeps the step that shows.
+    if (setRoot === null) setRoot = phoneNow();
+    phoneStep(setRoot);
     alignSetTabs(); // indent the page to the first main-menu tab
+    var back = el("button", "tt-set-back"); back.type = "button";
+    back.innerHTML = glyph("Back"); back.appendChild(el("span", null, NAV_NAME));
+    back.addEventListener("click", function () { phoneStep(true); window.scrollTo(0, 0); var on = tabRow.querySelector(".tt-set-tab-on"); if (on) on.focus({ preventScroll: true }); });
+    main.appendChild(back);
     main.appendChild(searchBadge);
     [wrapMain, wrapStart, wrapHeader, wrapShares, wrap, wrapPlugin, wrapVms, wrapSettings, wrapTools, wrapFavorites, wrapFortress, wrapInfo].forEach(function (w) { main.appendChild(w); });
 
@@ -1707,8 +1892,15 @@
     themingCard.appendChild(lightRow());
     themingCard.appendChild(segRow(T("Symbole", "Glyphs"), [["filled", T("Gefüllt", "Filled"), "IconGlyphsFilled"], ["line", T("Linie", "Line"), "IconGlyphsLine"]], glyphStyle(get("tt.glyphs", "filled")), function (v) { set("tt.glyphs", v); document.documentElement.setAttribute("data-tt-glyphs", v); },
       T("Gefüllt: volle Symbole. Linie: gezeichnete Umrisse. Marken behalten ihre Form.", "Filled: solid glyphs. Line: drawn outlines. Brand marks keep their shape.")));
-    themingCard.appendChild(segRow("Layout", [["cards", T("Mit Karten", "With cards"), "IconLayoutCards"], ["flat", T("Ohne Karten", "Without cards"), "IconLayoutFlat"]], layoutName(get("tt.layout", "cards")), function (v) { set("tt.layout", v); document.documentElement.setAttribute("data-tt-layout", v); },
-      T("Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne Karten liegen die Gruppen flach auf ihrer Karte.", "Cards give every group of settings a surface of its own. Without cards the groups lie flat on their card.")));
+    themingCard.appendChild(segRow("Layout", [["cards", T("Mit Karten", "With cards"), "IconLayoutCards"], ["flat", T("Ohne Karten", "Without cards"), "IconLayoutFlat"]], layoutName(get("tt.layout", "cards")), function (v) { set("tt.layout", v); document.documentElement.setAttribute("data-tt-layout", v); buildNav(); },
+      T("Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne Karten liegen die Gruppen flach auf ihrer Karte. Mit Karten stehen die Bereiche links als Kacheln, die du in deine eigene Reihenfolge ziehen kannst, auch mit Alt und den Pfeiltasten. Ohne Karten sind sie eine ruhige Liste in Gruppen.",
+        "Cards give every group of settings a surface of its own. Without cards the groups lie flat on their card. With cards the sections on the left are tiles you can drag into an order of your own, or move with Alt and the arrow keys. Without cards they are a calm list in groups.")));
+    // GlimStone offers to put the tiles back beside the Layout setting, while they stand in an order
+    // of their own. Put back, they follow the main menu again.
+    resetOrderRow = themingCard.appendChild(el("div", "tt-set-row tt-set-inline"));
+    resetOrderRow.appendChild(el("span", "tt-set-spacer"));
+    resetOrderRow.appendChild(labelled(actionBtn("", "tt-btn", function () { del("tt.setorder"); buildNav(); var t9 = tabRow.querySelector(".tt-set-tab-on"); if (t9) t9.focus({ preventScroll: true }); }), "Refresh", T("Reihenfolge der Kacheln zurücksetzen", "Reset tile order")));
+    resetOrderRow.hidden = !setNavReordered(SECS.map(function (sc) { return sc.id; }), storedSetOrder());
     // The reactive toggle covers every colour mode: everything rests grey, colours on hover, and
     // the active item stays lit.
     var rmode = el("div", "tt-set-row tt-set-inline");
@@ -2561,7 +2753,7 @@
       var raw = (q || "").trim(); q = raw.toLowerCase();
       if (!q) { restore(); return; }
       // The matches come from every tab, so no tile is the chosen one while a query stands.
-      tabBtns.forEach(function (b) { b.classList.remove("tt-set-tab-on"); b.setAttribute("aria-selected", "false"); });
+      tabBtns.forEach(function (b) { b.classList.remove("tt-set-tab-on"); b.removeAttribute("aria-current"); });
       SECS.forEach(function (sc9) { sc9.w.style.display = ""; });
       var shown = 0;
       Array.prototype.forEach.call(root.querySelectorAll(".tt-set-card"), function (cardEl) {

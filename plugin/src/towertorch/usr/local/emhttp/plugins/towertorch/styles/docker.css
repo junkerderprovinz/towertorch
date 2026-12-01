@@ -735,17 +735,21 @@ html .tt-btn-primary:not(:focus-visible) { box-shadow: var(--tt-elev-accent), va
 html .tt-btn-primary:hover { background-color: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)); }
 .tt-seg { display: inline-flex; border: none; border-radius: var(--tt-radius-pill); overflow: hidden; }
 html .tt-seg-btn { background: var(--tt-bg2); color: var(--tt-dim); border: none; padding: 5px 14px; font-size: var(--tt-text-meta); cursor: pointer; }
-html .tt-seg-btn:hover { color: var(--tt-txt); }
+/* the chosen segment keeps its fill's ink under the pointer */
+html .tt-seg-btn:not(.tt-seg-on):hover { color: var(--tt-txt); }
 .tt-seg-btn.tt-seg-on { background: var(--tt-rb-c, var(--tt-accent)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); font-weight: 600; }
 /* what is chosen catches the light under glow */
 .tt-seg-btn.tt-seg-on:not(:focus-visible) { background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
 /* The view selector in the gear menu is the settings page's horizontal selector: one width for
    every segment, in its groove, and only the chosen one filled. The groove is surface 3, a step off
-   the menu, and an idle segment in it hovers to the raised hover. */
+   the menu, and an idle segment in it hovers to the raised hover. Its segments are buttons, which
+   Unraid's sidebar themes style again and light on hover with !important, so the fills here are
+   forced. */
 .tt-menu .tt-seg.tt-set-mode { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--tt-surface-3); }
-html .tt-menu .tt-set-mode .tt-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: var(--tt-radius-pill); white-space: nowrap; font-size: var(--tt-text-subline); }
+html .tt-menu .tt-set-mode .tt-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: var(--tt-radius-pill); white-space: nowrap; font-size: var(--tt-text-subline); }
 html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on) { background: transparent; color: var(--tt-text-chip, #cfcfcf); }
-html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover { background: var(--tt-hover-raised); color: var(--tt-text, #e6e6e6); }
+html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover { background-color: var(--tt-hover-raised) !important; color: var(--tt-text, #e6e6e6); }
+html .tt-menu .tt-set-mode .tt-seg-btn.tt-seg-on { background-color: var(--tt-rb-c, var(--tt-accent)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
 
 .tt-menu { position: absolute; z-index: 99999; min-width: 190px; background: var(--tt-surface-window); border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-2); padding: 6px; font-size: var(--tt-text-subline); line-height: 1.5; font-family: inherit; color: var(--tt-text); }
 .tt-menu-wide { min-width: 240px; max-width: calc(100vw - 2 * var(--tt-edge)); }
@@ -1435,40 +1439,129 @@ html.tt-on-plugins input.tt-plugbar-btn:hover:not(:disabled) { background: var(-
 /* the segments are a pill group with no outer frame */
 #tt-settings .tt-seg { border: none !important; background: var(--tt-surface-3); border-radius: var(--tt-radius-pill); padding: 3px; gap: 3px; overflow: visible; }
 #tt-settings .tt-seg-btn { border: 0 !important; border-radius: var(--tt-radius-pill); }
-/* GlimStone's vertical tiles: the tab selector turned on its side, a column beside the cards that
-   stays in view while they scroll. Every tile is 66px tall, 4px apart, and keeps that height
-   whatever its name: two lines of a long name fit, and the column is as tall as its tiles and scrolls
-   only where the window is shorter. Below 1024px the column shows the glyphs alone, and
-   settings.js moves each name into its bubble. The two widths are GlimStone's 12.75rem and
-   3.25rem in pixels, since Unraid sets the root font size to 10px. The body's top margin is the
-   room a card's name tag takes above the card, so the first tag sits as far below the main menu as
-   the section badge on Unraid's own settings page. */
-.tt-set-body { display: flex; align-items: flex-start; gap: 24px; margin-top: 12px; }
+/* GlimStone's settings navigation (SettingsNav): the sections in a column of their own beside the
+   cards, staying in view while they scroll. With cards it is a column of card tiles in the person's
+   own order, without cards a light list of the rail's rows in titled groups. The column is
+   GlimStone's 13.5rem under either layout, written as 216px since Unraid sets the root font size to
+   10px, and stands 32px from the cards. The body's top margin is the room a card's name tag takes
+   above the card, so the first tag sits as far below the main menu as the section badge on Unraid's
+   own settings page. */
+.tt-set-body { display: flex; align-items: flex-start; gap: 32px; margin-top: 12px; }
 /* The cards stop at a reading width, so a row's name and its control stay close enough to read as
    one line. */
 .tt-set-main { flex: 1 1 auto; min-width: 0; max-width: 920px; }
 /* Unraid's .content scrolls on its own axis, which would make it the column's sticky frame; it
    never scrolls, so the column would scroll away with the page. */
 #displaybox .content:has(> #tt-settings) { overflow: visible !important; }
-.tt-set-tabs { position: sticky; top: 12px; flex: none; box-sizing: border-box; width: 204px; max-height: calc(100vh - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 0 8px 0 4px; margin: 0; }
-.tt-set-tab { background: var(--tt-dark-2) !important; border: none !important; box-shadow: none !important; margin: 0 !important; color: var(--tt-dark-text-chip) !important; cursor: pointer; display: flex !important; flex: none; align-items: center; justify-content: flex-start; gap: 12px; box-sizing: border-box; height: 66px !important; padding: 0 12px !important; font-size: var(--tt-text-body) !important; font-weight: 500 !important; line-height: 20px; text-align: start; text-transform: none !important; letter-spacing: normal !important; border-radius: var(--tt-radius-control) !important; font-family: inherit !important; } /* the margin is forced because Unraid's global button CSS adds one to every button */
-.tt-set-tab[hidden] { display: none !important; }
-.tt-set-tablbl { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-wrap: balance; }
-@media (max-width: 1023px) {
-  .tt-set-tabs { width: 52px; padding: 0 4px 0 0; }
-  .tt-set-tab { justify-content: center; padding: 0 !important; }
-  .tt-set-tablbl { display: none; }
+/* The 4px all round are what the focus ring and the hover's nudge reach into inside the scroll
+   edge, and the margin gives them back, so the first row stands 12px under the window's top while
+   the page scrolls. */
+.tt-set-tabs {
+  --tt-set-glyph: var(--tt-accent-ink, #FCC419);
+  position: sticky; top: 8px; flex: none; box-sizing: border-box; display: flex; flex-direction: column;
+  width: 216px; max-height: calc(100vh - 16px); margin: -4px; padding: 4px; overflow-y: auto;
 }
-.tt-set-tab:not(.tt-set-tab-on):hover { background: var(--tt-hover-dark) !important; color: var(--tt-dark-text) !important; }
-.tt-set-tab-on { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
-.tt-set-tab-on:not(:focus-visible) { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo) !important; }
-/* GlimStone's tab-strip colour rule: an idle tab's glyph carries the tab's colour, the chosen tab
-   carries it as its fill with the glyph in its ink, and in reactive mode an idle glyph rests in the
-   tab's grey ink until the pointer or the focus reaches it. */
-.tt-set-tabico { flex: none; width: 20px; height: 20px; color: var(--tt-rb-c, var(--tt-accent, #FCC419)); }
-.tt-set-tab-on .tt-set-tabico,
-#tt-settings.tt-set-reactive .tt-set-tab:not(.tt-set-tab-on) .tt-set-tabico { color: inherit; }
-#tt-settings.tt-set-reactive .tt-set-tab:not(.tt-set-tab-on):is(:hover, :focus-visible) .tt-set-tabico { color: var(--tt-rb-c, var(--tt-accent, #FCC419)); }
+/* With cards the column keeps 12px inside its scroll edge for the lift's shadow and gives it back
+   in its margin, so the tiles stand where the rows of the list stand. */
+.tt-set-tabs.tt-set-tiles { top: 0; width: 232px; max-height: 100vh; gap: 8px; margin: -12px; padding: 12px; }
+/* A row of the list. It is a button, which would centre its words, so they start beside the glyph.
+   Unraid's button rules reach it and its sidebar themes light every button again on hover with
+   !important, so the rules name the page and force what they set. The shadow is left to the rules
+   below that step aside for the focus ring. */
+#tt-settings .tt-set-tab {
+  display: flex !important; flex: none; align-items: center; justify-content: flex-start; gap: 10px; box-sizing: border-box;
+  height: 36px !important; margin: 0 !important; padding: 0 10px !important;
+  border: none !important; border-radius: var(--tt-radius-control) !important; background: transparent !important;
+  color: var(--tt-text-chip) !important; font-family: inherit !important; font-size: var(--tt-text-body) !important; font-weight: 500 !important;
+  line-height: 20px; text-align: start; text-transform: none !important; letter-spacing: normal !important; cursor: pointer;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), translate var(--tt-motion-shape-dur) var(--tt-motion-spring);
+}
+#tt-settings .tt-set-tab[hidden] { display: none !important; }
+/* A tile with cards is a card of its own: the card's surface with its lift and light edge, 48px
+   high, its name on up to two lines. A press holds the tile rather than its words. */
+#tt-settings .tt-set-tiles > .tt-set-tab {
+  gap: 12px; height: auto !important; min-height: 48px; padding: 4px 16px !important;
+  border-radius: var(--tt-radius-pill) !important; background: var(--tt-surface-1) !important;
+  -webkit-touch-callout: none; user-select: none;
+}
+#tt-settings .tt-set-tiles > .tt-set-tab:not(:focus-visible) { box-shadow: var(--tt-elev-1) !important; }
+/* On the light themes the tiles stay dark like the cards beside them. The focus ring is drawn
+   outside a tile, on the light page, so it keeps the page's accent ink. */
+html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-tiles {
+  --tt-surface-1: var(--tt-dark-1); --tt-text: var(--tt-dark-text); --tt-text-chip: var(--tt-dark-text-chip); --tt-text-dim: var(--tt-dark-text-dim);
+  --tt-hover: var(--tt-hover-dark); --tt-elev-1: var(--tt-dark-elev-1); --tt-set-glyph: var(--tt-ink-on-dark);
+  --tt-accent-hover: var(--tt-accent-hover-dark, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-dark-text)));
+}
+#tt-settings .tt-set-tablbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tt-settings .tt-set-tiles .tt-set-tablbl { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; text-wrap: balance; }
+/* A resting glyph steps back, so the words carry the column; under the pointer it takes its colour,
+   its rainbow place or the accent's ink. */
+#tt-settings .tt-set-tabico { flex: none; width: 16px; height: 16px; color: var(--tt-text-dim); }
+#tt-settings .tt-set-tiles .tt-set-tabico { width: 20px; height: 20px; }
+#tt-settings .tt-set-tab:not(.tt-set-tab-on):is(:hover, :focus-visible) .tt-set-tabico { color: var(--tt-rb-c, var(--tt-set-glyph)); }
+#tt-settings .tt-set-tab-on :is(.tt-set-tabico, .tt-set-chev) { color: inherit; }
+#tt-settings .tt-set-tab:not(.tt-set-tab-on):hover { background: var(--tt-hover) !important; color: var(--tt-text) !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-tt-motion="off"]) #tt-settings .tt-set-list .tt-set-tab:not(.tt-set-tab-on):hover { translate: 2px 0; }
+}
+/* The chosen section is filled with its colour and carries the fill's ink, and the light reaches
+   it. A tile keeps the card's lift under the accent's. */
+#tt-settings .tt-set-tabs .tt-set-tab.tt-set-tab-on {
+  background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; background-image: var(--tt-light-sheen) !important;
+  color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; font-weight: 600 !important;
+}
+#tt-settings .tt-set-tabs .tt-set-tab.tt-set-tab-on:hover { background-color: var(--tt-rb-ch, var(--tt-accent-hover)) !important; }
+#tt-settings .tt-set-tabs .tt-set-tab.tt-set-tab-on:not(:focus-visible) { box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important; }
+#tt-settings .tt-set-tiles > .tt-set-tab.tt-set-tab-on:not(:focus-visible) { box-shadow: var(--tt-elev-1), var(--tt-elev-accent), var(--tt-light-halo) !important; }
+/* A group's title names its group, small and muted; it is not a heading. */
+.tt-set-group { display: flex; flex-direction: column; }
+.tt-set-group-t { padding: 14px 10px 4px; color: var(--tt-text-dim); font-size: var(--tt-text-meta); font-weight: 600; line-height: 16px; }
+.tt-set-group:first-child > .tt-set-group-t { padding-top: 0; }
+/* The held tile floats over the others and follows the pointer without lagging behind. The others
+   tremble on the motion level's beat while it is held, and every tile slides on the shape's timing
+   unless it is being placed where it was drawn. */
+#tt-settings .tt-set-tiles > .tt-set-tab.tt-set-lift { position: relative; z-index: 2; cursor: grabbing; transition: box-shadow var(--tt-motion-shape-dur) var(--tt-motion-spring); }
+#tt-settings .tt-set-tiles > .tt-set-tab.tt-set-lift:not(:focus-visible) { box-shadow: var(--tt-elev-2) !important; }
+#tt-settings .tt-set-tab.tt-set-still { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #tt-settings .tt-set-tiles.tt-set-armed > .tt-set-tab:not(.tt-set-lift) { animation: tt-tremble var(--tt-motion-tremble-dur, 0s) ease-in-out infinite alternate; }
+  #tt-settings .tt-set-tiles.tt-set-armed > .tt-set-tab:nth-child(2n) { animation-delay: calc(var(--tt-motion-tremble-dur, 0s) * -.5); }
+  #tt-settings .tt-set-tiles.tt-set-armed > .tt-set-tab:nth-child(3n) { animation-delay: calc(var(--tt-motion-tremble-dur, 0s) * -.33); }
+}
+/* What a screen reader hears after a tile is moved from the keyboard. */
+#tt-settings .tt-set-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The way back from a section to the list, and the chevron that leads on, both only on a phone. */
+#tt-settings .tt-set-chev { display: none; }
+#tt-settings .tt-set-chev svg { width: 12px; height: 12px; scale: -1 1; }
+#tt-settings button.tt-set-back {
+  display: none; align-items: center; gap: 4px; box-sizing: border-box; height: 32px; min-width: 0; margin: 0 0 8px -6px; padding: 0 10px 0 6px;
+  border: 0; border-radius: var(--tt-radius-control); background: transparent; color: var(--tt-text-chip); font: inherit; font-weight: 500; cursor: pointer;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
+}
+#tt-settings button.tt-set-back:hover { background-color: var(--tt-hover) !important; color: var(--tt-text); }
+#tt-settings button.tt-set-back:focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
+#tt-settings .tt-set-back svg { flex: none; width: 14px; height: 14px; }
+/* Between a phone and 1024px the column shows the glyphs alone, and settings.js moves each name into
+   its bubble. */
+@media (min-width: 601px) and (max-width: 1023px) {
+  .tt-set-tabs { width: 56px; }
+  .tt-set-tabs.tt-set-tiles { width: 72px; }
+  #tt-settings .tt-set-tabs .tt-set-tab { justify-content: center; padding: 0 !important; }
+  #tt-settings .tt-set-tabs .tt-set-tab .tt-set-tablbl, .tt-set-group-t { display: none; }
+  .tt-set-group + .tt-set-group { margin-top: 12px; }
+}
+/* On a phone the list and a section's page take turns: without a chosen section the list stands
+   alone across the width, each row and tile leading on with a chevron, and a section's page starts
+   with a link back to it. */
+@media (max-width: 600px) {
+  .tt-set-body { display: block; }
+  .tt-set-body[data-root] > .tt-set-main, .tt-set-body:not([data-root]) > .tt-set-tabs { display: none; }
+  .tt-set-tabs, .tt-set-tabs.tt-set-tiles { position: static; width: auto; max-height: none; margin: 0; padding: 0; overflow: visible; gap: 8px; }
+  .tt-set-group-t, .tt-set-group:first-child > .tt-set-group-t { padding: 8px 12px 2px; }
+  #tt-settings .tt-set-list .tt-set-tab { height: 48px !important; padding: 0 12px !important; color: var(--tt-text) !important; }
+  #tt-settings .tt-set-chev { display: inline-flex; margin-inline-start: auto; color: var(--tt-text-dim); }
+  #tt-settings button.tt-set-back { display: inline-flex; }
+}
 /* The cards stay dark on the light themes, so the tokens inside one keep their dark-theme values:
    the surfaces and the text ramp, a grey chip such as an idle tab in an area's preview, a lock
    line's "Folgt", a hint, the colour mode's groove, a field, an off switch's track and knob and the
@@ -2671,7 +2764,7 @@ html.tt-shares-rbneutral.tt-on-plugins #plugin_list tr:hover .tt-plugico { backg
    limit gears, the day chips, the popup buttons and the bottom action bar. A new toggle path
    belongs in this list, or it stops following the shape setting. */
 html .tt-b, html .tt-badge, html .tt-pill,
-html .tt-actbtn, html .tt-seg-btn, html .tt-set-tab, html:where(.tt-docker-on, .tt-on-plugins) nav.tabs .tabs-container > button[role=tab],
+html .tt-actbtn, html .tt-seg-btn, html:where(.tt-docker-on, .tt-on-plugins) nav.tabs .tabs-container > button[role=tab],
 html .tt-set-toggle, html .tt-set-knob,
 html .tt-limbtn, html .tt-day, html .tt-sched-x, html .tt-btn, html .tt-hgear-home, html:where(.tt-docker-on) .sl-chip,
 html .tt-enh td.updatecolumn span.green-text, html .tt-enh td.updatecolumn span.orange-text,
