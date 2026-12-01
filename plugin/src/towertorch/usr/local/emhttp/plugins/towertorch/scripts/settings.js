@@ -3670,6 +3670,9 @@
     if (!c || typeof c !== "object") return;
     fullConfig = { schedules: c.schedules || [], watchdogs: c.watchdogs || [], bandwidths: c.bandwidths || [], notify: c.notify || { unraid: false, webhook: "" }, shape_iface: c.shape_iface || "", ui_settings: c.ui_settings || undefined };
     adoptUISettings(c.ui_settings, bootBusy); // render() below shows the adopted values
+    // header.js stamped the look on <html> from this browser's copy, which the adopt may have
+    // changed, and render() reads it, the section column's layout above all.
+    try { if (typeof window.ttHeaderApply === "function") window.ttHeaderApply(); } catch (e9) {}
     // The palette migration cleaned the incoming map in place, so it is written back; otherwise
     // the next load's adopt would restore the old key from the mirror.
     if (adoptUISettings._migrated) { try { api("PUT", "config", c); } catch (e8) {} }
