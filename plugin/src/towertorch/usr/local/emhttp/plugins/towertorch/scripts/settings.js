@@ -23,36 +23,41 @@
       // more square of that size. The hex field takes what the row has left, since the code needs
       // the room.
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-sw{flex:none;width:30px;height:30px;box-sizing:border-box;border-radius:var(--tt-radius-pill)}" +
-      "#tt-settings .tt-set-swatches.tt-fill .tt-set-ibtn{flex:none;width:30px;height:30px;box-sizing:border-box;margin:0;display:inline-flex;align-items:center;justify-content:center;background:#2e2e2e;border-radius:var(--tt-radius-pill);cursor:pointer;color:#cfcfcf;font-size:var(--tt-text-body);transition:filter .12s,background .12s,color .12s}" +
+      "#tt-settings .tt-set-swatches.tt-fill .tt-set-ibtn{flex:none;width:30px;height:30px;box-sizing:border-box;margin:0;display:inline-flex;align-items:center;justify-content:center;background:var(--tt-surface-3);border-radius:var(--tt-radius-pill);cursor:pointer;color:var(--tt-text-chip);font-size:var(--tt-text-body);transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease),color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-ibtn:hover{background:var(--tt-accent,#FCC419);color:var(--tt-accent-text, #161616)}" +
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-hexin{flex:1 1 0;height:30px;min-width:0;box-sizing:border-box;padding:0 8px;align-self:center;font-size:var(--tt-text-meta);letter-spacing:0;margin:0}" +
       // the settings search and the reset-everything button
-      "#tt-settings .tt-set-search{box-sizing:border-box;width:100%;max-width:420px;background:#232323;color:#eaeaea;border:none;outline:none;border-radius:var(--tt-radius-control);padding:9px 13px;font-size:var(--tt-text-subline);transition:background-color .12s}" +
+      "#tt-settings .tt-set-search{box-sizing:border-box;width:100%;max-width:420px;background:var(--tt-field-rest);color:var(--tt-text);border:none;outline:none;border-radius:var(--tt-radius-control);padding:9px 13px;font-size:var(--tt-text-subline);transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
       // Unraid's default-base.css paints every placeholder in the theme's link colour, so a hint
       // reads as a link or as an already filled value. One rule per sheet covers every field; the
       // Docker half of the same guard lives in docker.css.
       "#tt-settings input::placeholder{color:var(--tt-field-placeholder,#c6c6c6);opacity:1}" +
-      "#tt-settings .tt-set-search:focus{background:#2e2e2e}" +
-      // The search is a grey pill above the cards, like every button in a card, and takes no room
-      // while it is closed. Its magnifier closes it again.
-      "#tt-settings .tt-set-searchbadge{display:flex;width:fit-content;align-items:center;margin:0 0 24px;background:#2e2e2e;border-radius:var(--tt-radius-pill);height:34px;overflow:hidden}" +
+      "#tt-settings .tt-set-search:focus{background:var(--tt-field-focus)}" +
+      // The search is a field above the cards, a pill like every button in a card, and takes no
+      // room while it is closed. Its magnifier closes it again.
+      "#tt-settings .tt-set-searchbadge{display:flex;width:fit-content;align-items:center;margin:0 0 24px;background:var(--tt-field-rest);box-shadow:var(--tt-field-sink);border-radius:var(--tt-radius-pill);height:34px;overflow:hidden;transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
+      "#tt-settings .tt-set-searchbadge:hover{background:var(--tt-field-hover)}" +
+      "#tt-settings .tt-set-searchbadge:focus-within{background:var(--tt-field-focus)}" +
       "#tt-settings .tt-set-searchbadge:not(.tt-open){display:none}" +
-      "#tt-settings .tt-set-searchbadge .tt-set-searchicon{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:#e6e6e6;cursor:pointer}" +
+      "#tt-settings .tt-set-searchbadge .tt-set-searchicon{flex:0 0 auto;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--tt-text);cursor:pointer}" +
       "#tt-settings .tt-set-searchbadge .tt-set-search{width:260px;max-width:260px;padding:0 12px 0 2px;background:transparent}" +
       // What a search shows when no setting matches, in the place the cards would take and dark
-      // like them on every theme: Tokens.css counts it among the dark token islands.
+      // like them on every theme: Tokens.css counts it among the dark token islands. Its glyph
+      // stands bare and, with the title, in the muted ink, as every empty state does.
       "#tt-settings .tt-set-empty{display:flex;align-items:center;gap:14px;max-width:420px;box-sizing:border-box;padding:18px;background:var(--tt-surface-2);border-radius:var(--tt-radius-card);box-shadow:var(--tt-elev-1)}" +
-      "#tt-settings .tt-set-empty svg{flex:none;width:28px;height:28px;opacity:.4}" +
-      "#tt-settings .tt-set-empty-t{font-weight:600;color:var(--tt-text)}" +
+      "#tt-settings .tt-set-empty svg{flex:none;width:20px;height:20px;color:var(--tt-text-dim)}" +
+      "#tt-settings .tt-set-empty-t{font-size:var(--tt-text-body);color:var(--tt-text-dim)}" +
       "#tt-settings .tt-set-empty-h{margin-top:2px;font-size:var(--tt-text-meta);color:var(--tt-text-dim)}" +
       // The country picker stands at the end of its row, wide enough for "Bosnien und Herzegowina".
       "#tt-settings .tt-flag-row .tt-flag-picker{position:relative;margin-left:auto;flex:0 1 300px;min-width:0}" +
-      "#tt-settings .tt-flag-trigger{display:flex;align-items:center;gap:9px;background:var(--tt-surface-chip,#383838);border-radius:var(--tt-radius-control);padding:7px 12px;cursor:pointer;user-select:none}" +
-      "#tt-settings .tt-flag-trigger:hover{background:var(--tt-hover)}" +
-      "#tt-settings .tt-flag-name{font-size:var(--tt-text-subline);color:#eaeaea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "#tt-settings .tt-flag-trigger{display:flex;align-items:center;gap:9px;background:var(--tt-field-rest);box-shadow:var(--tt-field-sink);border-radius:var(--tt-radius-control);padding:7px 12px;cursor:pointer;user-select:none;transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
+      "#tt-settings .tt-flag-trigger:hover{background:var(--tt-field-hover)}" +
+      "#tt-settings .tt-flag-name{font-size:var(--tt-text-subline);color:var(--tt-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       // The trigger reads as a button, with no caret, and openPanel pins the panel fixed.
-      "#tt-settings .tt-flag-panel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:9999;background:#1c1c1c;border-radius:var(--tt-radius-card);box-shadow:0 12px 34px rgba(0,0,0,.6);overflow:hidden}" +
-      "#tt-settings .tt-flag-search{box-sizing:border-box;background:#232323;color:#eaeaea;border:none;outline:none;border-radius:var(--tt-radius-control);padding:8px 10px;margin:8px;width:calc(100% - 16px);font-size:var(--tt-text-subline)}" +
+      "#tt-settings .tt-flag-panel{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:9999;background:var(--tt-surface-window);color:var(--tt-text);border-radius:var(--tt-radius-card);box-shadow:var(--tt-elev-2);overflow:hidden}" +
+      "#tt-settings .tt-flag-search{box-sizing:border-box;background:var(--tt-field-rest);box-shadow:var(--tt-field-sink);color:var(--tt-text);border:none;outline:none;border-radius:var(--tt-radius-control);padding:8px 10px;margin:8px;width:calc(100% - 16px);font-size:var(--tt-text-subline);transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
+      "#tt-settings .tt-flag-search:hover{background:var(--tt-field-hover)}" +
+      "#tt-settings .tt-flag-search:focus{background:var(--tt-field-focus)}" +
       "#tt-settings .tt-flag-list{max-height:260px;overflow-y:auto;padding:0 6px 6px}" +
       "#tt-settings .tt-flag-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:var(--tt-radius-control);cursor:pointer}" +
       "#tt-settings .tt-flag-item:hover,#tt-settings .tt-flag-item.tt-sel{background:var(--tt-hover)}" +   // the keyboard highlight too
@@ -60,13 +65,13 @@
       // overflow hidden, never an feFlood inside the filter: an feFlood fills the whole filter
       // region and ignores the radius, rendering a hard square where the live tab shows a rounded
       // tile. The real tabs split it the same way: the tile carries the badge, the child the pixels.
-      "#tt-settings .tt-set-tile{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;flex:0 0 auto;transition:background-color .12s}" +
+      "#tt-settings .tt-set-tile{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;flex:0 0 auto;transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
       "#tt-settings .tt-set-tile>img{width:100%;height:100%;object-fit:contain;display:block;box-sizing:border-box}" +
       "#tt-settings .tt-set-tile>i{display:inline-flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box}" +
       "#tt-settings .tt-set-tile-bg>img,#tt-settings .tt-set-tile-bg>i{padding:14%}" +
-      // A per-area sub-heading inside one card is a muted caption, never a card inside a card.
-      "#tt-settings .tt-set-sublbl{margin:12px 0 0;font-size:var(--tt-text-meta);font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.55}" +
-      "#tt-settings .tt-set-prev-empty{margin:6px 0 0;font-size:var(--tt-text-meta);opacity:.5}" +
+      // A per-area sub-heading inside one card is the title of a group, never a card inside a card.
+      "#tt-settings .tt-set-sublbl{margin:12px 0 0;font-size:var(--tt-text-section);font-weight:600;letter-spacing:var(--tt-tracking-section);color:var(--tt-text)}" +
+      "#tt-settings .tt-set-prev-empty{margin:6px 0 0;font-size:var(--tt-text-meta);color:var(--tt-text-dim)}" +
       // The release notes window is wide and sets its body as reading text. It hangs on <body>,
       // outside #tt-settings, so its rules carry the html prefix against Unraid's link colours.
       ".tt-dlg.tt-win-notes{width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 48px)}" +
@@ -121,27 +126,33 @@
       // a view sketch right under the selector it belongs to, in a well of its own
       "#tt-settings .tt-set-viewprev{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:12px}" +
       "#tt-settings .tt-set-viewprev > .tt-set-lbl{margin:0}" +
-      "#tt-settings .tt-set-vp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 8px;border-radius:var(--tt-radius-control);background:var(--tt-surface-base,#161616);color:var(--tt-text-dim,#8a8a8a);transition:color .12s,background-color .12s}" +
+      "#tt-settings .tt-set-vp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 8px;border-radius:var(--tt-radius-control);background:var(--tt-surface-base,#161616);color:var(--tt-text-dim,#8a8a8a);transition:color var(--tt-motion-control-dur) var(--tt-motion-ease),background-color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
       "#tt-settings .tt-set-vp svg{display:block;width:108px;height:65px}" +
       "#tt-settings .tt-set-vp-lbl{font-size:var(--tt-text-meta);line-height:1.2}" +
       "#tt-settings .tt-set-vp-on{background:var(--tt-surface-3,#2e2e2e);color:var(--tt-rb-c,var(--tt-accent,#FCC419))}" +
       "#tt-settings .tt-set-vp-on .tt-set-vp-lbl{color:var(--tt-text,#e6e6e6)}" +
       // A row whose switch above it is off rests dimmed and out of the tab order;
       // a press on it is refused (refuse() below), and its (i) still explains it. A disabled
-      // field takes no click at all, so its wrapper receives the press.
-      "#tt-settings .tt-set-lbl.tt-set-disabled,#tt-settings .tt-set-disabled > span:first-child:not(.tt-set-lblwrap),#tt-settings .tt-set-disabled :is(.tt-set-lblwrap > span:first-child, .tt-seg, .tt-set-toggle, .tt-set-numwrap){opacity:.45}" +
+      // field takes no click at all, so its wrapper receives the press. Dimmed means the disabled
+      // ink and wash, and half the fill on a switch, never opacity, so the (i) keeps its full ink.
+      "#tt-settings .tt-set-lbl.tt-set-disabled,#tt-settings .tt-set-disabled > span:first-child:not(.tt-set-lblwrap),#tt-settings .tt-set-disabled :is(.tt-set-lblwrap > span:first-child, .tt-set-numwrap){color:var(--tt-disabled-ink)}" +
+      "#tt-settings .tt-set-disabled .tt-seg .tt-seg-btn:not(.tt-seg-on){color:var(--tt-disabled-ink)}" +
+      "#tt-settings .tt-set-disabled .tt-seg .tt-seg-btn.tt-seg-on,#tt-settings .tt-set-mode .tt-seg-btn.tt-seg-on[aria-disabled=true]{background:var(--tt-disabled-wash);color:var(--tt-disabled-ink);box-shadow:none}" +
+      "#tt-settings .tt-set-disabled .tt-set-num:disabled{background:var(--tt-disabled-wash);color:var(--tt-disabled-ink);box-shadow:none}" +
+      "#tt-settings :is(.tt-set-disabled, .tt-set-refused) .tt-set-toggle{background:color-mix(in srgb,var(--tt-toggle-track-off) 50%,transparent)}" +
+      "#tt-settings :is(.tt-set-disabled, .tt-set-refused) .tt-set-toggle-on{background:color-mix(in srgb,var(--tt-rb-c,var(--tt-rbaccent,var(--tt-accent))) 50%,transparent)}" +
       "#tt-settings .tt-set-disabled :is(.tt-seg, .tt-seg-btn, .tt-set-toggle, .tt-set-numwrap){cursor:not-allowed}" +
       // A refused switch dims its track and keeps its row, and the reason line shows only where
       // no pointer can hover the bubble.
       "#tt-settings .tt-set-refused{flex-wrap:wrap}" +
-      "#tt-settings .tt-set-refused .tt-set-toggle{opacity:.45;cursor:not-allowed}" +
+      "#tt-settings .tt-set-refused .tt-set-toggle{cursor:not-allowed}" +
       "#tt-settings .tt-set-why{display:none;flex:1 1 100%;font-size:var(--tt-text-meta);color:var(--tt-text-dim)}" +
       "@media (hover:none){#tt-settings .tt-set-refused .tt-set-why{display:block}}" +
       "#tt-settings .tt-set-disabled input{pointer-events:none}" +
       "#tt-settings .tt-set-mode .tt-seg-btn:not(.tt-seg-on){background:transparent;color:var(--tt-text-chip,#cfcfcf)}" +
       "#tt-settings .tt-set-mode .tt-seg-btn:not(.tt-seg-on):not([aria-disabled=true]):hover{background:var(--tt-hover);color:var(--tt-text,#e6e6e6)}" +
-      "#tt-settings .tt-set-disabled .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover{background:transparent;color:var(--tt-text-chip,#cfcfcf)}" +
-      "#tt-settings .tt-set-mode .tt-seg-btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}" +
+      "#tt-settings .tt-set-disabled .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover{background:transparent;color:var(--tt-disabled-ink)}" +
+      "#tt-settings .tt-set-mode .tt-seg-btn[aria-disabled=true]{color:var(--tt-disabled-ink);cursor:not-allowed}" +
       "#tt-settings .tt-set-locked .tt-set-lockby{cursor:not-allowed}" +
       // An area's colour line and a row that names who decides its value.
       "#tt-settings .tt-set-colend{display:inline-flex;align-items:center;gap:12px;flex:none}" +

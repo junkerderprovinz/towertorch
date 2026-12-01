@@ -1,12 +1,13 @@
 // Every table head TowerTorch restyles is GlimStone's eyebrow: no fill, the meta size in the
-// muted ink, uppercase and tracked 1.2px, and nothing but space between it and the rows. Main,
-// Shares, Docker, Plugins and VMs read alike. What can quietly break it:
-//   · one table keeping its own shade, weight or tracking
+// muted ink, in sentence case with no tracking of its own, and nothing but space between it and
+// the rows. Main, Shares, Docker, Plugins and VMs read alike. What can quietly break it:
+//   · one table keeping its own shade, weight or tracking, or Unraid's letter-spaced capitals
 //   · Unraid's tablesorter fill or its rule line under the head row coming back through a rule
 //     that outweighs TowerTorch's
 //   · a head that the light themes leave too faint to read on white
 //   · Unraid's 2.8rem line on a head td making the Main and Shares heads taller than the rest
 const { candidates, tokens, resolve, cmp, PAGES } = require('./cascade');
+const { contrast } = require('./colour');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
@@ -38,10 +39,10 @@ const HEADS = [
   ['any other sortable table', 'every', { tag: 'th', classes: ['tablesorter-header'], inside: ['.tablesorter'], html: ['tt-header-on', 'tt-popups-on', 'tt-page-on'] }, ['.tablesorter']],
 ];
 
-const hex = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255) : null; };
-const lum = (c) => hex(c).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const dark = tokens(false), light = tokens(true);
+// A head stands on the page or on a card, and under OLED the page is black.
+const grounds = (m) => ['--tt-surface-base', '--tt-surface-1'].map((t) => resolve(`var(${t})`, m));
+const lowest = (ink, gs) => Math.min(...gs.map((g) => contrast(ink, g)));
 
 for (const [name, pg, el, ctx] of HEADS) {
   console.log('\n' + name);
@@ -53,7 +54,7 @@ for (const [name, pg, el, ctx] of HEADS) {
   const fs = winner(sheets, el, ['font-size']);
   ok('the meta size, 12px', !!fs && resolve(fs.value, dark) === '12px', fs && fs.selector + ' => ' + fs.value);
   const tt = winner(sheets, el, ['text-transform']), ls = winner(sheets, el, ['letter-spacing']);
-  ok('uppercase, tracked 1.2px', !!tt && tt.value === 'uppercase' && !!ls && ls.value === '1.2px', (tt && tt.value) + ' / ' + (ls && ls.selector + ' => ' + ls.value));
+  ok('sentence case, with no tracking of its own', !!tt && tt.value === 'none' && !!ls && /^(normal|var\(--tt-tracking-meta\))$/.test(ls.value), (tt && tt.sheet + ': ' + tt.selector + ' => ' + tt.value) + ' / ' + (ls && ls.value));
   const sh = winner(sheets, el, ['box-shadow']);
   ok('no shade under it', !sh || sh.value === 'none', sh && sh.selector + ' => ' + sh.value);
   const pb = winner(sheets, el, ['padding-bottom', 'padding']);
@@ -67,8 +68,9 @@ for (const [name, pg, el, ctx] of HEADS) {
   ok('no line under the head row', !!b && /^(none|0|0px)$/.test(b.value), b && b.sheet + ': ' + b.selector + ' => ' + b.value);
   if (col) {
     const d = resolve(col.value, dark), l = resolve(col.value, light);
-    ok('readable on the dark pages', ['#000000', '#161616', '#1e1e1e'].every((p) => ratio(d, p) >= 4.5), d);
-    ok('readable on white and on the light page base', ['#ffffff', '#f2f2f2'].every((p) => ratio(l, p) >= 4.5), l);
+    const dr = lowest(d, grounds(dark).concat(['#000000'])), lr = lowest(l, grounds(light));
+    ok('readable on the dark page, its cards and OLED black', dr >= 4.5, d + ' = ' + dr.toFixed(2) + ':1');
+    ok('readable on the light page and its cards', lr >= 4.5, l + ' = ' + lr.toFixed(2) + ':1');
   }
 }
 

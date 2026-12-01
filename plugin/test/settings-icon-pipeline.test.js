@@ -132,7 +132,8 @@ console.log('\nThe global Logos & icons card previews the global values');
   ok('nor does an exception repaint them', !/areaSync\[sec9/.test(src));
   ok('an area with its own values previews them on its own tab', /tint: ga9 \? tintOnAt\("tt\."\) : tintOnAt\(P\)/.test(src));
   ok('the colouring mode is shut while the icons are not tinted', /setRowEnabled\(modeRow, tintOnAt\("tt\."\)\);/.test(g));
-  ok('a shut row fades and shows that it takes no press', /\.tt-set-disabled :is\([^)]*\.tt-seg[^)]*\)\{opacity:\.45\}/.test(src) && /\.tt-set-disabled :is\(\.tt-seg, \.tt-seg-btn, \.tt-set-toggle, \.tt-set-numwrap\)\{cursor:not-allowed\}/.test(src));
+  ok('a shut row dims to the disabled ink and shows that it takes no press', /\.tt-set-disabled :is\(\.tt-set-lblwrap > span:first-child, \.tt-set-numwrap\)\{color:var\(--tt-disabled-ink\)\}/.test(src) && /\.tt-set-disabled \.tt-seg \.tt-seg-btn:not\(\.tt-seg-on\)\{color:var\(--tt-disabled-ink\)\}/.test(src) && /\.tt-set-disabled :is\(\.tt-seg, \.tt-seg-btn, \.tt-set-toggle, \.tt-set-numwrap\)\{cursor:not-allowed\}/.test(src));
+  ok('its chosen segment and its field keep a faint wash, its switch half its fill, and nothing turns see-through', /\.tt-set-disabled \.tt-seg \.tt-seg-btn\.tt-seg-on,[^{]*\{background:var\(--tt-disabled-wash\);color:var\(--tt-disabled-ink\);box-shadow:none\}/.test(src) && /\.tt-set-disabled \.tt-set-num:disabled\{background:var\(--tt-disabled-wash\)/.test(src) && /:is\(\.tt-set-disabled, \.tt-set-refused\) \.tt-set-toggle\{background:color-mix\(in srgb,var\(--tt-toggle-track-off\) 50%,transparent\)\}/.test(src) && !/tt-set-(disabled|refused)[^"]*\{[^}]*opacity:\.45/.test(src));
 }
 
 console.log('\nA shut row leaves the tab order and opens again with its switch');
