@@ -1,6 +1,7 @@
-// The settings tabs are GlimStone's vertical tiles: the tab selector on its side, a column beside
-// the cards, every tile with a filled glyph and the order of the main menu as it stands. Its colours follow the tab-strip colour rule: the idle glyph shows the tab's colour, the
-// chosen tab is filled with it, and reactive mode rests the idle glyphs until hover or focus.
+// The settings sections stand in GlimStone's settings navigation, a column beside the cards. Every
+// section has a glyph, filled and as a line drawing, its plain Unraid name and a stable id, the
+// areas follow the main menu as it stands, and a section shows only while its area is on. How the
+// column is drawn and ordered is settings-nav.test.js's part.
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
@@ -8,19 +9,6 @@ const read = (rel) => fs.readFileSync(path.join(DIR, rel), 'utf8');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
-
-const clean = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-function rules(css) {
-  const out = []; const stack = []; let buf = '';
-  for (const ch of clean(css)) {
-    if (ch === '{') { stack.push(buf.trim()); buf = ''; }
-    else if (ch === '}') { const sel = stack.pop(); if (sel !== undefined && !sel.startsWith('@')) out.push({ sel, body: buf.trim() }); buf = ''; }
-    else buf += ch;
-  }
-  return out;
-}
-const body = (all, sel) => (all.find((r) => r.sel.split(/,\s*(?![^(]*\))/).includes(sel)) || {}).body || '';
-const decl = (b, prop) => { const m = new RegExp('(?:^|;)\\s*' + prop + '\\s*:\\s*([^;]+)').exec(b); return m ? m[1].trim() : null; };
 function grabFn(src, name) {
   const i = src.indexOf('function ' + name + '(');
   if (i < 0) throw new Error('function not found: ' + name);
@@ -30,87 +18,36 @@ function grabFn(src, name) {
 }
 
 const settings = read('scripts/settings.js');
-const css = rules(read('styles/docker.css'));
+const secs = settings.slice(settings.indexOf('    var SECS = ['), settings.indexOf('    var SET_GROUPS = ['));
 
-console.log('\nEvery tab has a glyph, filled and as a line drawing');
+console.log('\nEvery section has a glyph, filled and as a line drawing');
 {
   const table = settings.slice(settings.indexOf('var TAB_GLYPHS = {'), settings.indexOf('\n  };', settings.indexOf('var TAB_GLYPHS = {')));
   const glyphs = {};
   for (const m of table.matchAll(/^\s+(\w+): \["([^"]+)", '([^']+)'(?:, '([^']+)')?\]/gm)) glyphs[m[1]] = { vb: m[2], svg: m[3], line: m[4] };
-  const ids = [...settings.matchAll(/\{ id: "(\w+)", t: T\(/g)].map((m) => m[1]);
-  ok('the strip has its sections', ids.length >= 10, ids.join(' '));
+  const ids = [...secs.matchAll(/\{ id: "(\w+)", t: T\(/g)].map((m) => m[1]);
+  ok('the column has its sections', ids.length >= 10, ids.join(' '));
   const missing = ids.filter((id) => !glyphs[id]);
   ok('every section id has a glyph', missing.length === 0, missing.join(' '));
   const stroked = Object.keys(glyphs).filter((k) => /stroke=|fill="none"/.test(glyphs[k].svg));
   ok('no filled drawing is a stroked outline', stroked.length === 0, stroked.join(' '));
   const bare = Object.keys(glyphs).filter((k) => !glyphs[k].line || /stroke=/.test(glyphs[k].line));
-  ok('every tab has a line drawing in strokes, so the line style reaches the strip', bare.length === 0, bare.join(' '));
+  ok('every section has a line drawing in strokes, so the line style reaches the column', bare.length === 0, bare.join(' '));
   ok('every glyph names a four-number viewBox', Object.values(glyphs).every((g) => g.vb.split(' ').length === 4));
-  ok('each tab is built with its glyph and its label', /b\.appendChild\(tabGlyph\(sc\.id\)\); b\.appendChild\(el\("span", "tt-set-tablbl", sc\.t\)\);/.test(settings));
+  ok('each tile is built with its glyph and its label', /b\.appendChild\(tabGlyph\(sc\.id\)\); b\.appendChild\(el\("span", "tt-set-tablbl", sc\.t\)\);/.test(settings));
   ok('the glyph inks on currentColor and hides from screen readers', /return glyphSvg\(TAB_GLYPHS\[id\], "tt-set-tabico"\);/.test(grabFn(settings, 'tabGlyph')) && /svg\.setAttribute\("aria-hidden", "true"\);/.test(grabFn(settings, 'glyphSvg')) && /svg\.setAttribute\("fill", "currentColor"\);/.test(grabFn(settings, 'glyphSvg')));
+  ok('a tile keeps its name for a screen reader while only its glyph shows', /b\.setAttribute\("aria-label", sc\.t\);/.test(settings));
 }
 
-console.log('\nThe tabs stand as vertical tiles beside the cards');
+console.log('\nThe names');
 {
-  const strip = body(css, '.tt-set-tabs');
-  ok('the tiles stand in a column', decl(strip, 'display') === 'flex' && decl(strip, 'flex-direction') === 'column' && decl(strip, 'gap') === '4px', strip);
-  ok('the column stays in view while the cards scroll, and scrolls itself past the window', decl(strip, 'position') === 'sticky' && decl(strip, 'max-height') === 'calc(100vh - 24px)');
-  // Unraid sets the root font size to 10px, so GlimStone's 12.75rem and 3.25rem are written as
-  // the 204px and 52px they mean.
-  ok('the column is 204px wide with words', decl(strip, 'width') === '204px', decl(strip, 'width'));
-  ok('the column may scroll, since the wheel moves it', decl(strip, 'overflow-y') === 'auto');
-  ok('the column and the cards share a row', decl(body(css, '.tt-set-body'), 'display') === 'flex' && decl(body(css, '.tt-set-main'), 'min-width') === '0');
-  const tab = body(css, '.tt-set-tab');
-  ok('every tile is 66px tall and never grows', decl(tab, 'flex') === 'none' && decl(tab, 'height') === '66px !important' && decl(tab, 'min-height') === null, tab);
-  ok('the column is as tall as its tiles', decl(strip, 'height') === null && decl(strip, 'flex') === 'none');
-  ok('a tile takes the control radius, so a tall one stays a tile', /var\(--tt-radius-control\)/.test(decl(tab, 'border-radius') || ''));
-  ok('a tile is the glyph, then the name, set as KnightLoader sets it', decl(tab, 'justify-content') === 'flex-start' && decl(tab, 'gap') === '12px' && decl(tab, 'font-weight') === '500 !important');
-  ok('in the label\'s own case', decl(tab, 'text-transform') === 'none !important');
-  ok('a long name takes a second line and no more', /-webkit-line-clamp:\s*2/.test(body(css, '.tt-set-tablbl')));
-  ok('the glyph is 20px', decl(body(css, '.tt-set-tabico'), 'width') === '20px');
-  ok('a switched-off area\'s tile is out of the column', decl(body(css, '.tt-set-tab[hidden]'), 'display') === 'none !important');
-  const labels = [...settings.matchAll(/\{ id: "(\w+)", t: T\("([^"]+)", "([^"]+)"\)/g)].map((m) => m[2] + '|' + m[3]);
-  ok('every tab carries the plain name of its Unraid tab', labels.every((l) => !/-Tab\b| tabs?\b/.test(l)), labels.join(' '));
+  const labels = [...secs.matchAll(/\{ id: "(\w+)", t: T\("([^"]+)", "([^"]+)"\)/g)].map((m) => m[2] + '|' + m[3]);
+  ok('every section carries the plain name of its Unraid tab', labels.length >= 10 && labels.every((l) => !/-Tab\b| tabs?\b/.test(l)), labels.join(' '));
   ok('no strip sizing is left', !/sizeSetTabs|tabsPerRow|TAB_GAP/.test(settings));
-  ok('the column is a vertical tab list', /tabRow\.setAttribute\("role", "tablist"\); tabRow\.setAttribute\("aria-orientation", "vertical"\);/.test(settings));
+  ok('no height is stamped on the column, on a render or a scroll', !/--tt-set-tabs-h|tabsHeight|tabsFrame/.test(settings));
 }
 
-console.log('\nNothing stretches the tiles while the page scrolls');
-ok('no height is stamped on the column, on a render or a scroll', !/--tt-set-tabs-h|tabsHeight|tabsFrame/.test(settings));
-
-console.log('\nBelow 1024px the column shows the glyphs alone');
-{
-  const narrow = rules(read('styles/docker.css').slice(read('styles/docker.css').indexOf('@media (max-width: 1023px)')));
-  ok('the column narrows to 52px', decl(body(narrow, '.tt-set-tabs'), 'width') === '52px');
-  ok('and the names leave the tiles', decl(body(narrow, '.tt-set-tablbl'), 'display') === 'none');
-  const tips = /window\.__ttSetTabTips = function \(\) \{[\s\S]*?\n    \};/.exec(settings);
-  ok('each name moves into the tile\'s bubble then', !!tips && /matchMedia\("\(max-width: 1023px\)"\)/.test(tips[0]) && /b\.setAttribute\("data-tip", SECS\[i\]\.t\)/.test(tips[0]) && /b\.removeAttribute\("data-tip"\)/.test(tips[0]));
-}
-
-console.log('\nThe arrows move the focus along the column, a press opens the tab');
-{
-  // The keydown handler on a column of four tiles, the third hidden.
-  const tiles = [0, 1, 2, 3].map((i) => ({ i, hidden: i === 2, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, focus() { doc.activeElement = this; } }));
-  const doc = { activeElement: tiles[0] };
-  let handler = null;
-  const tabRow = { addEventListener: (t, f) => { handler = f; } };
-  const m = /    tabRow\.addEventListener\("keydown", function \(e\) \{[\s\S]*?\n    \}\);/.exec(settings);
-  new Function('tabRow', 'tabBtns', 'document', m[0])(tabRow, tiles, doc);
-  const press = (key) => { let prevented = false; handler({ key, preventDefault: () => { prevented = true; } }); return prevented; };
-  press('ArrowDown');
-  ok('down moves the focus to the next tile', doc.activeElement === tiles[1] && tiles[1].attrs.tabindex === '0' && tiles[0].attrs.tabindex === '-1');
-  press('ArrowDown');
-  ok('a hidden tile is passed over', doc.activeElement === tiles[3]);
-  press('ArrowDown');
-  ok('the end of the column holds', doc.activeElement === tiles[3]);
-  press('Home');
-  ok('Home goes to the first tile', doc.activeElement === tiles[0]);
-  ok('a key the column does not use passes through', press('a') === false);
-  const show = grabFn(settings, 'showSec');
-  ok('the chosen tile is the one tab stop', /tabBtns\[j\]\.setAttribute\("tabindex", on \? "0" : "-1"\);/.test(show) && /tabBtns\[j\]\.setAttribute\("aria-selected", on \? "true" : "false"\);/.test(show));
-}
-
-console.log('\nThe order follows the main menu as it stands');
+console.log('\nThe areas follow the main menu as it stands');
 {
   ok('the live menu order is read from the page', /document\.querySelectorAll\("#menu \.nav-tile \.nav-item:not\(\.util\) > a\[href\]"\)/.test(settings));
   ok('General comes first', /var SECS = \[\s*\{ id: "general"/.test(settings));
@@ -118,7 +55,7 @@ console.log('\nThe order follows the main menu as it stands');
   ok('a reordered menu rebuilds the column', /if \(ord9 && ord9 !== lastOrd9\) \{ lastOrd9 = ord9; render\(\); \}/.test(settings));
 }
 
-console.log('\nA tab shows only while its area is on');
+console.log('\nA section shows only while its area is on');
 {
   const off = (/  var OFF_BY_DEFAULT = [^;]+;/.exec(settings) || [''])[0];
   const areaOn = (store) => new Function('localStorage', off + '\n' + grabFn(settings, 'areaOn') + '\nreturn areaOn;')({ getItem: (k) => (k in store ? store[k] : null) });
@@ -130,20 +67,15 @@ console.log('\nA tab shows only while its area is on');
   ok('a stored value wins either way', set('tt.enable.header') && !set('tt.enable.docker'));
   const defaults = [...settings.matchAll(/\["(tt\.enable\.\w+)", T\("[^"]+", "[^"]+"\), "0"[,\]]/g)].map((m) => m[1]).sort().join(' ');
   ok('the areas card agrees on which start off', defaults === 'tt.enable.header tt.enable.main tt.enable.shares', defaults);
+  ok('a switched-off area\'s tile leaves the column', /tabBtns\[j\]\.hidden = !on;/.test(grabFn(settings, 'refreshTabs')));
 }
 
-console.log('\nThe tab-strip colour rule');
+console.log('\nThe painter');
 {
-  ok('an idle glyph carries the tab colour', /^var\(--tt-rb-c, var\(--tt-accent/.test(decl(body(css, '.tt-set-tabico'), 'color') || ''));
-  ok('the chosen tab is filled with it', /^var\(--tt-rb-c, var\(--tt-accent/.test(decl(body(css, '.tt-set-tab-on'), 'background') || ''));
-  ok('the chosen glyph takes the fill ink', decl(body(css, '.tt-set-tab-on .tt-set-tabico'), 'color') === 'inherit');
-  ok('reactive rests an idle glyph', decl(body(css, '#tt-settings.tt-set-reactive .tt-set-tab:not(.tt-set-tab-on) .tt-set-tabico'), 'color') === 'inherit');
-  ok('reactive shows it again on hover and focus', /^var\(--tt-rb-c/.test(decl(body(css, '#tt-settings.tt-set-reactive .tt-set-tab:not(.tt-set-tab-on):is(:hover, :focus-visible) .tt-set-tabico'), 'color') || ''));
-  ok('an idle tab lights in the dark hover under the pointer', /^var\(--tt-hover-dark\) !important$/.test(decl(body(css, '.tt-set-tab:not(.tt-set-tab-on):hover'), 'background') || ''));
   const paint = grabFn(settings, 'paintSetTabs');
-  ok('the painter only stamps vars, never an inline fill', !/"background"|"color"/.test(paint));
-  ok('the painter takes positions from the shared rbColor, flag palette included', /window\.TTTheme\.rbColor/.test(paint));
-  ok('the painter marks reactive mode on the root', /root\.classList\.toggle\("tt-set-reactive", get\("tt\.rbmode", "all"\) === "active"\)/.test(paint));
+  ok('only stamps vars, never an inline fill', !/"background"|"color"/.test(paint));
+  ok('takes the positions from the shared rbColor, flag palette included', /window\.TTTheme\.rbColor/.test(paint));
+  ok('counts the shown tiles, so each owns the place it stands at', /shownTiles\(\)\.forEach\(function \(b, i\)/.test(paint));
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
