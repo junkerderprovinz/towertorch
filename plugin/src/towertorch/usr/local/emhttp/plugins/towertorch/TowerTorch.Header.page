@@ -27,6 +27,10 @@ Link="tt-hdr-hook"
     r.setAttribute("data-tt-shape", /^(round|pill|circle)$/.test(shape) ? "round" : shape === "square" ? "square" : "soft");
     var anim = g("tt.anim", "subtle");   // TTTheme.motionLevel, digits from before the names included
     r.setAttribute("data-tt-motion", anim === "off" || anim === "0" ? "off" : anim === "wild" || anim === "2" ? "wild" : "subtle");
+    var light = g("tt.light", "edge");
+    r.setAttribute("data-tt-light", /^(off|edge|glow|stone)$/.test(light) ? light : "edge");
+    r.setAttribute("data-tt-glyphs", g("tt.glyphs", "filled") === "line" ? "line" : "filled");
+    r.setAttribute("data-tt-layout", g("tt.layout", "cards") === "flat" ? "flat" : "cards");
     r.classList.toggle("tt-badge-glass", g("tt.badgeglass", "0") === "1" && theming);
     r.classList.toggle("tt-popups-on", theming);
     // The rules a sheet applies to every page's content wait for the page's own area as well.

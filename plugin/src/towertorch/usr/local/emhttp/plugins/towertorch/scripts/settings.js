@@ -220,7 +220,7 @@
   function T(d, e) { return de ? d : e; }
   var TT_VER = "@@TTVER@@"; if (TT_VER.indexOf("@@") === 0) TT_VER = "dev";
   // the GlimStone version this UI is built against, bumped by hand whenever its files are recopied
-  var GLS_VER = "4.9.2";
+  var GLS_VER = "5.0.3";
   var REPO = "https://github.com/junkerderprovinz/towertorch";
   var DISCORD = "https://discord.gg/avtvQmvwED";
   var GLS_REPO = "https://github.com/junkerderprovinz/glimstone";
@@ -1670,6 +1670,13 @@
     // One global badge style: glass adds a sheen to every badge at once, flat is the solid look.
     themingCard.appendChild(segRow(T("Badge-Stil", "Badge style"), [["flat", T("Flach", "Flat"), "IconBadgeFlat"], ["glass", T("Glas", "Glass"), "IconBadgeGlass"]], get("tt.badgeglass", "0") === "1" ? "glass" : "flat", function (v) { set("tt.badgeglass", v === "glass" ? "1" : "0"); document.documentElement.classList.toggle("tt-badge-glass", v === "glass" && get("tt.theming", "1") !== "0"); syncHeaderBar(); syncSharesBar(); },
       T("Flach: einfarbige Badges. Glas: ein Glanz auf jedem Badge.", "Flat: solid badges. Glass: a sheen on every badge.")));
+    // GlimStone's light, glyph and layout axes. header.js stamps them on every page before the
+    // first paint; this page stamps them again on change so the choice shows at once.
+    themingCard.appendChild(lightRow());
+    themingCard.appendChild(segRow(T("Symbole", "Glyphs"), [["filled", T("Gefüllt", "Filled"), "IconGlyphsFilled"], ["line", T("Linie", "Line"), "IconGlyphsLine"]], glyphStyle(get("tt.glyphs", "filled")), function (v) { set("tt.glyphs", v); document.documentElement.setAttribute("data-tt-glyphs", v); },
+      T("Gefüllt: volle Symbole. Linie: gezeichnete Umrisse. Marken behalten ihre Form.", "Filled: solid glyphs. Line: drawn outlines. Brand marks keep their shape.")));
+    themingCard.appendChild(segRow("Layout", [["cards", T("Mit Karten", "With cards"), "IconLayoutCards"], ["flat", T("Ohne Karten", "Without cards"), "IconLayoutFlat"]], layoutName(get("tt.layout", "cards")), function (v) { set("tt.layout", v); document.documentElement.setAttribute("data-tt-layout", v); },
+      T("Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne Karten liegen die Gruppen flach auf ihrer Karte.", "Cards give every group of settings a surface of its own. Without cards the groups lie flat on their card.")));
     // The reactive toggle covers every colour mode: everything rests grey, colours on hover, and
     // the active item stays lit.
     var rmode = el("div", "tt-set-row tt-set-inline");
@@ -1969,6 +1976,31 @@
     function shapeName(v) { return window.TTTheme ? window.TTTheme.shapeName(v) : (/^(round|pill|circle)$/.test(v) ? "round" : v === "square" ? "square" : "soft"); }
     function applyShape() { document.documentElement.setAttribute("data-tt-shape", shapeName(get("tt.badgeshape", "soft"))); }
     applyShape();
+    function lightLevel(v) { return /^(off|edge|glow|stone)$/.test(v) ? v : "edge"; }
+    function glyphStyle(v) { return v === "line" ? "line" : "filled"; }
+    function layoutName(v) { return v === "flat" ? "flat" : "cards"; }
+    // Stone is glow with a grain over the page, a level no picker offers: five more taps on glow
+    // while it is chosen find it. It is offered while it is chosen and, once found, for as long as
+    // this page stays open, and the count lives only here.
+    var stoneFound = false, stoneTaps = 0;
+    function lightRow() {
+      var cur = lightLevel(get("tt.light", "edge"));
+      var opts = [["off", T("Aus", "Off"), "IconLightOff"], ["edge", T("Kante", "Edge"), "IconLightEdge"], ["glow", T("Glanz", "Glow"), "IconLightGlow"]];
+      if (cur === "stone" || stoneFound) opts.push(["stone", T("Stein", "Stone"), "IconLightStone"]);
+      function pick(v) { set("tt.light", v); document.documentElement.setAttribute("data-tt-light", v); stoneTaps = 0; }
+      var row = segRow(T("Licht", "Light"), opts, cur, pick,
+        T("Kante: eine helle Oberkante auf Karten und Knöpfen. Glanz: Licht fällt von oben ein, Akzent, Auswahl und Schalter leuchten sanft. Aus: nur Schatten.", "Edge: a light top edge on cards and buttons. Glow: light falls in from above, and the accent, the selection and the switches glow softly. Off: shadows only."));
+      // In the capture phase the stored level is still the one before this tap, so the tap that
+      // chooses glow does not count.
+      var glowBtn = row.querySelectorAll(".tt-seg-btn")[2];
+      if (glowBtn) glowBtn.addEventListener("click", function () {
+        if (lightLevel(get("tt.light", "edge")) !== "glow" || ++stoneTaps < 5) return;
+        stoneFound = true; pick("stone");
+        var next = lightRow(); row.parentNode.replaceChild(next, row);
+        var on = next.querySelector(".tt-seg-on"); if (on) on.focus();
+      }, true);
+      return row;
+    }
 
     // Notifications are engine-side and saved to the flash.
     var c5 = card(T("Benachrichtigungen", "Notifications"), T("Warnungen bei Watchdog-Neustarts, fehlgeschlagenen Starts und Zeitplan-Fehlern.", "Alerts on watchdog restarts, failed starts and schedule errors."));
