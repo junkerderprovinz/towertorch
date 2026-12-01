@@ -11,6 +11,10 @@
     if (document.getElementById("tt-set-xtra")) return;
     var st = document.createElement("style"); st.id = "tt-set-xtra";
     st.textContent =
+      // Unraid's sidebar themes style every button again under .Theme--sidebar, a step heavier than
+      // a class, with a hover that is !important, so the page's real buttons name the id.
+      "#tt-settings button.tt-btn{border:none;background-color:var(--tt-surface-3);color:var(--tt-text)}" +
+      "#tt-settings button.tt-btn:hover{background-color:var(--tt-rb-c,var(--tt-rbaccent,var(--tt-accent,#FCC419))) !important;color:var(--tt-rb-ct,var(--tt-rbaccent-text,var(--tt-accent-text,#161616)))}" +
       "#tt-settings .tt-set-xbtn{display:inline-flex;align-items:center;justify-content:center;height:var(--tt-md-h,30px);padding:var(--tt-md-btnpad,0 14px);font-size:var(--tt-md-fs);font-weight:600;border-radius:var(--tt-radius-pill);box-sizing:border-box;margin:12px 10px 0 0}" +
       // the flag picker's stripe swatches and its searchable dropdown
       "#tt-settings .tt-flag-sw{display:inline-block;width:22px;height:15px;border-radius:calc(var(--tt-radius-control) / 4);flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}" +
