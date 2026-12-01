@@ -146,7 +146,7 @@ console.log('\nThe sheet');
 {
   const css = read('styles/docker.css').replace(/\/\*[\s\S]*?\*\//g, '');
   const sels = (css.match(/[^{}]+(?=\{)/g) || []).flatMap((s) => s.split(/,(?![^(]*\))/)).map((s) => s.trim()).filter((s) => /tt-sum/.test(s));
-  ok('every rule waits for the Docker or the Plugins area', sels.length > 8 && sels.every((s) => /^:where\(html\.tt-docker-on, html\.tt-on-plugins\)|^html\[data-tt-layout="flat"\] :where\(html\.tt-docker-on, html\.tt-on-plugins\)|^@media/.test(s) || /:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)), sels.filter((s) => !/:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)).join(' | '));
+  ok('every rule waits for the Docker or the Plugins area', sels.length > 8 && sels.every((s) => /^:where\(html\.tt-docker-on, html\.tt-on-plugins\)|^html\[data-tt-layout="flat"\]:where\(\.tt-docker-on, \.tt-on-plugins\)|^@media/.test(s) || /:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)), sels.filter((s) => !/:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)).join(' | '));
   const html = ['tt-docker-on'];
   for (const [theme, light] of [['dark', false], ['light', true]]) {
     const map = tokens(light), page = resolve('var(--tt-surface-base)', map), card = resolve('var(--tt-surface-1)', map);
