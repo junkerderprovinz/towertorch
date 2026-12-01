@@ -33,7 +33,7 @@ console.log('\nWhen they show');
   ok('while the page scrolls they show', !hides(down, ['tt-arrows-live']) && !hides(up, ['tt-arrows-live']));
   ok('keyboard focus keeps one on screen', !hides(Object.assign({}, down, { states: { 'focus-visible': true } })));
   ok('a pointer keeps one on screen, except on a touch screen', /@media \(hover: hover\) \{\s*html\.tt-popups-on:not\(\.tt-arrows-live\) :is\(a\.back_to_top, a\.move_to_end\):not\(:hover\):not\(:focus-visible\)/.test(tokens) && /@media \(hover: none\) \{\s*html\.tt-popups-on:not\(\.tt-arrows-live\) :is\(a\.back_to_top, a\.move_to_end\):not\(:focus-visible\) \{/.test(tokens));
-  ok('the fade runs only where motion is allowed', /@media \(prefers-reduced-motion: no-preference\) \{\s*html\.tt-popups-on:not\(\[data-tt-motion="off"\]\) :is\(a\.back_to_top, a\.move_to_end\) \{ transition: opacity \.3s/.test(tokens));
+  ok('the fade runs only where motion is allowed, on the fade token', /@media \(prefers-reduced-motion: no-preference\) \{\s*html\.tt-popups-on:not\(\[data-tt-motion="off"\]\) :is\(a\.back_to_top, a\.move_to_end\) \{ transition: opacity var\(--tt-motion-fade-dur\) var\(--tt-motion-ease\)/.test(tokens));
   ok('and no rule outside that gate fades them', !all(down, 'transition').some((d) => /opacity/.test(d.value) && !d.selector.includes('data-tt-motion')));
   ok('the down arrow still goes at the bottom of the page', val(down, 'opacity', ['tt-arrows-live', 'tt-footer-at-bottom']) === '0');
 }

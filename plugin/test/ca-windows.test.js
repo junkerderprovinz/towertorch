@@ -29,7 +29,8 @@ console.log('\nThe Statistics, Credits and Change Log window');
   ok('every Apps pass builds it once the TowerTorch look is on', ttApps.indexOf('ttAppsAltView();') > ttApps.indexOf('tt-popups-on'));
 
   const w = { tag: 'div', classes: ['tt-av-win'], inside: ['#alternateView'] };
-  ok('the frame of a TowerTorch window', win(w, 'background') === '#1a1a1a' && win(w, 'border-radius') === 'var(--tt-radius-card)' && /--tt-elev-3/.test(win(w, 'box-shadow')));
+  const frame = win({ tag: 'div', classes: ['tt-win'] }, 'background');
+  ok('the frame of a TowerTorch window, on the floating surface', frame === 'var(--tt-surface-window)' && win(w, 'background') === frame && win(w, 'border-radius') === 'var(--tt-radius-card)' && /--tt-elev-3/.test(win(w, 'box-shadow')), win(w, 'background'));
   ok('never taller than the viewport, so the close badge stays in reach', /^calc\(100% - 2 \* var\(--tt-edge/.test(win(w, 'max-height') || ''));
   const content = { tag: 'div', classes: ['alternateViewContent'], inside: ['#alternateView', '.tt-av-win'] };
   ok('the content scrolls inside the window', win(content, 'overflow') === 'auto' && win(content, 'min-height') === '0');

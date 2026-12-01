@@ -733,7 +733,7 @@ html.tt-popups-on { scrollbar-color: var(--tt-scrollbar-thumb) transparent; }
   width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); padding: 0;
   border-radius: var(--tt-radius-pill); background: var(--tt-surface-3); color: var(--tt-text);
   font-size: var(--tt-text-meta); cursor: pointer; user-select: none;
-  transition: background-color .12s, color .12s;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 .tt-win-x:hover { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))); }
 .tt-win-card {
@@ -744,11 +744,13 @@ html .tt-win .tt-win-text { margin: 0; color: var(--tt-text); white-space: pre-l
 html .tt-win .tt-win-in {
   display: block !important; width: 100% !important; max-width: none !important; box-sizing: border-box !important;
   margin: 10px 0 0 !important; padding: 7px 10px !important; height: auto !important; min-height: 0 !important;
-  background: var(--tt-surface-3) !important; color: var(--tt-text) !important;
-  border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: none !important; outline: none !important;
+  background: var(--tt-field-rest) !important; color: var(--tt-text) !important;
+  border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-field-sink) !important; outline: none !important;
   font-size: var(--tt-text-subline) !important; line-height: 1.4 !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html .tt-win .tt-win-card > .tt-win-in:first-child { margin-top: 0 !important; }
+html .tt-win .tt-win-in:hover { background: var(--tt-field-hover) !important; }
 html .tt-win .tt-win-in:focus { background: var(--tt-field-focus) !important; }
 /* Unraid paints every placeholder in the theme's link colour; a window's hint takes the muted ink
    instead, which reads at 4.5:1 on the field at rest and focused. */
@@ -766,22 +768,25 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
 .tt-num-steps { position: absolute; inset-block: 1px; inset-inline-end: 6px; display: flex; flex-direction: column; justify-content: center; gap: 1px; pointer-events: none; }
 .tt-num-step { display: flex; align-items: center; justify-content: center; width: 14px; height: 11px; color: var(--tt-text-dim, #8a8a8a); cursor: pointer; pointer-events: auto; }
 .tt-num-step:hover { color: var(--tt-text, #e6e6e6); }
-.tt-num-step.tt-num-off { color: var(--tt-text-dim, #8a8a8a); opacity: .35; cursor: default; }
+.tt-num-step.tt-num-off { color: var(--tt-disabled-ink); cursor: default; }
 /* The actions stand at the end of the foot, the forward action last. */
 .tt-win-act { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex: none; padding: 10px 0 0; }
 .tt-win-btn {
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-width: 96px; min-height: 32px; padding: 6px 14px; border-radius: var(--tt-radius-pill);
-  background: var(--tt-surface-3); color: var(--tt-text);
+  background: var(--tt-surface-3); color: var(--tt-text); box-shadow: var(--tt-elev-control);
   font-size: var(--tt-text-meta); font-weight: 600; text-align: center; cursor: pointer; user-select: none;
-  transition: background-color .12s, color .12s;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 .tt-win-btn:hover { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))); }
 /* The one filled button of the window. A deleting answer (.tt-win-del) stays like Cancel beside it:
-   the title has already said what is at stake. */
-.tt-win-btn.tt-win-go { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))); }
-.tt-win-btn.tt-win-go:hover { background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text)); }
-.tt-win.tt-win-reactive .tt-win-btn.tt-win-go:not(:hover) { background: var(--tt-surface-3); color: var(--tt-text); }
+   the title has already said what is at stake. Under glow the fill catches the light. */
+.tt-win-btn.tt-win-go {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+  background-image: var(--tt-light-sheen); box-shadow: var(--tt-elev-accent), var(--tt-light-halo);
+}
+.tt-win-btn.tt-win-go:hover { background-color: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text)); }
+.tt-win.tt-win-reactive .tt-win-btn.tt-win-go:not(:hover) { background: var(--tt-surface-3); color: var(--tt-text); box-shadow: var(--tt-elev-control); }
 /* A GlimStone glyph (TTTheme.glyph) is as tall as the text of what holds it and takes its ink. */
 .tt-glyph { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em; fill: currentColor; }
 /* GlimStone's .glim-meter, for a bar whose value changes all the time: a change inside it stays
@@ -795,15 +800,17 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
 .tt-rowmenu {
   position: fixed; z-index: 99999; box-sizing: border-box; min-width: 180px; max-width: calc(100vw - 16px);
   padding: 6px; background: var(--tt-surface-window); color: var(--tt-text); border-radius: var(--tt-radius-card);
-  box-shadow: var(--tt-elev-3); text-align: start;
+  box-shadow: var(--tt-elev-2); text-align: start;
 }
 .tt-rowmenu-it {
   display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: var(--tt-radius-control);
   color: var(--tt-text); font-size: var(--tt-text-subline); line-height: 1.4; white-space: nowrap;
   cursor: pointer; user-select: none; outline: none;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
-.tt-rowmenu-it .tt-glyph { font-size: var(--tt-text-body); }
+/* A glyph rests grey and lights up with the entry it sits on. */
+.tt-rowmenu-it .tt-glyph { font-size: var(--tt-text-body); color: var(--tt-text-dim); }
+.tt-rowmenu-it:is(:hover, :focus-visible) .tt-glyph { color: inherit; }
 .tt-rowmenu-it:is(:hover, :focus-visible) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)));
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
@@ -844,23 +851,22 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
 .tt-cpop {
   position: fixed; z-index: 1000002; box-sizing: border-box; width: 420px; max-width: calc(100vw - 2 * var(--tt-edge, 16px));
   padding: 12px; background: var(--tt-surface-window); color: var(--tt-text); border-radius: var(--tt-radius-card);
-  box-shadow: var(--tt-elev-3); text-align: start;
+  box-shadow: var(--tt-elev-2); text-align: start;
 }
 .tt-cpop .tt-set-pickrow { display: flex; flex-direction: column; gap: 8px; }
 .tt-cpop .tt-set-swatches { gap: 6px; margin: 0; }
 html .tt-cpop .tt-set-hexin {
   flex: 1 1 0; width: auto !important; min-width: 0; max-width: none !important; height: 30px !important; margin: 0 !important;
-  padding: 0 10px !important; box-sizing: border-box !important; background: var(--tt-surface-3) !important; color: var(--tt-text) !important;
-  border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: none !important; outline: none !important;
-  font-family: ui-monospace, "Cascadia Code", monospace; font-size: var(--tt-text-subline) !important; text-transform: uppercase; letter-spacing: .5px;
+  padding: 0 10px !important; box-sizing: border-box !important; background: var(--tt-field-rest) !important; color: var(--tt-text) !important;
+  border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: var(--tt-field-sink) !important; outline: none !important;
+  font-family: ui-monospace, "Cascadia Code", monospace; font-size: var(--tt-text-subline) !important; text-transform: uppercase; letter-spacing: .02em;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
+html .tt-cpop .tt-set-hexin:hover { background: var(--tt-field-hover) !important; }
 html .tt-cpop .tt-set-hexin:focus { background: var(--tt-field-focus) !important; }
 /* Fixed digit advance width on every live badge value, so a value ticking from 9 to 100% cannot
    widen the pill and its column. */
 .tt-b-v, .tt-vmstat-chip, .tt-isl-val { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-/* The flat badge is solid: no sheen on .tt-b. The domed top light belongs to the glass engine
-   (html.tt-badge-glass, below), so a neutral badge never reads glassy in flat mode. */
-.tt-b-k { text-transform: uppercase; letter-spacing: .4px; }
 /* A leading glyph per state badge, so running and stopped read in greyscale and for colour-blind
    users, where green and red collapse into each other. */
 .tt-badge-running::before { content: "\25B8"; }   /* ▸ */
@@ -916,7 +922,7 @@ html.tt-page-on div.title {
   padding: 8px 14px !important;
 }
 html.tt-page-on div.title > span.left, html.tt-page-on div.title > span.right {
-  text-transform: uppercase; letter-spacing: 1.5px; font-size: var(--tt-text-meta); font-weight: 600;
+  text-transform: none; letter-spacing: var(--tt-tracking-section); font-size: var(--tt-text-section); font-weight: 600;
   color: var(--tt-text, #e6e6e6) !important;
 }
 html.tt-page-on div.title span.left i.title,
@@ -937,12 +943,17 @@ html.tt-page-on nav.tabs, html.tt-page-on nav.tabs .tabs-container { background:
 html.tt-page-on nav.tabs .tabs-container > button[role="tab"] {
   background: var(--tt-surface-4, #262626) !important; color: var(--tt-text-chip, #cfcfcf) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
+  text-transform: none !important; letter-spacing: normal !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-page-on nav.tabs .tabs-container > button[role="tab"]:hover,
 html.tt-page-on nav.tabs .tabs-container > button[role="tab"][aria-selected="true"] {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important;
   color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
   border-color: transparent !important;
+}
+html.tt-page-on nav.tabs .tabs-container > button[role="tab"][aria-selected="true"] {
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo);
 }
 
 /* The TowerTorch spinner: two flat counter-rotating arcs, no gradient, with form-following end caps. They
@@ -1156,10 +1167,11 @@ html.tt-popups-on .tt-sortreset:not([hidden]) {
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; box-sizing: border-box;
   width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); margin: -4px 8px -4px 0;
   border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf);
-  font-size: var(--tt-text-subline); cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  font-size: var(--tt-text-subline); cursor: pointer;
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-popups-on .tt-sortreset:hover { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
-html.tt-popups-on .tt-sortreset:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tt-rbaccent, var(--tt-accent, #FCC419)); }
+html.tt-popups-on .tt-sortreset:focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
 
 /* Unraid's quick-scroll arrows (a.move_to_end, a.back_to_top, fixed bottom right, stock red): small
    chips at the pill radius in the bottom right corner of the content. They stand on whatever is
@@ -1201,7 +1213,7 @@ html.tt-popups-on.tt-footer-at-bottom a.move_to_end { opacity: 0 !important; poi
 }
 /* the fade is motion, so reduced motion and the "off" level show and hide them at once */
 @media (prefers-reduced-motion: no-preference) {
-  html.tt-popups-on:not([data-tt-motion="off"]) :is(a.back_to_top, a.move_to_end) { transition: opacity .3s ease, background .12s ease, color .12s ease, filter .12s ease !important; }
+  html.tt-popups-on:not([data-tt-motion="off"]) :is(a.back_to_top, a.move_to_end) { transition: opacity var(--tt-motion-fade-dur) var(--tt-motion-ease), background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important; }
 }
 /* both chips share one bottom row: the down chip flush at the content right edge, the up chip one
    chip and a 6px gap to its left */
@@ -1301,11 +1313,11 @@ html.tt-popups-on .ca_homeTemplatesHeader .homeMore {
   margin-left: auto !important;
   display: inline-flex !important; align-items: center !important;
   padding: 4px 10px !important; font-size: var(--tt-text-meta) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .4px !important; cursor: pointer !important;
+  text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important;
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important;
   color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
   border-radius: var(--tt-radius-pill) !important; opacity: 1 !important;
-  transition: background .15s ease, color .15s ease, filter .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .ca_homeTemplatesHeader .homeMore:hover,
 html.tt-popups-on .ca_homeTemplatesHeader .homeMore:focus {
@@ -1321,7 +1333,7 @@ html.tt-apps-rbneutral.tt-popups-on .ca_homeTemplatesHeader .homeMore:focus {
 }
 /* before ttApps runs, line 2 stays dim body text so Show more never vanishes */
 html.tt-popups-on .ca_homeTemplatesLine2 { color: var(--tt-text-dim, #8a8a8a) !important; font-size: var(--tt-text-subline) !important; margin: 0 0 12px !important; }
-html.tt-popups-on .ca_homeTemplatesLine2 .homeMore { color: var(--tt-accent-ink, #FCC419) !important; text-transform: uppercase; letter-spacing: .4px; font-weight: 600; }
+html.tt-popups-on .ca_homeTemplatesLine2 .homeMore { color: var(--tt-accent-ink, #FCC419) !important; font-weight: 600; }
 
 /* The horizontal carousels of the Apps tab: the thumb takes the colour mode and appears on hover.
    Chromium from 121 on ignores every ::-webkit-scrollbar rule as soon as scrollbar-width or
@@ -1402,19 +1414,20 @@ html.tt-popups-on #searchFilter {
   border-radius: var(--tt-radius-control) !important;
   height: 36px !important; box-sizing: border-box !important; padding: 0 !important;
   overflow: hidden !important; left: 0 !important; top: 0 !important;
-  transition: background-color .12s !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on #searchFilter.menuShowing { display: none !important; }
-html.tt-popups-on #searchFilter.tt-open { background: var(--tt-field-bg, #2e2e2e) !important; overflow: visible !important; }
-/* Focus deepens the shade, and does so through `background`, not `filter`: an element with a filter
+html.tt-popups-on #searchFilter.tt-open { background: var(--tt-field-rest) !important; box-shadow: var(--tt-field-sink) !important; overflow: visible !important; }
+html.tt-popups-on #searchFilter.tt-open:hover { background: var(--tt-field-hover) !important; }
+/* Focus lifts the field, and does so through `background`, not `filter`: an element with a filter
    becomes the containing block for its position:fixed descendants. The CA suggestion <ul> is
    position:fixed and anchored in viewport coordinates by ttPositionCaResults, so a filter here
    re-bases it onto the field's own box and the list drops by the field's offset. */
-html.tt-popups-on #searchFilter.tt-open:focus-within { background: var(--tt-surface-3, #2e2e2e) !important; filter: none !important; }
+html.tt-popups-on #searchFilter.tt-open:focus-within { background: var(--tt-field-focus) !important; filter: none !important; }
 html.tt-popups-on #searchFilter .awesomplete {
   order: 1 !important; display: flex !important;
   width: 0 !important; max-width: 0 !important; overflow: hidden !important;
-  transition: width .2s, max-width .2s !important;
+  transition: width var(--tt-motion-shape-dur) var(--tt-motion-spring), max-width var(--tt-motion-shape-dur) var(--tt-motion-spring) !important;
 }
 html.tt-popups-on #searchFilter.tt-open .awesomplete { width: 220px !important; max-width: 220px !important; overflow: visible !important; }
 html.tt-popups-on #searchBox {
@@ -1450,13 +1463,13 @@ html.tt-popups-on li.tt-ca-search-li #searchFilter:not(.tt-open) {
   display: flex !important; align-items: center !important; justify-content: flex-start !important;
   width: 100% !important; max-width: 100% !important; margin: 0 !important; order: 0 !important;
   height: 32px !important; min-height: 0 !important; padding: 0 10px !important;
-  background: var(--tt-field-bg, #2e2e2e) !important; color: var(--tt-text-dim, #8a8a8a) !important;
+  background: var(--tt-field-rest) !important; color: var(--tt-field-placeholder) !important;
   border-radius: var(--tt-radius-control) !important;
   box-sizing: border-box !important; overflow: hidden !important; cursor: text !important;
-  box-shadow: none !important;
+  box-shadow: var(--tt-field-sink) !important;
 }
 html.tt-popups-on li.tt-ca-search-li #searchFilter:not(.tt-open):hover {
-  background: var(--tt-hover) !important;
+  background: var(--tt-field-hover) !important;
   color: var(--tt-text, #e6e6e6) !important;
 }
 html.tt-popups-on li.tt-ca-search-li #searchFilter:not(.tt-open):focus-within {
@@ -1505,7 +1518,7 @@ html.tt-popups-on li.tt-ca-search-li #searchFilter.tt-open {
   padding: 0 !important; overflow: visible !important;
   background: var(--tt-surface-3, #2e2e2e) !important;
   border-radius: var(--tt-radius-control) !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .5), 0 2px 6px rgba(0, 0, 0, .4) !important;
+  box-shadow: var(--tt-elev-2) !important;
   z-index: 10070 !important;
 }
 html.tt-popups-on li.tt-ca-search-li #searchFilter.tt-open .awesomplete { width: 100% !important; max-width: 100% !important; overflow: visible !important; }
@@ -1539,7 +1552,7 @@ html.tt-popups-on li.tt-ca-search-li #searchFilter .awesomplete > ul {
   width: min(460px, 60vw) !important; max-width: 60vw !important; min-width: 300px !important;
   max-height: 62vh !important; overflow-y: auto !important; overflow-x: hidden !important;
   background: var(--tt-surface-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, .6) !important; z-index: 2147483000 !important; padding: 8px !important;
+  box-shadow: var(--tt-elev-2) !important; z-index: 2147483000 !important; padding: 8px !important;
 }
 html.tt-popups-on li.tt-ca-search-li #searchFilter .awesomplete > ul > li {
   padding: 8px 12px !important; border-radius: var(--tt-radius-control) !important; font-size: var(--tt-text-subline) !important; white-space: normal !important;
@@ -1609,7 +1622,7 @@ html.tt-popups-on .tt-ca-search-extras > .dockerSearch {
   color: var(--tt-text-chip, #cfcfcf) !important; background: transparent !important;
   border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: none !important;
   opacity: 1 !important; outline: none !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on li.subCategory > ul.caMenuItem { padding-left: 24px !important; }
 html.tt-popups-on li.subCategory > ul.caMenuItem + ul.caMenuItem { margin-top: 2px !important; }
@@ -1623,19 +1636,20 @@ html.tt-popups-on .tt-ca-search-extras > .dockerSearch:hover {
 /* ttAppsStamp() writes the open entry's colour, so the rainbow and flag modes fill it with their
    own and the ink is the contrast colour picked for that fill. The open entry is filled in the
    reactive mode too: it marks where you are, not a hover. header.js marks Start as tt-ca-home on
-   CA's start view, where CA itself marks nothing. */
+   CA's start view, where CA itself marks nothing. Under glow it catches the light. */
 html.tt-popups-on :where(.menuItems > ul.caMenu, #category_list > ul.caMenu) > li.caMenuItem:is(.selectedMenu, .tt-ca-home),
 html.tt-popups-on li.subCategory > ul.caMenuItem.selectedMenu {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important;
   color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo) !important;
 }
 html.tt-popups-on :where(.menuItems > ul.caMenu, #category_list > ul.caMenu) > li.caMenuItem:is(.selectedMenu, .tt-ca-home):hover,
 html.tt-popups-on li.subCategory > ul.caMenuItem.selectedMenu:hover {
-  background: color-mix(in srgb, var(--tt-rb-c, var(--tt-accent, #FCC419)) 85%, var(--tt-text, #e6e6e6)) !important;
+  background-color: color-mix(in srgb, var(--tt-rb-c, var(--tt-accent, #FCC419)) 85%, var(--tt-text, #e6e6e6)) !important;
 }
-/* CA dims a disabled entry with opacity; a colour step keeps the row's shape in the same ink family */
+/* CA dims a disabled entry with opacity; GlimStone's disabled ink keeps the row's shape instead */
 html.tt-popups-on :where(.menuItems > ul.caMenu, #category_list > ul.caMenu) > li.caMenuItem.caMenuDisabled {
-  color: var(--tt-text-dim2, #6f6f6f) !important; cursor: default !important;
+  color: var(--tt-disabled-ink) !important; cursor: default !important;
 }
 /* header.js gives the rows a tab stop; Support is CA's own link and is focused as one */
 html.tt-popups-on :where(.menuItems > ul.caMenu, #category_list > ul.caMenu) > li.caMenuItem:focus-visible,
@@ -1673,7 +1687,7 @@ html.tt-popups-on li.tt-ca-eyebrow > span {
 .tt-ca-card { display: none; }
 html.tt-popups-on li.tt-ca-eyebrow > .tt-ca-card:not([hidden]) {
   display: block; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none;
-  background: var(--tt-surface-1, #1e1e1e); border-radius: var(--tt-radius-card); box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+  background: var(--tt-surface-1, #1e1e1e); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
 }
 
 /* CA shows the Action Centre only while something waits for an action, and names no count, so a
@@ -1722,9 +1736,9 @@ html.tt-popups-on li.tt-ca-ver-num { flex: 0 0 auto !important; padding-right: 1
 /* the app card: surface, radius, no border line and a matching hover, with no size or position changes */
 html.tt-popups-on .ca_holder {
   background: var(--tt-surface-1, #1e1e1e) !important; border: none !important;
-  border-radius: var(--tt-radius-card) !important; box-shadow: 0 2px 12px rgba(0, 0, 0, .3) !important;
+  border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-elev-1) !important;
 }
-html.tt-popups-on .ca_holder:hover { background: var(--tt-surface-2, #222222) !important; box-shadow: 0 4px 18px rgba(0, 0, 0, .42) !important; }
+html.tt-popups-on .ca_holder:hover { background: var(--tt-surface-2, #222222) !important; box-shadow: var(--tt-elev-2) !important; }
 /* Drop the tile behind each app icon, TowerTorch's and the native one alike, and put back the upstream
    drop-shadow halo, so a transparent PNG or a font icon floats on the card without a box. This
    covers the card icons and the app popup's icon. */
@@ -1837,7 +1851,7 @@ html.tt-popups-on .appRepository {
   box-sizing: border-box !important; width: var(--tt-md-h, 30px) !important; height: var(--tt-md-h, 30px) !important; margin: 0 !important;
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; border-radius: var(--tt-radius-pill) !important;
   font-size: var(--tt-text-body) !important; opacity: 1 !important;
-  color: var(--tt-text-chip, #cfcfcf) !important; transition: background .12s ease, color .12s ease !important;
+  color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .appDocker:hover,
 html.tt-popups-on .appPlugin:hover,
@@ -1871,7 +1885,7 @@ html.tt-popups-on .tt-warn-badge {
   box-sizing: border-box !important; width: var(--tt-md-h, 30px) !important; height: var(--tt-md-h, 30px) !important; margin: 0 !important;
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; border-radius: var(--tt-radius-pill) !important;
   font-size: var(--tt-text-body) !important; color: var(--tt-text-chip, #cfcfcf) !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .tt-warn-badge:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -1891,14 +1905,14 @@ html.tt-popups-on .ca_holder .tt-ca-sel {
   position: absolute !important; top: 14px !important; z-index: 4 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: var(--tt-md-h, 30px) !important; height: var(--tt-md-h, 30px) !important;
-  opacity: 0; transition: opacity .12s ease;
+  opacity: 0; transition: opacity var(--tt-motion-fade-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .ca_holder:hover .tt-ca-sel,
 html.tt-popups-on .ca_holder .tt-ca-sel:has(> input:checked),
 html.tt-popups-on .ca_holder .tt-ca-sel:has(> input:focus-visible) { opacity: 1; }
 html.tt-popups-on .ca_holder .tt-ca-sel::before {
   content: ""; position: absolute; inset: 4px; border-radius: var(--tt-radius-pill);
-  background: var(--tt-badge-neutral, #3c3c3c); transition: background-color .12s ease, box-shadow .12s ease;
+  background: var(--tt-badge-neutral, #3c3c3c); transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), box-shadow var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on .ca_holder .tt-ca-sel:has(> input:checked)::before { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); }
 html.tt-popups-on .ca_holder .tt-ca-sel:has(> input:focus-visible)::before {
@@ -1971,8 +1985,9 @@ html.tt-popups-on .tt-castats .actionsButton {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   box-sizing: border-box !important; height: var(--tt-md-h, 30px) !important; padding: 0 14px !important;
   border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important; font-weight: 700 !important;
-  text-transform: uppercase !important; letter-spacing: .3px !important; white-space: nowrap !important;
+  text-transform: none !important; letter-spacing: normal !important; white-space: nowrap !important;
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-popups-on .tt-castats .actionsButton:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 /* TowerTorch's own badge for the installed states, Update and Installiert, in the same box as
@@ -1982,11 +1997,12 @@ html.tt-popups-on .tt-castats .tt-cs-cta {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   box-sizing: border-box !important; height: var(--tt-md-h, 30px) !important; padding: 0 14px !important;
   border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important; font-weight: 700 !important;
-  text-transform: uppercase !important; letter-spacing: .3px !important; white-space: nowrap !important;
+  text-transform: none !important; letter-spacing: normal !important; white-space: nowrap !important;
 }
 /* Update is an action, so it takes the accent like every other call to action */
 html.tt-popups-on .tt-cs-cta.tt-cs-cta-update {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-popups-on .tt-cs-cta.tt-cs-cta-update:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 /* Installiert is a status rather than an action, so it stays a neutral chip and is not clickable */
@@ -1994,7 +2010,7 @@ html.tt-popups-on .tt-cs-cta.tt-cs-cta-installed {
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important; cursor: default !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .tt-cs-cta.tt-cs-cta-update {
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important; box-shadow: none !important;
 }
 /* Each badge reacts to its own hover, not to .ca_holder:hover, or a pointer anywhere on the card
    would light them all at once; .appDocker and its siblings work the same way. */
@@ -2018,15 +2034,15 @@ html.tt-popups-on .tt-ca-menu-btn {
   border-radius: var(--tt-radius-pill) !important;
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; cursor: pointer !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important;
-  transition: background .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .tt-ca-menu-btn span { width: 14px !important; height: 2px !important; border-radius: var(--tt-radius-pill) !important; background: var(--tt-text-chip, #cfcfcf) !important; }
 html.tt-popups-on .tt-ca-menu-btn:hover { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; }
 html.tt-popups-on .tt-ca-menu-btn:hover span { background: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
 html.tt-popups-on .tt-ca-menu {
   position: fixed !important; z-index: 10000 !important; min-width: 150px !important;
-  background: var(--tt-surface-2, #222222) !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .4) !important; padding: 6px !important; box-sizing: border-box !important;
+  background: var(--tt-surface-window) !important; border-radius: var(--tt-radius-card) !important;
+  box-shadow: var(--tt-elev-2) !important; padding: 6px !important; box-sizing: border-box !important;
 }
 html.tt-popups-on .tt-ca-menu-item {
   padding: 7px 10px !important; border-radius: var(--tt-radius-pill) !important; cursor: pointer !important;
@@ -2034,12 +2050,13 @@ html.tt-popups-on .tt-ca-menu-item {
   overflow: hidden !important; text-overflow: ellipsis !important;
 }
 html.tt-popups-on .tt-ca-menu-item:hover { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
-html.tt-popups-on .tt-ca-menu hr { border: none !important; border-top: 1px solid var(--tt-shade-line, rgba(128, 128, 128, .14)) !important; margin: 4px 2px !important; }
+/* A menu draws every entry alike, so CA's dividers stay out. */
+html.tt-popups-on .tt-ca-menu hr { display: none !important; }
 /* .actionsButton is the one element here that is accent-filled in the other modes, so the reactive
    mode rests it neutral until its own hover. The hamburger is neutral at rest in every mode and
    needs no rule of its own. */
 html.tt-apps-rbneutral.tt-popups-on .tt-castats .actionsButton {
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important; box-shadow: none !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .tt-castats .actionsButton:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -2052,7 +2069,7 @@ html.tt-apps-rbneutral.tt-popups-on .tt-castats .actionsButton:hover {
    interior components change. */
 html.tt-popups-on .sidenav.sidenavShow {
   background: var(--tt-surface-window, #242424) !important;
-  box-shadow: -8px 0 24px rgba(0, 0, 0, .45) !important;
+  box-shadow: var(--tt-elev-2) !important;
 }
 html.tt-popups-on #sidenavContent { padding: 18px 22px 26px !important; box-sizing: border-box !important; }
 /* CA positions this bar as a fixed, full-viewport strip meant to float above a centred modal, which
@@ -2066,10 +2083,10 @@ html.tt-popups-on .popupCloseArea {
 }
 html.tt-popups-on .popupCloseArea .popUpClose {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text, #e6e6e6) !important;
   border-radius: var(--tt-radius-pill) !important; padding: 0 14px !important; height: 30px !important;
-  font-size: var(--tt-text-meta) !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .4px !important;
-  cursor: pointer !important; transition: background .12s ease, color .12s ease !important;
+  font-size: var(--tt-text-meta) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
+  cursor: pointer !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .popupCloseArea .popUpClose:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -2077,18 +2094,20 @@ html.tt-popups-on .popupCloseArea .popUpClose:hover {
 html.tt-popups-on .popupIcon img { border-radius: var(--tt-radius-control) !important; }
 html.tt-popups-on .popupName { color: var(--tt-text, #e6e6e6) !important; }
 html.tt-popups-on .popupAuthorMain { color: var(--tt-text-dim, #8a8a8a) !important; }
-/* Installieren, Support and Pin App take the same accent and neutral-chip split as the card's own
-   bottom row, and ttAppsStamp() covers them too, so each gets its own hue in rainbow mode. */
+/* Installieren, Support and Pin App take the same accent and neutral split as the card's own bottom
+   row, and ttAppsStamp() covers them too, so each gets its own hue in rainbow mode. The drawer is
+   a window, so its quiet buttons rest on surface 3, which stands off it. */
 html.tt-popups-on .popupInfo .caButton {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   height: 28px !important; padding: 0 12px !important; margin: 8px 6px 0 0 !important; box-sizing: border-box !important;
   border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .3px !important; cursor: pointer !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
-  transition: background .12s ease, color .12s ease, filter .12s ease !important;
+  text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text, #e6e6e6) !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .popupInfo .actionsPopup {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 /* Support and Pin App read the per-badge --tt-rb-c that ttAppsStamp() writes on them, the same
    neutral-rest, coloured-hover recipe as .tt-ic-spot, .ca_readmore and the Donate button. It is
@@ -2099,7 +2118,7 @@ html.tt-popups-on .popupInfo .caButton:not(.actionsPopup):hover {
 }
 html.tt-popups-on .popupInfo .actionsPopup:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-apps-rbneutral.tt-popups-on .popupInfo .actionsPopup {
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text, #e6e6e6) !important; box-shadow: none !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .popupInfo .actionsPopup:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -2124,18 +2143,18 @@ html.tt-popups-on .popupInfo .pinPopup::before {
 html.tt-popups-on .popupDescription,
 html.tt-popups-on .additionalRequirements,
 html.tt-popups-on .changelog {
-  background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-surface-card) !important; color: var(--tt-text, #e6e6e6) !important;
   border-radius: var(--tt-radius-control) !important; padding: 14px 16px !important; margin: 14px 0 !important;
   box-sizing: border-box !important;
 }
 html.tt-popups-on .additionalRequirements { border-left: none !important; box-shadow: inset 3px 0 0 var(--tt-warn, #ff832b) !important; }
-/* section labels: Details / Maintainer / Change Log read as small caps captions, not bare bold text */
+/* section labels: Details / Maintainer / Change Log are the titles of a group, not bare bold text */
 html.tt-popups-on .rightTitle,
 html.tt-popups-on .popupAuthorTitle,
 html.tt-popups-on .changelogTitle,
 html.tt-popups-on .additionalRequirementsHeader {
-  color: var(--tt-text-dim, #8a8a8a) !important; font-size: var(--tt-text-meta) !important; font-weight: 700 !important;
-  text-transform: uppercase !important; letter-spacing: .6px !important; margin: 0 0 8px !important;
+  color: var(--tt-text, #e6e6e6) !important; font-size: var(--tt-text-section) !important; font-weight: 600 !important;
+  text-transform: none !important; letter-spacing: var(--tt-tracking-section) !important; margin: 0 0 8px !important;
 }
 html.tt-popups-on .additionalRequirementsHeader { margin-bottom: 4px !important; }
 /* Block stacking, so every .tt-ic-card in here is full width through normal block flow, like the
@@ -2153,9 +2172,9 @@ html.tt-popups-on .ca_favouriteRepo {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   height: 26px !important; padding: 0 10px !important; margin: 6px 6px 0 0 !important; box-sizing: border-box !important;
   border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .3px !important; cursor: pointer !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
-  transition: background .12s ease, color .12s ease !important;
+  text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .popupProfile:hover,
 html.tt-popups-on .repoPopup:hover,
@@ -2196,14 +2215,14 @@ html.tt-popups-on .tt-ic-spot {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   width: 22px !important; height: 22px !important; margin-left: 8px !important; vertical-align: middle !important;
   box-sizing: border-box !important; border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
-  transition: background .12s ease, color .12s ease !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .tt-ic-spot:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .tt-ic-spot {
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip, #cfcfcf) !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .tt-ic-spot:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -2274,9 +2293,9 @@ html.tt-popups-on #sidenavContent .tt-ic-card .ca_readmore {
   display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
   width: fit-content !important; margin: 10px auto 0 !important; height: 26px !important; padding: 0 14px !important;
   border-radius: var(--tt-radius-pill) !important; cursor: pointer !important; font-style: normal !important;
-  font-size: var(--tt-text-meta) !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: .5px !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
-  transition: background .12s ease, color .12s ease !important;
+  font-size: var(--tt-text-meta) !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: normal !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on #sidenavContent .tt-ic-card .ca_readmore:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
@@ -2290,9 +2309,9 @@ html.tt-popups-on #sidenavContent .tt-ic-card .donateDiv .caButton.donate {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   height: 26px !important; padding: 0 12px !important; box-sizing: border-box !important;
   border-radius: var(--tt-radius-pill) !important; font-size: var(--tt-text-meta) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .3px !important; cursor: pointer !important;
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
-  transition: background .12s ease, color .12s ease, filter .12s ease !important;
+  text-transform: none !important; letter-spacing: normal !important; cursor: pointer !important;
+  background: var(--tt-surface-3) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on #sidenavContent .tt-ic-card .donateDiv .caButton.donate a { color: inherit !important; text-decoration: none !important; }
 html.tt-popups-on #sidenavContent .tt-ic-card .donateDiv .caButton.donate:hover {
@@ -2345,7 +2364,7 @@ html.tt-popups-on .betaCardBackground {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important;
   color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
   font-size: var(--tt-sm-fs) !important; font-weight: 700 !important;
-  text-transform: uppercase !important; letter-spacing: .6px !important; white-space: nowrap !important;
+  text-transform: none !important; letter-spacing: normal !important; white-space: nowrap !important;
   z-index: 3 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, .3) !important; pointer-events: auto !important; flex: 0 0 auto !important;
 }
 /* the ribbon label drops its rotation and absolute placement and becomes the badge's text */
@@ -2368,7 +2387,7 @@ html.tt-popups-on .homespotlightIconArea {
   box-sizing: border-box !important; width: var(--tt-md-h, 30px) !important; height: var(--tt-md-h, 30px) !important; margin: 0 !important;
   padding: 0 !important; background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; border-radius: var(--tt-radius-pill) !important;
   font-size: var(--tt-text-body) !important; opacity: 1 !important; box-shadow: none !important;
-  color: var(--tt-text-chip, #cfcfcf) !important; transition: background .12s ease, color .12s ease !important;
+  color: var(--tt-text-chip, #cfcfcf) !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .homespotlightIconArea::before { content: none !important; } /* the star glyph replaces CA's word */
 html.tt-popups-on .homespotlightIconArea .spotlightIcon,
@@ -2401,7 +2420,7 @@ html.tt-apps-rbneutral.tt-popups-on .betaCardBackground:hover {
    never appears for anyone running rainbow. */
 html.tt-apps-rbneutral.tt-popups-on .ca_bottomLine .actionsButton,
 html.tt-apps-rbneutral.tt-popups-on .ca_bottomLine .caButton {
-  background: rgba(128, 128, 128, .18) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
 }
 html.tt-apps-rbneutral.tt-popups-on .ca_bottomLine .actionsButton:hover,
 html.tt-apps-rbneutral.tt-popups-on .ca_bottomLine .caButton:hover {
@@ -2427,7 +2446,7 @@ html.tt-popups-on .multi_installDiv .multi_installClear:not(.ca_hide) {
   width: auto !important; height: auto !important; min-height: var(--tt-md-h, 30px) !important;
   padding: var(--tt-md-btnpad, 0 14px) !important; margin: 0 !important;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .4px !important;
+  text-transform: none !important; letter-spacing: normal !important;
   /* The rest state carries the colour mode, like every other badge; resting neutral and colouring on
      hover is the reactive mode's job. header.js stamps these inputs, so in rainbow each takes its
      own hue. */
@@ -2435,7 +2454,7 @@ html.tt-popups-on .multi_installDiv .multi_installClear:not(.ca_hide) {
   color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   box-shadow: none !important; outline: none !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease, filter .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .multi_installDiv input[type="button"]:hover,
 html.tt-popups-on .multi_installDiv input[type="submit"]:hover,
@@ -2464,10 +2483,13 @@ html.tt-popups-on .multi_installDiv .multi_installButton {
 }
 html.tt-popups-on .multi_installDiv .multi_install:hover,
 html.tt-popups-on .multi_installDiv .multi_installButton:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; }
-/* The Previous Apps bulk-delete button starts disabled and enables once a card is checked, so it
-   dims and drops the hover step while inactive. */
-html.tt-popups-on .multi_installDiv .tt-prevapps-delbtn:disabled { opacity: .45 !important; cursor: default !important; }
-html.tt-popups-on .multi_installDiv .tt-prevapps-delbtn:disabled:hover { box-shadow: none !important; }
+/* The Previous Apps bulk-delete button starts disabled and enables once a card is checked. Until
+   then it wears the disabled look, a faint wash under its words at 38%, and has no hover step. */
+html.tt-popups-on .multi_installDiv input.tt-prevapps-delbtn:disabled,
+html.tt-apps-rbneutral.tt-popups-on .multi_installDiv input.tt-prevapps-delbtn:disabled {
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; cursor: default !important;
+}
+html.tt-popups-on .multi_installDiv input.tt-prevapps-delbtn:disabled:hover { box-shadow: none !important; }
 /* reactive mode: the primary rests neutral like every other badge and colours on hover */
 html.tt-apps-rbneutral.tt-popups-on .multi_installDiv .multi_install,
 html.tt-apps-rbneutral.tt-popups-on .multi_installDiv .multi_installButton {
@@ -2540,7 +2562,7 @@ html.tt-popups-on #alternateView .alternateViewClose {
   min-height: 0 !important; margin: 0 0 0 auto !important; padding: 0 !important;
   background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: none !important;
-  font-size: var(--tt-text-meta) !important; cursor: pointer !important; transition: background-color .12s, color .12s;
+  font-size: var(--tt-text-meta) !important; cursor: pointer !important; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on #alternateView .alternateViewClose:hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
@@ -2642,7 +2664,7 @@ html.tt-popups-on.tt-ca-settings #displaybox a {
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .4px !important; text-decoration: none !important;
+  text-transform: none !important; letter-spacing: normal !important; text-decoration: none !important;
   /* the same side margin as the button bar above it, so all four badges share one grid */
   margin: 10px 6px !important;
 }
@@ -2657,7 +2679,7 @@ html.tt-popups-on.tt-ca-settings #displaybox a {
   height: var(--tt-lgb-h, 36px) !important; min-height: var(--tt-lgb-h, 36px) !important;
   padding: 0 18px !important; margin: 0 !important;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important;
-  text-transform: uppercase !important; letter-spacing: .4px !important; text-decoration: none !important;
+  text-transform: none !important; letter-spacing: normal !important; text-decoration: none !important;
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   box-shadow: none !important; outline: none !important; cursor: pointer !important;
@@ -2683,15 +2705,21 @@ html.tt-popups-on.tt-ca-settings #displaybox center:has(> input) a { margin: 0 !
    it on hover, and in the reactive mode the primary rests neutral too. */
 html.tt-popups-on.tt-ca-settings #displaybox input[type="submit"] {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-popups-on.tt-ca-settings #displaybox input[type="button"]:hover,
 html.tt-popups-on.tt-ca-settings #displaybox a:hover,
 html.tt-popups-on.tt-ca-settings #displaybox input[type="submit"]:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; filter: none !important;
 }
-html.tt-popups-on.tt-ca-settings #displaybox input:disabled { opacity: .5 !important; cursor: default !important; }
+html.tt-popups-on.tt-ca-settings #displaybox input:is([type="button"], [type="submit"]):disabled,
+html.tt-popups-on.tt-ca-settings #displaybox input:is([type="button"], [type="submit"]):disabled:hover,
+html.tt-apps-rbneutral.tt-popups-on.tt-ca-settings #displaybox input:is([type="button"], [type="submit"]):disabled,
+html.tt-apps-rbneutral.tt-popups-on.tt-ca-settings #displaybox input:is([type="button"], [type="submit"]):disabled:hover {
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; cursor: default !important;
+}
 html.tt-apps-rbneutral.tt-popups-on.tt-ca-settings #displaybox input[type="submit"] {
-  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text, #e6e6e6) !important; box-shadow: none !important;
 }
 html.tt-apps-rbneutral.tt-popups-on.tt-ca-settings #displaybox input[type="submit"]:hover {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; filter: none !important;
@@ -2741,7 +2769,7 @@ html.tt-popups-on .pageNavigation .pageDots {
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   text-decoration: none !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 /* the dots are a separator, not a control: no box, no pointer */
 html.tt-popups-on .pageNavigation .pageDots {
@@ -2758,10 +2786,13 @@ html.tt-popups-on .pageNavigation .pageRight:not(.pageNavNoClick):hover {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
 }
+/* The page you are on catches the light under glow, as every chosen thing does. */
+html.tt-popups-on .pageNavigation .pageSelected { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo); }
 /* an arrow with nowhere to go is dimmed rather than hidden, so the row keeps its width on page 1 */
 html.tt-popups-on .pageNavigation .pageNavNoClick {
-  opacity: .38 !important; cursor: default !important;
+  color: var(--tt-disabled-ink) !important; cursor: default !important;
 }
+html.tt-popups-on .pageNavigation .pageNumber.pageNavNoClick { background: var(--tt-disabled-wash) !important; }
 /* In the reactive mode the pager rests neutral and colours on hover, but the current page keeps its
    fill, since it is a state rather than a hover and it is the only "you are here" the pager has.
    .tt-popups-on is repeated so this matches the rule above and wins on source order. */
@@ -2795,20 +2826,20 @@ html.tt-popups-on a.move_to_end {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
-  transition: background .12s ease, color .12s ease, filter .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on a.back_to_top > i,
 html.tt-popups-on a.move_to_end > i { color: inherit !important; }
 html.tt-popups-on a.back_to_top:hover,
 html.tt-popups-on a.move_to_end:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 /* Neutral at rest, coloured on hover, with .tt-popups-on repeated so it beats the rule above. The
-   rest fill is a solid surface with a shadow rather than the shared translucent --tt-chip: every
+   rest fill is a solid surface that floats rather than the shared translucent --tt-chip: every
    other chip sits on a known panel, while these two float over whatever the page is scrolling
    past, where 18% grey barely reads. */
 html.tt-header-rbneutral.tt-popups-on a.back_to_top,
 html.tt-header-rbneutral.tt-popups-on a.move_to_end {
   background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .4) !important;
+  box-shadow: var(--tt-elev-2) !important;
 }
 html.tt-header-rbneutral.tt-popups-on a.back_to_top:hover,
 html.tt-header-rbneutral.tt-popups-on a.move_to_end:hover {
@@ -2835,7 +2866,7 @@ html.tt-popups-on .searchArea .dockerSearch {
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important;
   color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease, filter .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease), filter var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on .searchArea .caButton.maxPerPage:hover,
 html.tt-popups-on .searchArea .dockerSearch:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
@@ -2853,13 +2884,14 @@ html.tt-popups-on a.sortIcons {
   background: var(--tt-chip, rgba(128, 128, 128, .18)) !important; color: var(--tt-text-chip, #cfcfcf) !important;
   border: none !important; border-radius: var(--tt-radius-pill) !important;
   text-decoration: none !important; cursor: pointer !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on a.sortIcons:hover,
 html.tt-popups-on a.sortIcons.enabledIcon {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
 }
+html.tt-popups-on a.sortIcons.enabledIcon { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-light-halo); }
 /* Reactive: maxPerPage and dockerSearch rest neutral here (the coloured rest above is the normal and
    rainbow behaviour); sortIcons rests neutral in every mode, matching the pager.
    .tt-popups-on carried for (0,4,1). */
@@ -2892,7 +2924,7 @@ html.tt-popups-on #dropdown-maxPerPage.dropdown-menu li > a {
   font-size: var(--tt-sm-fs) !important; font-weight: 600 !important;
   color: var(--tt-text, #e6e6e6) !important; background: transparent !important;
   text-decoration: none !important; white-space: nowrap !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on #dropdown-maxPerPage.dropdown-menu li > a:hover {
   background: var(--tt-hover) !important; color: var(--tt-text, #e6e6e6) !important;
@@ -2923,7 +2955,7 @@ html.tt-popups-on #dropdown-supportPopup.dropdown-menu li > a {
   font-size: var(--tt-sm-fs) !important; font-weight: 600 !important;
   color: var(--tt-text, #e6e6e6) !important; background: transparent !important;
   text-decoration: none !important; white-space: nowrap !important;
-  transition: background .12s ease, color .12s ease !important;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-popups-on #dropdown-supportPopup.dropdown-menu li > a:hover {
   background: var(--tt-hover) !important; color: var(--tt-text, #e6e6e6) !important;
