@@ -545,13 +545,15 @@ html.Theme--azure {
   --tt-elev-tile:    inset 0 1px 0 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(0, 0, 0, .05);
 }
 /* TowerTorch's own windows, the .tt-pop editors, the .tt-win windows, the .tt-menu gear menu,
-   a row's .tt-rowmenu, the Docker list's .tt-bulkbar, the settings search's empty state and the
-   panel of CA's Statistics, Credits and Change Log views, stay dark on every theme, so inside them
-   each token the light override flips reads its dark value again. The tokens mixed from those on
-   <html> are computed there with the light values and inherited as finished colours, so they are
-   mixed again here. */
+   a row's .tt-rowmenu, the Docker list's .tt-bulkbar, the settings search's empty state, the
+   panel of CA's Statistics, Credits and Change Log views, and Unraid's own confirmations,
+   dialogs, context menu, menu search and the command palette, stay dark on every theme, so
+   inside them each token the light override flips reads its dark value again. The tokens mixed
+   from those on <html> are computed there with the light values and inherited as finished
+   colours, so they are mixed again here. */
 .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
-html.tt-popups-on #alternateView .alternateViewContent {
+html.tt-popups-on #alternateView .alternateViewContent,
+html.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-popover, ul.dropdown-menu.dropdown-context, #guiSearchBoxSpan, #tt-cmd) {
   --tt-surface-1: var(--tt-dark-1);  --tt-surface-2: var(--tt-dark-2);  --tt-surface-3: var(--tt-dark-3);  --tt-surface-base: var(--tt-dark-base);
   --tt-surface-4: var(--tt-dark-2);  --tt-surface-window: var(--tt-dark-window);  --tt-surface-card: var(--tt-dark-1);  --tt-surface-deep: var(--tt-dark-base);
   --tt-text: var(--tt-dark-text);  --tt-text-dim: var(--tt-dark-text-dim);  --tt-text-dim2: var(--tt-dark-text-dim);  --tt-text-chip: var(--tt-dark-text-chip);
@@ -585,7 +587,8 @@ html.tt-popups-on #alternateView .alternateViewContent {
    the dark windows, which declare their own. A plugin's chips that read these tokens follow without
    knowing the switch, and the hovers mix from the tokens, so they follow too. */
 html.tt-state-mono,
-html.tt-state-mono :is(.tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, #alternateView .tt-av-win, #alternateView .alternateViewContent) {
+html.tt-state-mono :is(.tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, #alternateView .tt-av-win, #alternateView .alternateViewContent),
+html.tt-state-mono.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-popover, ul.dropdown-menu.dropdown-context, #guiSearchBoxSpan, #tt-cmd) {
   --tt-ok:   var(--tt-accent);  --tt-ok-fg:   var(--tt-accent-text);  --tt-ok-ink:   var(--tt-accent-ink);
   --tt-warn: var(--tt-accent);  --tt-warn-fg: var(--tt-accent-text);  --tt-warn-ink: var(--tt-accent-ink);
   --tt-err:  var(--tt-accent);  --tt-err-fg:  var(--tt-accent-text);  --tt-err-ink:  var(--tt-accent-ink);
@@ -611,7 +614,8 @@ html.tt-state-mono :is(.tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bu
     --tt-line-solid: oklch(from var(--tt-accent) 0.54 min(calc(c * 0.07), 0.011) h);
   }
   .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
-  html.tt-popups-on #alternateView .alternateViewContent { --tt-ink-min: 0.84; }
+  html.tt-popups-on #alternateView .alternateViewContent,
+  html.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-popover, ul.dropdown-menu.dropdown-context, #guiSearchBoxSpan, #tt-cmd) { --tt-ink-min: 0.84; }
 }
 
 /* OLED (GlimStone rule 43): the dark look on true black for OLED and AMOLED screens. data-oled on
