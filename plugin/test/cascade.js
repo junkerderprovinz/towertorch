@@ -5,7 +5,8 @@
 //
 // The element is described, not built: { tag, classes, attrs, states }, with
 // optional html (the classes on <html>, to pick a colour mode or theme) and has
-// (the selectors a :has() may name, such as '.sl-low'). Other ancestors
+// (the selectors a :has() may name, such as '.sl-low') and htmlAttrs (the attributes on <html>,
+// such as { 'data-tt-layout': 'flat' }). Other ancestors
 // are assumed to be whatever a selector asks for, so a rule counts as matching
 // if it could match the element in some context. Pseudo-classes it cannot decide
 // (structural ones, :has) count as possible too, which errs towards reporting.
@@ -235,7 +236,7 @@ function candidates(page, el, prop) {
         // is no context of its own.
         const gate = /^:where\(html\b/.test(c[0]);
         if (c.length > (gate ? 2 : 1) && !keyed(c[c.length - 1], el) && !(el.inside && ctx.some((t) => t.some((v) => el.inside.includes(v))))) continue;
-        if (el.html && c.length > 1 && /^(html\b|:where\(html\b)/.test(c[0]) && matchCompound(c[0], { tag: 'html', classes: el.html, attrs: {}, states: {} }) === false) continue;
+        if (el.html && c.length > 1 && /^(html\b|:where\(html\b)/.test(c[0]) && matchCompound(c[0], { tag: 'html', classes: el.html, attrs: el.htmlAttrs || {}, states: {} }) === false) continue;
         hits.forEach((d, n) => out.push({ sheet: name, selector: sel, value: d.value, important: d.important, spec: specificity(sel), order: order + n / 100 }));
       }
     }

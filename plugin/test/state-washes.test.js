@@ -91,5 +91,18 @@ console.log('\nThe VM tab, the disk tiles and the Plugins page');
   ok('the apply-update link is painted in the warning wash with the native state colours on', /ttUpBg = upNative \? "var\(--tt-warn-wash\)"/.test(docker) && /ttUpFg = upNative \? "var\(--tt-warn-ink\)"/.test(docker));
 }
 
+console.log('\nA stopped badge\'s words read on its wash wherever it stands');
+{
+  const { over, rgba } = require('./colour');
+  for (const [theme, map] of [['dark', tokens(false)], ['light', tokens(true)]]) {
+    const ink = resolve('var(--tt-neutral-ink)', map), wash = rgba(resolve('var(--tt-neutral-wash)', map)), low = [];
+    for (const g of ['--tt-surface-base', '--tt-surface-1', '--tt-surface-2']) {
+      const r = contrast(ink, over(wash, rgba(resolve('var(' + g + ')', map))));
+      if (r < 4.5) low.push(`${g} ${r.toFixed(2)}:1`);
+    }
+    ok(`${theme}: 4.5:1 on the ground, a card and a well`, low.length === 0, low.join(', '));
+  }
+}
+
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
 process.exit(fail ? 1 : 0);
