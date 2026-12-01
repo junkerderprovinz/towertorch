@@ -117,8 +117,10 @@ console.log('\nEvery name the scripts ask for is in the set');
 console.log('\nResume and start wear their own glyphs');
 {
   const docker = read('scripts/docker.js'), vms = read('scripts/vms.js');
-  const resumes = [...docker.matchAll(/actBtn\("([A-Za-z]+)", t\("resume"\)/g), ...vms.matchAll(/actBtn\("([A-Za-z]+)", de \? "Fortsetzen"/g)].map((m) => m[1]);
-  const starts = [...docker.matchAll(/actBtn\("([A-Za-z]+)", t\("start"\)/g), ...vms.matchAll(/actBtn\("([A-Za-z]+)", de \? "Starten"/g)].map((m) => m[1]);
+  // A button, or an action of a row's bar, which names its key and whether it applies first.
+  const BTN = String.raw`(?:actBtn\(|add\("\w+", [^,]+, )"([A-Za-z]+)", `;
+  const resumes = [...docker.matchAll(new RegExp(BTN + String.raw`t\("resume"\)`, 'g')), ...vms.matchAll(new RegExp(BTN + String.raw`de \? "Fortsetzen"`, 'g'))].map((m) => m[1]);
+  const starts = [...docker.matchAll(new RegExp(BTN + String.raw`t\("start"\)`, 'g')), ...vms.matchAll(new RegExp(BTN + String.raw`de \? "Starten"`, 'g'))].map((m) => m[1]);
   ok('every resume button wears Resume', resumes.length >= 3 && resumes.every((g) => g === 'Resume'), resumes.join(' '));
   ok('every start button wears Play', starts.length >= 2 && starts.every((g) => g === 'Play'), starts.join(' '));
   ok('in the "Alle Container" menu too', /\["startAll", "bulkStartAll", "Play"\]/.test(docker) && /\["resumeAll", "bulkResumeAll", "Resume"\]/.test(docker));
