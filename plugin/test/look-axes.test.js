@@ -116,5 +116,22 @@ console.log('\nThe light engine in the sheet');
   ok('stone lays its grain only while theming is on', /html\.tt-popups-on\[data-tt-light="stone"\] body::after \{[^}]*pointer-events: none;[^}]*mix-blend-mode: overlay;/.test(tokens));
 }
 
+console.log('\nWithout cards a group lies flat on what holds it');
+{
+  const { candidates, PAGES } = require('./cascade');
+  const GROUPS = {
+    'a maintenance plan block': { tag: 'div', classes: ['tt-mw-block'], attrs: {}, states: {} },
+    'a step group in a progress window': { tag: 'fieldset', classes: [], attrs: {}, states: {}, inside: ['.sweet-alert', '.nchan'] },
+    'the parity card on Main': { tag: 'div', classes: ['tt-aop-pcard'], attrs: {}, states: {}, inside: ['#displaybox'] },
+  };
+  for (const [what, el] of Object.entries(GROUPS)) {
+    const html = ['tt-popups-on', 'tt-shares-on', 'tt-on-main', 'tt-sections-main'];
+    const sheets = PAGES.every.concat(['styles/maintenance.css']);
+    const top = (htmlAttrs) => { const c = candidates(sheets, Object.assign({ html, htmlAttrs }, el), 'background'); return c[c.length - 1]; };
+    const flat = top({ 'data-tt-layout': 'flat' }), cards = top({ 'data-tt-layout': 'cards' });
+    ok(what + ' is filled with cards and clear without', !!cards && cards.value !== 'transparent' && !!flat && flat.value === 'transparent', (cards && cards.value) + ' / ' + (flat && flat.value));
+  }
+}
+
 console.log(fail ? '\nFAIL  ' + fail + ' failed, ' + pass + ' passed' : '\nOK  ' + pass + ' passed');
 process.exit(fail ? 1 : 0);

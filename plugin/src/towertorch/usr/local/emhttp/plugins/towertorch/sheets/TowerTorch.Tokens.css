@@ -522,7 +522,8 @@ html.Theme--azure {
   --tt-scrollbar-thumb: rgba(0, 0, 0, .25);
   --tt-disabled-wash: rgb(0 0 0 / .05);
   --tt-neutral-wash: rgba(0, 0, 0, .045);
-  --tt-neutral-ink:  #6f6f6f;
+  /* GlimStone's #6f6f6f reads 4.0:1 on this wash over a well, so the words take a step darker. */
+  --tt-neutral-ink:  #666666;
   --tt-ink-min: 0;
   --tt-ink-max: 0.5;
   --tt-ink-mix: 55%;
@@ -677,6 +678,16 @@ html:is([data-tt-light="glow"], [data-tt-light="stone"]):is(.Theme--white, .Them
 html.tt-popups-on[data-tt-light="stone"] body::after {
   content: ""; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: .1; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The layout (GlimStone, data-layout): with cards, the look without a setting, a group inside a
+   card or a window is a filled sub-card; without cards it lies flat on what holds it, so a card
+   never holds a card. header.js stamps tt.layout as data-tt-layout. */
+html[data-tt-layout="flat"].tt-popups-on .sweet-alert.nchan fieldset,
+html[data-tt-layout="flat"] :is(.tt-mw-block, .tt-mw-rs),
+html[data-tt-layout="flat"].tt-shares-on.tt-on-main #displaybox .tt-aop-pcard,
+html[data-tt-layout="flat"].tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="rounded-lg"][class*="border"] {
+  background: transparent !important; box-shadow: none !important;
 }
 
 /* GlimStone's typeface, IBM Plex Sans (SIL Open Font License, fonts/LICENSE-plex.txt), one variable
