@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/towertorch/internal/model"
+	"github.com/junkerderprovinz/towertorch/internal/monitor"
 )
 
 type fakeJobs struct {
@@ -102,15 +103,15 @@ func (b *fakeBoard) MaintenanceFinished(r Report) {
 	b.finished = append(b.finished, r)
 }
 
-type sent struct{ subject, desc, importance string }
+type sent struct{ kind, subject, desc, importance string }
 
 type fakeNotifier struct {
 	sent   []sent
 	failed []string
 }
 
-func (n *fakeNotifier) Send(_ context.Context, subject, desc, importance string) (int, []string) {
-	n.sent = append(n.sent, sent{subject, desc, importance})
+func (n *fakeNotifier) Send(_ context.Context, kind, subject, desc, importance string) (int, []string) {
+	n.sent = append(n.sent, sent{kind, subject, desc, importance})
 	return 2 - len(n.failed), n.failed
 }
 
@@ -195,7 +196,7 @@ func TestAFullRunBacksUpUpdatesChecksAndRestarts(t *testing.T) {
 	if s := step(rep, StepRestart); s.State != StateDone || s.Code != "restart.requested" || r.reboots != 1 {
 		t.Errorf("restart = %+v, reboots %d", s, r.reboots)
 	}
-	if len(r.notify.sent) != 1 || r.notify.sent[0].importance != "normal" {
+	if len(r.notify.sent) != 1 || r.notify.sent[0].importance != "normal" || r.notify.sent[0].kind != monitor.KindMaintenance {
 		t.Errorf("notifications = %+v", r.notify.sent)
 	}
 }

@@ -92,6 +92,13 @@ func (shaperAdapter) Apply(iface string, pid, egressKbit, ingressKbit int) error
 
 func (shaperAdapter) DetectIface(pid int) string { return netshape.DetectIface(pid) }
 
+// channels gives the settings card the notification channels: the store keeps
+// them and the alerts send a test to one.
+type channels struct {
+	*store.Store
+	monitor.Alerts
+}
+
 // inspectorAdapter bridges the docker client to the readiness prober's minimal
 // Inspector interface, keeping the readiness package free of docker types.
 type inspectorAdapter struct{ c *dockercli.Client }
@@ -152,7 +159,7 @@ func serve() {
 		log.Printf("towertorch: not taking part in the fortress: %v", err)
 	}
 	defer func() { _ = door.Close() }()
-	srv := &api.Server{Docker: docker, Store: st, Runner: orch, Notifier: notifier, Pidder: docker, VMs: vmc, Icons: icons, TemplateIcons: tmplIcons, Fortress: board, Maintenance: engine, Door: door, NotifyHub: hub, TemplatesDir: tmplDir, FolderRoot: env("TT_FOLDER_IMPORT_DIR", folderimport.DefaultRoot), Version: version, Diag: bugreport.Default}
+	srv := &api.Server{Docker: docker, Store: st, Runner: orch, Notifier: notifier, Pidder: docker, VMs: vmc, Icons: icons, TemplateIcons: tmplIcons, Fortress: board, Maintenance: engine, Door: door, NotifyHub: hub, Channels: channels{st, notifier}, TemplatesDir: tmplDir, FolderRoot: env("TT_FOLDER_IMPORT_DIR", folderimport.DefaultRoot), Version: version, Diag: bugreport.Default}
 	// A stale socket from an unclean stop would make Listen fail with EADDRINUSE.
 	_ = os.Remove(apiSock)
 	ln, err := net.Listen("unix", apiSock)
