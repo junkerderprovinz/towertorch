@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/towertorch/internal/model"
+	"github.com/junkerderprovinz/towertorch/internal/monitor"
 )
 
 var (
@@ -50,7 +51,7 @@ type Reporter interface {
 // Notifier sends a run's summary to the notification channels and says how
 // many took it and which did not.
 type Notifier interface {
-	Send(ctx context.Context, subject, desc, importance string) (sent int, failed []string)
+	Send(ctx context.Context, kind, subject, desc, importance string) (sent int, failed []string)
 }
 
 // Engine runs the maintenance plan kept in Store. Jobs is nil while TowerTorch
@@ -369,7 +370,7 @@ func (e *Engine) finish(ctx context.Context, rep *Report) {
 	}
 	if e.Notifier != nil {
 		subject, desc, importance := Summary(*rep, "en")
-		sent, failed := e.Notifier.Send(ctx, subject, desc, importance)
+		sent, failed := e.Notifier.Send(ctx, monitor.KindMaintenance, subject, desc, importance)
 		rep.Notified = &Delivery{Sent: sent, Failed: failed}
 		e.save(*rep)
 	}

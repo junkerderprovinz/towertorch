@@ -280,7 +280,7 @@ func (m *Monitor) tickIdleStop(ctx context.Context, cfg model.Config) {
 			delete(m.idle, name)
 			m.mu.Unlock()
 			if m.throttle(name+"|idlenetns", now) {
-				m.notify(ctx, "Idle-stop skipped: "+name,
+				m.notify(ctx, KindIdleStop, "Idle-stop skipped: "+name,
 					name+" uses host/container networking, so per-container idle can't be measured and it is not auto-stopped.", "warning")
 			}
 			continue
@@ -347,7 +347,7 @@ func (m *Monitor) tickIdleStop(ctx context.Context, cfg model.Config) {
 		}
 		if err := m.Docker.Stop(ctx, name); err != nil {
 			if m.throttle(name+"|idlestopfail", now) {
-				m.notify(ctx, "Idle-stop failed", name+": "+err.Error(), "warning")
+				m.notify(ctx, KindIdleStop, "Idle-stop failed", name+": "+err.Error(), "warning")
 			}
 			continue
 		}
@@ -355,7 +355,7 @@ func (m *Monitor) tickIdleStop(ctx context.Context, cfg model.Config) {
 		delete(m.idle, name)
 		m.mu.Unlock()
 		if m.throttle(name+"|idlestopped", now) {
-			m.notify(ctx, "Idle-stopped "+name,
+			m.notify(ctx, KindIdleStop, "Idle-stopped "+name,
 				name+" was idle (CPU <= "+strconv.Itoa(int(threshold))+"%, low network) for "+strconv.Itoa(is.IdleMinutes)+" min and was stopped", "normal")
 		}
 	}
@@ -435,7 +435,7 @@ func (m *Monitor) tickBandwidths(ctx context.Context, cfg model.Config) {
 		}
 		if sharedNetns(c) {
 			if m.throttle(name+"|bwshared", now) {
-				m.notify(ctx, "Bandwidth not applied: "+name,
+				m.notify(ctx, KindBandwidth, "Bandwidth not applied: "+name,
 					"Shaping is skipped for a host/container-network container (it would shape the host or another container).", "warning")
 			}
 			continue
@@ -468,7 +468,7 @@ func (m *Monitor) tickBandwidths(ctx context.Context, cfg model.Config) {
 		m.mu.Unlock()
 		if err != nil {
 			if m.throttle(name+"|bwfail", now) {
-				m.notify(ctx, "Bandwidth shaping failed: "+name, err.Error(), "warning")
+				m.notify(ctx, KindBandwidth, "Bandwidth shaping failed: "+name, err.Error(), "warning")
 			}
 			continue
 		}
@@ -518,7 +518,7 @@ func (m *Monitor) tickSchedules(ctx context.Context, cfg model.Config) {
 		if err := m.act(ctx, s.Name, s.Action); err != nil {
 			// Not marked as fired, so the next tick in the same minute retries it.
 			if m.throttle(s.Name+"|schedfail|"+s.Action+"|"+s.Time, now) {
-				m.notify(ctx, "Schedule failed", s.Name+": "+s.Action+": "+err.Error(), "warning")
+				m.notify(ctx, KindSchedule, "Schedule failed", s.Name+": "+s.Action+": "+err.Error(), "warning")
 			}
 			continue
 		}
@@ -560,7 +560,7 @@ func (m *Monitor) tickWatchdogs(ctx context.Context, cfg model.Config) {
 				m.Recorder.WatchdogRecovered(w.Name)
 			}
 			if c.State == "running" && m.setDown(w.Name, false) {
-				m.tell(ctx, Alert{Subject: "Watchdog: " + w.Name + " is running again", Desc: w.Name + " is running again after the watchdog's last alert",
+				m.tell(ctx, Alert{Kind: KindRecovered, Subject: "Watchdog: " + w.Name + " is running again", Desc: w.Name + " is running again after the watchdog's last alert",
 					Key: watchdogKey(w.Name), Recovery: true})
 			}
 			continue
@@ -571,7 +571,7 @@ func (m *Monitor) tickWatchdogs(ctx context.Context, cfg model.Config) {
 			}
 			m.setDown(w.Name, true)
 			if m.throttle(w.Name+"|gaveup", now) {
-				m.tell(ctx, Alert{Subject: "Watchdog gave up", Desc: w.Name + ": too many restarts (>" + strconv.Itoa(w.MaxRestarts) + "/h)",
+				m.tell(ctx, Alert{Kind: KindWatchdog, Subject: "Watchdog gave up", Desc: w.Name + ": too many restarts (>" + strconv.Itoa(w.MaxRestarts) + "/h)",
 					Importance: "alert", Key: watchdogKey(w.Name)})
 			}
 			continue
@@ -587,7 +587,7 @@ func (m *Monitor) tickWatchdogs(ctx context.Context, cfg model.Config) {
 			}
 			m.setDown(w.Name, true)
 			if m.throttle(w.Name+"|failed", now) {
-				m.tell(ctx, Alert{Subject: "Watchdog restart failed", Desc: w.Name + ": " + err.Error(), Importance: "alert", Key: watchdogKey(w.Name)})
+				m.tell(ctx, Alert{Kind: KindWatchdog, Subject: "Watchdog restart failed", Desc: w.Name + ": " + err.Error(), Importance: "alert", Key: watchdogKey(w.Name)})
 			}
 			continue
 		}
@@ -596,7 +596,7 @@ func (m *Monitor) tickWatchdogs(ctx context.Context, cfg model.Config) {
 		}
 		// A flapping container would otherwise notify on every cycle.
 		if m.throttle(w.Name+"|restarted", now) {
-			m.notify(ctx, "Watchdog restarted "+w.Name, w.Name+" was "+trigger+" and was restarted", "warning")
+			m.notify(ctx, KindWatchdog, "Watchdog restarted "+w.Name, w.Name+" was "+trigger+" and was restarted", "warning")
 		}
 	}
 }
@@ -693,8 +693,8 @@ func (m *Monitor) setDown(name string, down bool) bool {
 // that it is running again closes it.
 func watchdogKey(name string) string { return "watchdog/" + name }
 
-func (m *Monitor) notify(ctx context.Context, subject, desc, importance string) {
-	m.tell(ctx, Alert{Subject: subject, Desc: desc, Importance: importance})
+func (m *Monitor) notify(ctx context.Context, kind, subject, desc, importance string) {
+	m.tell(ctx, Alert{Kind: kind, Subject: subject, Desc: desc, Importance: importance})
 }
 
 func (m *Monitor) tell(ctx context.Context, a Alert) {

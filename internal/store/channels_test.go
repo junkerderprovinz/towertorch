@@ -167,3 +167,36 @@ func TestInstanceIDIsCreatedOnceAndKept(t *testing.T) {
 		t.Error("two installs share an instance id")
 	}
 }
+
+func TestSaveChannelsReplacesTheChannelsAndLeavesTheConfigAlone(t *testing.T) {
+	s, dir := storeWith(t, "config-1.4.json")
+	before, _ := os.ReadFile(filepath.Join(dir, "config.json"))
+	phone := []notify.Channel{{ID: "phone", Kind: notify.KindNtfy, Enabled: true, Ntfy: &notify.Ntfy{URL: "https://ntfy.example.org/tower"}}}
+	if err := s.SaveChannels(phone); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.LoadChannels()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sameChannels(t, got, phone)
+	after, _ := os.ReadFile(filepath.Join(dir, "config.json"))
+	if !bytes.Equal(before, after) {
+		t.Error("saving the channels changed the config")
+	}
+}
+
+func TestNoChannelsStaysNoChannelsAndDoesNotBringTheNotifyBlockBack(t *testing.T) {
+	s, dir := storeWith(t, "config-1.4.json")
+	if err := s.SaveChannels(nil); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(filepath.Join(dir, "notify.json"))
+	if string(bytes.TrimSpace(b)) != "[]" {
+		t.Errorf("notify.json holds %s, want an empty list", b)
+	}
+	got, err := s.LoadChannels()
+	if err != nil || len(got) != 0 {
+		t.Fatalf("got %v, %v", got, err)
+	}
+}

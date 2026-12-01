@@ -193,6 +193,15 @@ func (s *Store) LoadChannels() ([]notify.Channel, error) {
 	return s.channels()
 }
 
+// SaveChannels replaces the notification channels. The notify block of the
+// config stays as it is, so it no longer speaks for the channels.
+func (s *Store) SaveChannels(channels []notify.Channel) error {
+	if channels == nil {
+		channels = []notify.Channel{}
+	}
+	return s.write(s.notifyPath, channels)
+}
+
 func (s *Store) channels() ([]notify.Channel, error) {
 	var out []notify.Channel
 	b, err := os.ReadFile(s.notifyPath)

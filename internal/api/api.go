@@ -25,6 +25,7 @@ import (
 	"github.com/junkerderprovinz/towertorch/internal/hostnet"
 	"github.com/junkerderprovinz/towertorch/internal/iconsrc"
 	"github.com/junkerderprovinz/towertorch/internal/model"
+	"github.com/junkerderprovinz/towertorch/internal/monitor"
 	"github.com/junkerderprovinz/towertorch/internal/netshape"
 	"github.com/junkerderprovinz/towertorch/internal/orchestrator"
 	"github.com/junkerderprovinz/towertorch/internal/store"
@@ -76,7 +77,7 @@ type Runner interface {
 // Notifier delivers an alert to the notification channels. importance is
 // Unraid's level: normal, warning or alert.
 type Notifier interface {
-	Notify(ctx context.Context, subject, desc, importance string)
+	Notify(ctx context.Context, kind, subject, desc, importance string)
 }
 
 // IconSource is the icon pipeline's cache.
@@ -117,8 +118,8 @@ type NotifyHub interface {
 }
 
 // Server holds the handlers' dependencies. VMs, BwLast, Kicker, Notifier, Icons,
-// TemplateIcons, Fortress, Maintenance, Door and NotifyHub may be nil; an empty
-// TemplatesDir skips writing limits into the Unraid templates.
+// TemplateIcons, Fortress, Maintenance, Door, NotifyHub and Channels may be nil;
+// an empty TemplatesDir skips writing limits into the Unraid templates.
 type Server struct {
 	Docker        Docker
 	Store         Store
@@ -134,6 +135,7 @@ type Server struct {
 	Maintenance   Maintenance
 	Door          Door
 	NotifyHub     NotifyHub
+	Channels      Channels
 	TemplatesDir  string
 	// FolderRoot is where the folder import looks for another plugin's
 	// folders; empty is the flash drive's plugin config.
@@ -193,6 +195,11 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("PUT /api/maintenance", s.handlePutMaintenance)
 		mux.HandleFunc("POST /api/maintenance/run", s.handleRunMaintenance)
 		mux.HandleFunc("POST /api/maintenance/stop", s.handleStopMaintenance)
+	}
+	if s.Channels != nil {
+		mux.HandleFunc("GET /api/notify", s.handleGetNotify)
+		mux.HandleFunc("PUT /api/notify", s.handlePutNotify)
+		mux.HandleFunc("POST /api/notify/test", s.handleTestNotify)
 	}
 	if s.Door != nil {
 		mux.HandleFunc("GET /api/fortress", s.handleGetFortress)
@@ -722,7 +729,7 @@ func (s *Server) alertFailedStarts(ctx context.Context, res model.RunResult) {
 	if importance == "" {
 		return
 	}
-	s.Notifier.Notify(ctx, "Start failed", strings.Join(lines, "; "), importance)
+	s.Notifier.Notify(ctx, monitor.KindStartFailed, "Start failed", strings.Join(lines, "; "), importance)
 }
 
 // handleAction performs a single lifecycle verb on one container. The container

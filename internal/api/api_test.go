@@ -15,6 +15,7 @@ import (
 	"github.com/junkerderprovinz/towertorch/internal/hostcpu"
 	"github.com/junkerderprovinz/towertorch/internal/iconsrc"
 	"github.com/junkerderprovinz/towertorch/internal/model"
+	"github.com/junkerderprovinz/towertorch/internal/monitor"
 	"github.com/junkerderprovinz/towertorch/internal/tmplicon"
 )
 
@@ -173,13 +174,13 @@ type resultRunner struct{ res model.RunResult }
 func (r resultRunner) Run(context.Context, model.Plan) model.RunResult { return r.res }
 
 type sentAlert struct {
-	subject, desc, importance string
+	kind, subject, desc, importance string
 }
 
 type fakeNotifier struct{ sent []sentAlert }
 
-func (f *fakeNotifier) Notify(_ context.Context, subject, desc, importance string) {
-	f.sent = append(f.sent, sentAlert{subject, desc, importance})
+func (f *fakeNotifier) Notify(_ context.Context, kind, subject, desc, importance string) {
+	f.sent = append(f.sent, sentAlert{kind, subject, desc, importance})
 }
 
 func applyWith(t *testing.T, nodes ...model.NodeResult) *fakeNotifier {
@@ -208,7 +209,7 @@ func TestApplyAlertsWhenAStartFails(t *testing.T) {
 		t.Fatalf("want one alert, got %+v", nt.sent)
 	}
 	a := nt.sent[0]
-	if a.subject != "Start failed" || a.importance != "alert" {
+	if a.kind != monitor.KindStartFailed || a.subject != "Start failed" || a.importance != "alert" {
 		t.Fatalf("alert = %+v", a)
 	}
 	if !strings.Contains(a.desc, "db: not ready within timeout") || !strings.Contains(a.desc, "app: dependency db did not come up") {

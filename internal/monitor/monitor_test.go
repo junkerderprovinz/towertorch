@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -61,7 +62,12 @@ type fakeNotifier struct {
 	alerts []Alert
 }
 
+// Tell refuses an alert of a kind the settings card does not offer, which no
+// channel limited to some kinds would ever get.
 func (f *fakeNotifier) Tell(_ context.Context, a Alert) {
+	if !slices.Contains(kinds, a.Kind) {
+		panic("alert " + a.Subject + " has the kind " + a.Kind + ", which the settings card does not offer")
+	}
 	f.n = append(f.n, a.Subject)
 	f.alerts = append(f.alerts, a)
 }
@@ -383,10 +389,10 @@ func TestWatchdogSaysWhenAContainerItGaveUpOnRunsAgain(t *testing.T) {
 			back = append(back, a)
 		}
 	}
-	if len(gaveUp) != 1 || gaveUp[0].Key != "watchdog/plex" {
+	if len(gaveUp) != 1 || gaveUp[0].Key != "watchdog/plex" || gaveUp[0].Kind != KindWatchdog {
 		t.Fatalf("gave up %+v", gaveUp)
 	}
-	if len(back) != 1 || back[0].Key != "watchdog/plex" || back[0].Subject != "Watchdog: plex is running again" {
+	if len(back) != 1 || back[0].Key != "watchdog/plex" || back[0].Subject != "Watchdog: plex is running again" || back[0].Kind != KindRecovered {
 		t.Fatalf("running again %+v, all %v", back, fn.n)
 	}
 }
@@ -727,3 +733,7 @@ func TestWatchdogTellsTheRecorderWhatHappened(t *testing.T) {
 		t.Errorf("events\n got %q\nwant %q", rec.events, want)
 	}
 }
+
+// kinds are the kinds the settings card offers, which every alert has to carry
+// one of.
+var kinds = []string{KindWatchdog, KindRecovered, KindStartFailed, KindSchedule, KindIdleStop, KindBandwidth, KindMaintenance}

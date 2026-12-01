@@ -25,12 +25,15 @@ $sock  = getenv('TT_SOCK') ?: '/var/run/towertorch.sock';
 // the state the settings card draws, and fortressmember another member's status and log.
 // folderimport: the folders another folder plugin keeps, read only, for the folder view to take over.
 // notifyhub: whether a TollRoll of the fortress sends the alerts, for the note on the Notifications card.
+// notify: the notification channels in the kit's notify format, every secret masked on the way out
+// and put back by the engine on the way in. notifytest sends a test to one of them.
 $allow = ['state' => ['GET'], 'stats' => ['GET'], 'hostcpu' => ['GET'], 'hostnet' => ['GET'], 'action' => ['POST'], 'limits' => ['GET', 'POST'], 'restartpolicy' => ['POST'],
     'bwstatus' => ['GET'], 'plan' => ['GET', 'PUT'], 'apply' => ['POST'], 'config' => ['GET', 'PUT'], 'uisettings' => ['PUT'], 'vms' => ['GET'], 'vmlimits' => ['POST'],
     'vmdisks' => ['GET'], 'vmdiskresize' => ['POST'], 'icons' => ['POST'], 'iconsvg' => ['GET'], 'bugreport' => ['GET'],
     'maintenance' => ['GET', 'PUT'], 'maintenancerun' => ['POST'], 'maintenancestop' => ['POST'], 'fortressjoin' => ['POST'], 'fortressleave' => ['POST'], 'fortressremove' => ['POST'],
-    'fortress' => ['GET'], 'fortressmember' => ['GET'], 'folderimport' => ['GET'], 'notifyhub' => ['GET']];
-$route = ['maintenancerun' => 'maintenance/run', 'maintenancestop' => 'maintenance/stop', 'fortressjoin' => 'fortress/join', 'fortressleave' => 'fortress/leave', 'fortressremove' => 'fortress/remove', 'fortressmember' => 'fortress/member'];
+    'fortress' => ['GET'], 'fortressmember' => ['GET'], 'folderimport' => ['GET'], 'notifyhub' => ['GET'],
+    'notify' => ['GET', 'PUT'], 'notifytest' => ['POST']];
+$route = ['maintenancerun' => 'maintenance/run', 'maintenancestop' => 'maintenance/stop', 'fortressjoin' => 'fortress/join', 'fortressleave' => 'fortress/leave', 'fortressremove' => 'fortress/remove', 'fortressmember' => 'fortress/member', 'notifytest' => 'notify/test'];
 
 $path   = isset($_GET['path']) ? preg_replace('/[^a-z]/', '', $_GET['path']) : '';
 $method = $_SERVER['REQUEST_METHOD'];
