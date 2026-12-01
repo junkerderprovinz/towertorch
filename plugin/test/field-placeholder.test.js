@@ -1,9 +1,10 @@
 // A field's placeholder carries information, so it reads at 4.5:1 on every field fill. It takes
-// GlimStone's --field-placeholder values: #c6c6c6 on a dark ramp, #525252 on a light one, and a
-// step toward the text when the system asks for more contrast.
+// GlimStone's --field-placeholder, the sub step of the stone's text ramp: the dimmest that reads at
+// 4.5:1 on every field wash, and a step toward the text when the system asks for more contrast.
 const fs = require('fs');
 const path = require('path');
-const { DIR, parseRules } = require('./cascade');
+const { DIR, parseRules, tokens: tokenMap, resolve } = require('./cascade');
+const { contrast, rgba } = require('./colour');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
@@ -13,20 +14,25 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 
 const tokens = read('sheets/TowerTorch.Tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const block = (re) => (re.exec(tokens) || [])[1] || '';
-const value = (b) => (/--tt-field-placeholder:\s*(#[0-9a-f]{6})/i.exec(b) || [])[1];
-const dark = value(block(/(?:^|\})\s*html\s*\{([^}]*--tt-field-placeholder[^}]*)\}/));
-const light = value(block(/html\.Theme--white,\s*html\.Theme--azure\s*\{([^}]*)\}/));
+const value = (b) => ((/--tt-field-placeholder:\s*([^;]+);/.exec(b) || [])[1] || '').trim();
 const win = value(block(/\.tt-pop, \.tt-menu, \.tt-win,[^{]*\{([^}]*)\}/));
+const dark = tokenMap(false), light = tokenMap(true);
+const at = (map, name) => resolve('var(' + name + ')', map);
 
 console.log('\nThe token');
-ok('dark ramp #c6c6c6', dark === '#c6c6c6', dark);
-ok('light ramp #525252', light === '#525252', light);
-ok('TowerTorch\'s dark windows keep the dark value on a light page', win === '#c6c6c6', win);
-ok('more contrast takes the next step', /@media \(prefers-contrast: more\) \{[^@]*html \{[^}]*--tt-field-placeholder: #e0e0e0;[^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{[^}]*--tt-field-placeholder: #393939;/.test(tokens));
-for (const [ramp, ink, fills] of [['dark', dark, ['#2e2e2e', '#383838', '#262626']], ['light', light, ['#ffffff', '#f4f4f4', '#ececec', '#e6e6e6']]]) {
-  const low = fills.filter((f) => !ink || ratio(ink, f) < 4.5);
-  ok(`${ramp}: 4.5:1 on every field fill`, low.length === 0, low.map((f) => `${f} ${ink ? ratio(ink, f).toFixed(2) : '?'}:1`).join(', '));
+ok('it is the sub step on both ramps', at(dark, '--tt-field-placeholder') === at(dark, '--tt-text-chip') && at(light, '--tt-field-placeholder') === at(light, '--tt-text-chip'));
+ok('TowerTorch\'s dark windows keep the dark value on a light page', win === 'var(--tt-dark-text-chip)', win);
+ok('more contrast moves the sub step toward the text', /@media \(prefers-contrast: more\) \{[^@]*html \{[^}]*--tt-dark-text-chip: oklch\(from var\(--tt-accent\) 0\.88 [^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{[^}]*--tt-text-chip: oklch\(from var\(--tt-accent\) 0\.32 /.test(tokens));
+// Every wash a field rests, hovers or focuses on, laid over every ground a field stands on.
+for (const [ramp, map, grounds] of [['dark', dark, ['--tt-surface-1', '--tt-surface-2', '--tt-surface-window', '--tt-surface-base']], ['light', light, ['--tt-surface-1', '--tt-surface-2', '--tt-surface-base']]]) {
+  const ink = at(map, '--tt-field-placeholder'), low = [];
+  for (const g of grounds) for (const f of ['--tt-field-rest', '--tt-field-hover', '--tt-field-focus']) {
+    const r = contrast(ink, at(map, f), at(map, g));
+    if (r < 4.5) low.push(`${f} on ${g} ${r.toFixed(2)}:1`);
+  }
+  ok(`${ramp}: 4.5:1 on every field fill`, low.length === 0, low.join(', '));
 }
+ok('a grey accent leaves the placeholder grey', (([r, g, b]) => r === g && g === b)(rgba(at(dark, '--tt-field-placeholder').replace('#FCC419', '#808080'))));
 
 console.log('\nEvery placeholder reads it');
 const SHEETS = ['sheets/TowerTorch.Header.css', 'sheets/TowerTorch.Pages.css', 'sheets/TowerTorch.Shares.css', 'sheets/TowerTorch.Tokens.css',

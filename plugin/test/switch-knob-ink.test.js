@@ -1,7 +1,7 @@
 // A switch that is on draws its knob in the ink of the fill it sits on (GlimStone 4.4.0), not in
 // white: on Sunflower a white knob reads 1.5:1. Every rule that moves a knob to its on position
-// therefore paints it too. A switch that is off on the light themes keeps 3:1 against a card and
-// against its own white knob.
+// therefore paints it too. A switch that is off keeps 3:1 against a card and against its own
+// knob, on both ramps.
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
@@ -32,12 +32,21 @@ for (const rel of SHEETS) {
 }
 
 console.log('\nThe light themes\' off track');
-const tokens = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const light = (/html\.Theme--white,\s*html\.Theme--azure\s*\{([^}]*)\}/.exec(tokens) || [])[1] || '';
-const off = (/--tt-toggle-track-off:\s*(#[0-9a-f]{6})/i.exec(light) || [])[1] || '';
-ok('is #8d8d8d', off.toLowerCase() === '#8d8d8d', off);
-ok('reads 3:1 against the white card', off && ratio(off, '#ffffff') >= 3, off && ratio(off, '#ffffff').toFixed(2));
-ok('reads 3:1 against the inset card', off && ratio(off, '#f4f4f4') >= 3, off && ratio(off, '#f4f4f4').toFixed(2));
+{
+  const { tokens: tokenMap, resolve } = require('./cascade');
+  const { contrast } = require('./colour');
+  const light = tokenMap(true), dark = tokenMap(false);
+  const at = (map, name) => resolve('var(' + name + ')', map);
+  for (const [theme, map] of [['light', light], ['dark', dark]]) {
+    const off = at(map, '--tt-toggle-track-off');
+    for (const g of ['--tt-surface-1']) {
+      const r = contrast(off, at(map, g));
+      ok(`${theme}: an off track reads 3:1 against ${g}`, r >= 3, r.toFixed(2) + ':1');
+    }
+    const k = contrast(at(map, '--tt-toggle-knob'), off);
+    ok(`${theme}: and its knob 3:1 against it`, k >= 3, k.toFixed(2) + ':1');
+  }
+}
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
 process.exit(fail ? 1 : 0);

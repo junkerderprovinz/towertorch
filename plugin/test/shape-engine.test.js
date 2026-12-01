@@ -76,8 +76,8 @@ console.log('\nThe three tokens, and every shape answers all three');
   const tokens = decls(read('sheets/TowerTorch.Tokens.css'));
   const block = (sel) => Object.fromEntries(tokens.filter((d) => d.sel === sel && /^--tt-radius-/.test(d.decl)).map((d) => d.decl.split(/:\s*/)));
   const want = {
-    html: { '--tt-radius-card': '8px', '--tt-radius-control': '5px', '--tt-radius-pill': '5px' },
-    'html[data-tt-shape="round"]': { '--tt-radius-card': '20px', '--tt-radius-control': '12px', '--tt-radius-pill': '9999px' },
+    html: { '--tt-radius-card': '12px', '--tt-radius-control': '6px', '--tt-radius-pill': '6px', '--tt-radius-nested': 'max(0px, calc(var(--tt-radius-card) - 6px))' },
+    'html[data-tt-shape="round"]': { '--tt-radius-card': '24px', '--tt-radius-control': '16px', '--tt-radius-pill': '9999px' },
     'html[data-tt-shape="square"]': { '--tt-radius-card': '0px', '--tt-radius-control': '0px', '--tt-radius-pill': '0px' },
   };
   for (const [sel, vals] of Object.entries(want)) ok(sel + ' sets card, control and pill', JSON.stringify(block(sel)) === JSON.stringify(vals), JSON.stringify(block(sel)));
