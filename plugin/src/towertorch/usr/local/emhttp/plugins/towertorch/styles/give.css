@@ -25,13 +25,14 @@ html .tt-win .tt-give-sub { color: var(--tt-text-dim); }
   flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px;
   border-radius: var(--tt-radius-control); color: var(--tt-text); font-size: var(--tt-text-subline); font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; user-select: none;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 .tt-give-opt:hover { background: var(--tt-hover); }
 .tt-give :is(.tt-give-opt, .tt-give-coin, .tt-give-net):focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
 .tt-give-amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 html .tt-win .tt-win-in.tt-give-amount { width: 144px !important; max-width: 100% !important; height: 32px !important; margin: 0 !important; }
-html .tt-win .tt-win-in.tt-give-amount-ok { box-shadow: inset 0 0 0 1px var(--tt-accent, #FCC419) !important; }
+/* A wrong amount turns the field's wash red, as GlimStone marks a wrong value, without a ring. */
+html .tt-win .tt-win-in.tt-give-amount[aria-invalid="true"] { background: var(--tt-err-wash) !important; }
 /* PayPal draws its frames light, and inside a dark color-scheme the browser paints them an opaque
    white strip, so the box declares light. */
 .tt-give-pp { color-scheme: light; margin-top: 8px; }
@@ -66,7 +67,7 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   min-width: 0; padding: 0 8px; border-radius: var(--tt-radius-control); background: var(--tt-surface-2); color: var(--tt-text-dim);
   font-size: var(--tt-text-meta); font-weight: 500; line-height: 1.4; cursor: pointer; user-select: none;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 .tt-give-coinmark { flex: none; display: flex; align-items: center; justify-content: center; height: 50%; color: var(--tt-give-mark); }
 .tt-give-coinmark svg { display: block; width: auto; height: 100%; }
@@ -77,6 +78,7 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
 .tt-give :is(.tt-give-opt[aria-checked="true"], .tt-give-net[aria-selected="true"], .tt-give-coin[aria-selected="true"]) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)));
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+  background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo);
 }
 /* The tiles follow TowerTorch's label mode: the ticker alone, the mark alone, or the mark with the
    ticker opening under the pointer; a picked coin keeps its word. */
@@ -84,5 +86,5 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
 .tt-give[data-tt-give-labels="glyph"] .tt-give-tick { display: none; }
 .tt-give[data-tt-give-labels="reactive"] .tt-give-coin:not([aria-selected="true"]):not(:hover):not(:focus-visible) .tt-give-tick { max-height: 0; opacity: 0; }
 .tt-give[data-tt-give-labels="reactive"] .tt-give-tick {
-  transition: max-height var(--tt-motion-label-dur, 0s) var(--tt-motion-label-ease, ease-out), opacity var(--tt-motion-label-dur, 0s) ease-out;
+  transition: max-height var(--tt-motion-label-dur, 0s) var(--tt-motion-label-ease, ease-out), opacity var(--tt-motion-label-dur, 0s) var(--tt-motion-ease);
 }
