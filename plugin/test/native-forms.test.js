@@ -48,7 +48,8 @@ for (const type of ['button', 'submit']) {
   const reactive = Object.assign({}, apply, { html: formsHtml.concat(['tt-tools-rbneutral']) });
   ok('in the reactive mode it rests neutral', val(win(reactive, 'background')) === 'var(--tt-fm-btn)', val(win(reactive, 'background')));
   const disabled = Object.assign({}, apply, { states: { disabled: true } });
-  ok('disabled, it is a grey badge rather than a dim accent', val(win(disabled, 'background')) === 'var(--tt-fm-btn)', val(win(disabled, 'background')));
+  ok('disabled, it keeps a faint wash with quiet words rather than a dim accent', val(win(disabled, 'background')) === 'var(--tt-disabled-wash)' &&
+    val(win(disabled, 'color')) === 'var(--tt-disabled-ink)', val(win(disabled, 'background')));
   const share = { tag: 'input', classes: [], attrs: { type: 'submit' }, inside: ['#displaybox'], html: ['tt-forms-on', 'tt-shares-on', 'tt-on-share-detail'] };
   ok('a button on the share page is in sentence case too', val(win(share, 'text-transform')) === 'none', val(win(share, 'text-transform')));
 }

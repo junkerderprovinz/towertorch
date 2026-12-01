@@ -5,20 +5,17 @@
  *   - the path is a native /Settings/<x> sub-page other than TowerTorch's own, or
  *   - #displaybox holds a native <fieldset><legend> (the "Container hinzufügen" install log).
  *
- * Carbon dark surfaces (#161616/#1c1c1c), no borders or rings, focus shown as brightness, the
- * accent from --tt-accent (fallback #FCC419), content indented to the menu bar (--tt-align-left). */
+ * The stone surfaces of Tokens.css, no borders or rings, focus shown as brightness, the accent
+ * from --tt-accent (fallback #FCC419), content indented to the menu bar (--tt-align-left). */
 
-html.tt-tools-on { --tt-tl-surface: #1c1c1c; }
-/* The fieldsets and the Unraid API cards on --tt-tl-surface take the page's text, which a light
-   theme turns dark, so their surface turns light with it. --tt-tl-surface2, the fill of the form
-   controls, is the field step of the surface ladder and flips with the theme as well, with the
-   page's text on it. */
-html.tt-tools-on, html.tt-popups-on { --tt-tl-surface2: var(--tt-surface-3, #2e2e2e); }
+/* The fieldsets and the Unraid API cards on --tt-tl-surface are cards on the page's ramp, so they
+   flip with the theme and its text. --tt-tl-surface2, the fill of the form controls, is
+   GlimStone's field wash, which reads on any ground and flips with the theme as well. */
+html.tt-tools-on { --tt-tl-surface: var(--tt-surface-1); }
+html.tt-tools-on, html.tt-popups-on { --tt-tl-surface2: var(--tt-field-rest); }
 /* A placeholder is a quiet hint, never the link blue Unraid gives it. */
 html.tt-tools-on #displaybox :is(input, textarea)::placeholder,
 html.tt-shares-on.tt-on-share-detail #displaybox :is(input, textarea)::placeholder { color: var(--tt-field-placeholder, #c6c6c6) !important; opacity: 1; }
-html.tt-tools-on.Theme--white,
-html.tt-tools-on.Theme--azure { --tt-tl-surface: var(--tt-surface-1, #ffffff); }
 
 /* content column lines up with the menu bar, like every other TowerTorch area */
 html.tt-tools-on:not(.Theme--sidebar) #displaybox { padding-left: var(--tt-align-left, 15px); }
@@ -26,13 +23,13 @@ html.tt-tools-on:not(.Theme--sidebar) #displaybox { padding-left: var(--tt-align
    (header.js measureAlign sets --tt-box-shift to the menu's left edge). */
 html.tt-tools-on.Theme--width-boxed:not(.Theme--sidebar) #displaybox { margin-left: var(--tt-box-shift, 0) !important; margin-right: 0 !important; }
 
-/* fieldsets as borderless dark cards; the <legend> becomes an accent badge */
+/* fieldsets as borderless cards that catch the light; the <legend> becomes an accent badge */
 html.tt-tools-on #displaybox fieldset {
-  background: var(--tt-tl-surface, #1c1c1c) !important;
+  background: var(--tt-tl-surface) !important;
   border: none !important; outline: none !important;
   border-radius: var(--tt-radius-card) !important;
   margin: 0 0 14px !important; padding: 16px 18px !important;
-  box-shadow: none !important;
+  box-shadow: var(--tt-elev-1) !important;
 }
 html.tt-tools-on #displaybox fieldset > legend,
 html.tt-tools-on #displaybox legend {
@@ -44,11 +41,11 @@ html.tt-tools-on #displaybox legend {
   display: inline-flex; align-items: center; margin: 0 0 12px !important;
 }
 
-/* pre, code and log output as a dark, soft-wrapped block */
+/* pre, code and log output as a soft-wrapped block on the deepest step of the dark ramp */
 html.tt-tools-on #displaybox pre,
 html.tt-tools-on #displaybox pre.text,
 html.tt-tools-on #displaybox textarea.wide {
-  background: #0f0f0f !important; color: #d6d6d6 !important;
+  background: var(--tt-dark-base) !important; color: var(--tt-dark-text-chip) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-control) !important;
   padding: 10px 12px !important; box-shadow: none !important;
   white-space: pre-wrap; word-break: break-word;
@@ -59,14 +56,12 @@ html.tt-tools-on #displaybox table:not(.tt-enh) { background: transparent !impor
 html.tt-tools-on #displaybox table:not(.tt-enh) th,
 html.tt-tools-on #displaybox table:not(.tt-enh) td {
   border: none !important;
-  padding: 7px 10px !important; color: #d6d6d6;
+  padding: 7px 10px !important; color: var(--tt-text-chip);
 }
-html.Theme--white.tt-tools-on #displaybox table:not(.tt-enh) :is(th, td),
-html.Theme--azure.tt-tools-on #displaybox table:not(.tt-enh) :is(th, td) { color: #303030; }
-html.tt-tools-on #displaybox table:not(.tt-enh) thead th { color: #9a9a9a; text-transform: uppercase; font-size: var(--tt-text-meta); letter-spacing: .6px; }
-html.tt-tools-on #displaybox table:not(.tt-enh) tr:hover td { background: rgba(255, 255, 255, .03) !important; }
-/* The File Integrity disk table gives every disk column a fixed narrow width, so the tracked
-   eyebrow heads ran into each other; the columns take the width of their head instead. */
+html.tt-tools-on #displaybox table:not(.tt-enh) thead th { color: var(--tt-text-dim); text-transform: none; font-size: var(--tt-text-meta); font-weight: 500; letter-spacing: normal; }
+html.tt-tools-on #displaybox table:not(.tt-enh) tr:hover td { background: var(--tt-hover) !important; }
+/* The File Integrity disk table gives every disk column a fixed narrow width, so the heads ran into
+   each other; the columns take the width of their head instead. */
 html.tt-tools-on #displaybox form[name="integrity_control"] table.share_status { table-layout: auto !important; width: auto !important; }
 html.tt-tools-on #displaybox form[name="integrity_control"] table.share_status :is(th, td) { width: auto !important; white-space: nowrap; }
 /* The disk sub-tab lists (Attributes, Self-Test, Identity) have no zebra and no line under the
@@ -104,8 +99,8 @@ html.tt-diskpage #displaybox table.unraid tbody tr:hover > td:last-child {
   border-bottom-right-radius: var(--tt-radius-control) !important;
 }
 /* The Boot Parameters .warning-box callouts already carry an amber shade, so the border goes and
-   the tint is a little deeper to keep them readable. */
-html.tt-tools-on #displaybox .warning-box { border: none !important; background: rgba(240, 173, 78, .12) !important; }
+   the shade becomes the warning's wash. */
+html.tt-tools-on #displaybox .warning-box { border: none !important; background: var(--tt-warn-wash) !important; }
 /* The SMB copy-settings rows overshot the container because the tt-tsel single-select was about
    240px wide. At the width of the ui-dropdownchecklist beside it (about 123px) the row fits on one
    line with its button, without touching the dd, whose width hacks broke the dropdownchecklist's
@@ -162,25 +157,26 @@ html.tt-tools-on #displaybox dl > dd .switch-button-background { vertical-align:
    they span the full grid width with a readable note look. */
 html.tt-tools-on #displaybox dl > blockquote.inline_help,
 html.tt-tools-on #displaybox dl > .inline-help { grid-column: 1 / -1; }
-html.tt-tools-on #displaybox blockquote.inline_help { background: #1c1c1c !important; border: none !important; border-radius: var(--tt-radius-control) !important; color: #b8b8b8 !important; padding: 8px 12px !important; margin: 2px 0 8px !important; font-size: var(--tt-text-subline) !important; }
+html.tt-tools-on #displaybox blockquote.inline_help { background: var(--tt-surface-2) !important; border: none !important; border-radius: var(--tt-radius-nested) !important; color: var(--tt-text-chip) !important; padding: 8px 12px !important; margin: 2px 0 8px !important; font-size: var(--tt-text-subline) !important; }
 /* Stray <dt> elements (Mover and TRIM carry only a help icon, the boot device flyout on /Main has
    empty ones) would break the dl grid's auto-flow. header.js ttToolsEnhance() hides every one of
    them, so the native flow places each row and no grid placement is needed here. */
 
-/* inputs, selects and textareas: dark fills and no focus ring */
+/* inputs, selects and textareas: the field wash, lifted under the pointer and on focus, no ring */
 html.tt-tools-on #displaybox input[type="text"],
 html.tt-tools-on #displaybox input[type="number"],
 html.tt-tools-on #displaybox input[type="password"],
 html.tt-tools-on #displaybox input[type="search"],
 html.tt-tools-on #displaybox select,
 html.tt-tools-on #displaybox textarea {
-  background: var(--tt-tl-surface2, #232323) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-tl-surface2) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-control) !important;
-  box-shadow: none !important;
+  box-shadow: var(--tt-field-sink) !important;
 }
+html.tt-tools-on #displaybox :is(input[type="text"], input[type="number"], input[type="password"], input[type="search"], select, textarea):hover { background: var(--tt-field-hover) !important; }
 html.tt-tools-on #displaybox input:focus,
 html.tt-tools-on #displaybox select:focus,
-html.tt-tools-on #displaybox textarea:focus { outline: none !important; box-shadow: none !important; background: color-mix(in srgb, var(--tt-tl-surface2) 85%, var(--tt-text, #e6e6e6)) !important; }
+html.tt-tools-on #displaybox textarea:focus { outline: none !important; box-shadow: var(--tt-field-sink) !important; background: var(--tt-field-focus) !important; }
 
 /* buttons, including the install log's "VIEW CONTAINER LOG" and "FERTIG": accent, md size, no ring */
 html.tt-tools-on #displaybox input[type="button"],
@@ -192,13 +188,18 @@ html.tt-tools-on #displaybox a.button {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-pill) !important;
   height: var(--tt-md-h, 30px); padding: var(--tt-md-pad, 0 20px) !important;
-  font-weight: 600; box-shadow: none !important; text-decoration: none !important;
-  transition: filter .12s;
+  font-weight: 600; text-decoration: none !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on #displaybox input[type="button"]:hover:not(:disabled),
 html.tt-tools-on #displaybox input[type="submit"]:hover:not(:disabled),
 html.tt-tools-on #displaybox button:not([role="tab"]):hover:not(:disabled),
-html.tt-tools-on #displaybox a.button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-tools-on #displaybox a.button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
+/* A disabled button keeps a faint wash with its words at 38%, never a dimmed accent. */
+html.tt-tools-on #displaybox :is(input[type="button"], input[type="submit"], button:not([role="tab"])):disabled {
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
+}
 html.tt-tools-on #displaybox input[type="button"]:focus-visible,
 html.tt-tools-on #displaybox button:focus-visible,
 html.tt-tools-on #displaybox a:focus-visible { outline: none !important; box-shadow: none !important; filter: brightness(1.18); }
@@ -210,22 +211,27 @@ html.tt-tools-on form[name="SSLSettings"] input[type="text"],
 html.tt-tools-on form[name="SSLSettings"] input[type="number"],
 html.tt-tools-on form[name="SSLSettings"] input[type="password"],
 html.tt-tools-on form[name="SSLSettings"] select {
-  background: var(--tt-tl-surface2, #232323) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-tl-surface2) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-control) !important;
-  box-shadow: none !important;
+  box-shadow: var(--tt-field-sink) !important;
 }
+html.tt-tools-on form[name="SSLSettings"] :is(input[type="text"], input[type="number"], input[type="password"], select):hover { background: var(--tt-field-hover) !important; }
 html.tt-tools-on form[name="SSLSettings"] input:focus,
-html.tt-tools-on form[name="SSLSettings"] select:focus { outline: none !important; box-shadow: none !important; background: color-mix(in srgb, var(--tt-tl-surface2) 85%, var(--tt-text, #e6e6e6)) !important; }
+html.tt-tools-on form[name="SSLSettings"] select:focus { outline: none !important; box-shadow: var(--tt-field-sink) !important; background: var(--tt-field-focus) !important; }
 html.tt-tools-on form[name="SSLSettings"] input[type="button"],
 html.tt-tools-on form[name="SSLSettings"] input[type="submit"] {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-pill) !important;
   height: var(--tt-md-h, 30px); padding: var(--tt-md-pad, 0 20px) !important;
-  font-weight: 600; box-shadow: none !important; text-decoration: none !important;
-  transition: filter .12s;
+  font-weight: 600; text-decoration: none !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on form[name="SSLSettings"] input[type="button"]:hover:not(:disabled),
-html.tt-tools-on form[name="SSLSettings"] input[type="submit"]:hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
+html.tt-tools-on form[name="SSLSettings"] input[type="submit"]:hover:not(:disabled) { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash), var(--tt-elev-accent), var(--tt-light-halo) !important; }
+html.tt-tools-on form[name="SSLSettings"] :is(input[type="button"], input[type="submit"]):disabled {
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
+}
 html.tt-tools-on form[name="SSLSettings"] input[type="button"]:focus-visible,
 html.tt-tools-on form[name="SSLSettings"] input[type="submit"]:focus-visible { outline: none !important; box-shadow: none !important; filter: brightness(1.18); }
 
@@ -239,7 +245,7 @@ html.tt-tools-on .unapi [class*="border-input"][class*="bg-background"] {
 }
 html.tt-tools-on .unapi span[class*="cursor-pointer"][class*="border-input"],
 html.tt-tools-on .unapi span[class*="inline-flex"][class*="border-input"][class*="bg-background"] {
-  background: var(--tt-tl-surface2, #232323) !important; border-color: transparent !important;
+  background: var(--tt-tl-surface2) !important; border-color: transparent !important;
 }
 /* shadcn's button variants share this utility set, so matching it catches every button in the
    tree. Height and padding use --tt-md-h and --tt-md-btnpad, since shadcn's h-10/h-9/h-8 vary per
@@ -248,10 +254,10 @@ html.tt-tools-on .unapi [class*="inline-flex"][class*="items-center"][class*="ju
   height: auto !important; min-height: var(--tt-md-h, 30px) !important;
   padding: var(--tt-md-btnpad, 0 14px) !important; box-sizing: border-box !important;
   border-radius: var(--tt-radius-pill) !important; font-weight: 600 !important;
-  transition: filter .12s !important;
+  transition: filter var(--tt-motion-control-dur) var(--tt-motion-ease) !important;
 }
 html.tt-tools-on .unapi [class*="border-input"][class*="bg-background"][class*="hover:bg-accent"] {
-  background: var(--tt-tl-surface2, #232323) !important; border-color: rgba(255, 255, 255, .14) !important;
+  background: var(--tt-surface-3) !important; border-color: transparent !important;
   color: var(--tt-text, #eaeaea) !important;
 }
 html.tt-tools-on .unapi [class*="inline-flex"][class*="items-center"][class*="justify-center"][class*="font-medium"]:hover {
@@ -274,10 +280,11 @@ html.tt-tools-on .unapi span:has(> .from-unraid-red):hover { box-shadow: inset 0
 /* cards and list rows (OIDC providers, the Unraid.net row, rule cards): shade instead of a 1px grey
    border */
 html.tt-tools-on .unapi [class*="rounded-lg"][class*="border"]:not([class*="bg-warning"]):not([class*="bg-destructive"]) {
-  border-color: transparent !important; background: var(--tt-tl-surface, #1c1c1c) !important;
+  border-color: transparent !important; background: var(--tt-tl-surface) !important;
 }
+/* shadcn's text field: the field wash instead of a 1px line */
 html.tt-tools-on .unapi [class*="rounded-md"][class*="border"][class*="px-3"] {
-  border-color: rgba(255, 255, 255, .14) !important;
+  border-color: transparent !important; background-color: var(--tt-field-rest) !important; box-shadow: var(--tt-field-sink) !important;
 }
 
 /* the page heading bar on Tools and Settings sub-pages as a colour-mode badge */
@@ -322,7 +329,7 @@ html.tt-tools-on #displaybox div.title:has(.tt-status-dot) :is(.status, .status-
 html.tt-tools-on #displaybox .tt-toolsinfo {
   display: inline-flex; align-items: center; justify-content: center; margin-left: 7px;
   width: 15px; height: 15px; border-radius: 50%; font-size: var(--tt-text-subline); line-height: 0;
-  color: #9a9a9a; cursor: help; opacity: .85;
+  color: var(--tt-text-dim); cursor: help; opacity: .85;
   /* vertical-align: middle centres on the x-height, which reads low next to the cap-height label,
      so it sits on text-bottom and is nudged up */
   vertical-align: text-bottom; position: relative; top: -1px;
@@ -340,18 +347,18 @@ html.tt-tools-on #displaybox div.title .tt-status-dot {
    knob take the pill radius. */
 html.tt-tools-on #displaybox .tt-tgl {
   display: inline-flex; flex: 0 0 auto; width: 44px; height: 24px; border-radius: var(--tt-radius-pill); background: var(--tt-toggle-track-off, #3a3a3a);
-  position: relative; cursor: pointer; vertical-align: middle; transition: background .15s; box-sizing: border-box;
+  position: relative; cursor: pointer; vertical-align: middle; transition: background var(--tt-motion-control-dur) var(--tt-motion-ease); box-sizing: border-box;
 }
-html.tt-tools-on #displaybox .tt-tgl.tt-tgl-on { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); }
-html.tt-tools-on #displaybox .tt-tgl .tt-tgl-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--tt-radius-pill); background: #fff; transition: left .15s; }
+html.tt-tools-on #displaybox .tt-tgl.tt-tgl-on { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); background-image: var(--tt-light-sheen-on); box-shadow: var(--tt-light-halo); }
+html.tt-tools-on #displaybox .tt-tgl .tt-tgl-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: var(--tt-radius-pill); background: var(--tt-toggle-knob); box-shadow: var(--tt-toggle-knob-shadow); transition: left var(--tt-motion-shape-dur) var(--tt-motion-spring); }
 html.tt-tools-on #displaybox .tt-tgl.tt-tgl-on .tt-tgl-knob { left: 23px; background: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))); }
 /* native switch tracks (Docker aktivieren, for one) take the TowerTorch shape and rotate through the
    colour mode via --tt-rb-c */
 html.tt-tools-on #displaybox .switch-button-background {
   border: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important; background: var(--tt-toggle-track-off, #3a3a3a) !important;
 }
-html.tt-tools-on #displaybox .switch-button-background .switch-button-button { border-radius: var(--tt-radius-pill) !important; }
-html.tt-tools-on #displaybox .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; }
+html.tt-tools-on #displaybox .switch-button-background .switch-button-button { border-radius: var(--tt-radius-pill) !important; background: var(--tt-toggle-knob) !important; box-shadow: var(--tt-toggle-knob-shadow) !important; }
+html.tt-tools-on #displaybox .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo) !important; }
 /* The native switch plugin draws a narrow 25x11 track (the boot editor, the VPN tunnel head, the
    System Devices filters), so every one gets the full 44x24 TowerTorch geometry for track, knob and checked
    position; !important beats the inline sizes. */
@@ -385,7 +392,7 @@ html.tt-tools-on #displaybox dl:has(.advancedview) .switch-button-background.che
 
 /* links: no native blue / underline on tools pages */
 html.tt-tools-on #displaybox a:not(.button) { color: var(--tt-accent-ink, #FCC419); text-decoration: none; }
-html.tt-tools-on #displaybox a:not(.button):hover { filter: brightness(1.14); text-decoration: none; }
+html.tt-tools-on #displaybox a:not(.button):hover { color: color-mix(in srgb, var(--tt-accent-ink, #FCC419) 75%, var(--tt-text)); text-decoration: none; }
 
 /* The TowerTorch overlay dropdown (header.js ttToolsWrapSelect): chips in a floating elevated panel,
    accent when selected and on hover. ttPositionTsel makes the panel position:fixed when it opens,
@@ -399,8 +406,8 @@ html.tt-tools-on #displaybox .tt-tsel-trigger,
 html.tt-popups-on #displaybox .tt-tsel-trigger {
   display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
   min-width: 240px; min-height: 34px; box-sizing: border-box;
-  background: var(--tt-tl-surface2, #232323); border-radius: var(--tt-radius-control);
-  padding: 4px 12px; color: var(--tt-text, #e6e6e6); cursor: pointer; transition: background .12s, color .12s;
+  background: var(--tt-tl-surface2); box-shadow: var(--tt-field-sink); border-radius: var(--tt-radius-control);
+  padding: 4px 12px; color: var(--tt-text, #e6e6e6); cursor: pointer; transition: background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 /* The Dashboard tiles' four dropdowns (CPU timescale, network interface, view and timescale) are
    inline controls in a tile header, where the native selects are 38-119px wide. 240px would push
@@ -415,12 +422,12 @@ html.tt-popups-on #displaybox .tt-tsel-trigger:hover,
 html.tt-popups-on #displaybox .tt-tsel.tt-open .tt-tsel-trigger {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
 }
-/* Keyboard focus is the step up the native fields take, not a ring (GlimStone rule 14). It comes
-   after the hover so a focused trigger under the pointer still shows it has the keys, while an
-   open list keeps its colour. */
+/* Keyboard focus is the field's focus wash, as on the native fields, not a ring (GlimStone rule 14).
+   It comes after the hover so a focused trigger under the pointer still shows it has the keys,
+   while an open list keeps its colour. */
 html.tt-tools-on #displaybox .tt-tsel:not(.tt-open) > .tt-tsel-trigger:focus-visible,
 html.tt-popups-on #displaybox .tt-tsel:not(.tt-open) > .tt-tsel-trigger:focus-visible {
-  filter: none; background: color-mix(in srgb, var(--tt-tl-surface2) 85%, var(--tt-text, #e6e6e6)); color: var(--tt-text, #e6e6e6);
+  filter: none; background: var(--tt-field-focus); color: var(--tt-text, #e6e6e6);
 }
 html.tt-tools-on #displaybox .tt-tsel-trigger::after,
 html.tt-popups-on #displaybox .tt-tsel-trigger::after {
@@ -432,14 +439,14 @@ html.tt-popups-on #displaybox .tt-tsel-panel {
   display: none; position: absolute; z-index: 9999; margin-top: 4px; flex-direction: column; gap: 0;
   padding: 8px; width: max-content; min-width: 180px; max-width: min(92vw, 460px);
   max-height: 50vh; overflow-y: auto; overflow-x: hidden;
-  background: #303030; border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-3, 0 12px 30px rgba(0, 0, 0, .6));
+  background: var(--tt-dark-window); border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-dark-elev-2);
 }
 html.tt-tools-on #displaybox .tt-tsel.tt-open .tt-tsel-panel,
 html.tt-popups-on #displaybox .tt-tsel.tt-open .tt-tsel-panel { display: flex; }
 html.tt-tools-on #displaybox .tt-tsel.tt-tsel-disabled .tt-tsel-trigger,
-html.tt-popups-on #displaybox .tt-tsel.tt-tsel-disabled .tt-tsel-trigger { opacity: .5; cursor: not-allowed; }
+html.tt-popups-on #displaybox .tt-tsel.tt-tsel-disabled .tt-tsel-trigger { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); box-shadow: none; cursor: not-allowed; }
 html.tt-tools-on #displaybox .tt-tsel-group,
-html.tt-popups-on #displaybox .tt-tsel-group { font-size: var(--tt-text-meta); font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: #9a9a9a; padding: 4px 12px 0; }
+html.tt-popups-on #displaybox .tt-tsel-group { font-size: var(--tt-text-meta); font-weight: 600; color: var(--tt-dark-text-dim); padding: 4px 12px 0; }
 /* The options are GlimStone's select rows: no fill at rest, the hover colour under the pointer and
    the keyboard, and the chosen one in bold with the check at its end. The check wears the
    dropdown's one colour, the .tt-tsel wrapper's --tt-rb-c from ttPaintRotate under rainbow and the
@@ -449,8 +456,8 @@ html.tt-tools-on #displaybox .tt-tsel-opt,
 html.tt-popups-on #displaybox .tt-tsel-opt {
   display: flex; align-items: center; gap: 8px; justify-content: flex-start;
   line-height: 1.3; margin: 0; padding: 6px 12px; cursor: pointer; border-radius: var(--tt-radius-control);
-  background: transparent; border: none; color: #e4e4e4; white-space: nowrap;
-  transition: background .12s;
+  background: transparent; border: none; color: var(--tt-dark-text); white-space: nowrap;
+  transition: background var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on #displaybox .tt-tsel-opt:hover,
 html.tt-tools-on #displaybox .tt-tsel-opt:focus-visible,
@@ -467,16 +474,16 @@ html.tt-popups-on #displaybox .tt-tsel-opt::after {
 html.tt-tools-on #displaybox .tt-tsel-opt.is-selected::after,
 html.tt-popups-on #displaybox .tt-tsel-opt.is-selected::after { visibility: visible; }
 html.tt-tools-on #displaybox .tt-tsel-opt.is-disabled,
-html.tt-popups-on #displaybox .tt-tsel-opt.is-disabled { opacity: .45; cursor: not-allowed; }
+html.tt-popups-on #displaybox .tt-tsel-opt.is-disabled { color: color-mix(in oklab, var(--tt-dark-text) 38%, transparent); cursor: not-allowed; }
 /* Languages that are not installed yet read dimmer. They carry no data-i, so ttPaintRotate and
    ttToolsSyncSel skip them, and they are never the chosen one, so the trailing download glyph
    takes the check's place and says that choosing one installs something. */
 html.tt-popups-on #displaybox .tt-tsel-opt-avail {
-  color: var(--tt-text-dim, #8a8a8a) !important; justify-content: space-between !important;
+  color: var(--tt-dark-text-dim) !important; justify-content: space-between !important;
 }
 html.tt-popups-on #displaybox .tt-tsel-opt-avail::after { display: none; }
 html.tt-popups-on #displaybox .tt-tsel-opt-avail:hover {
-  background: var(--tt-hover-dark) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  background: var(--tt-hover-dark) !important; color: var(--tt-dark-text-chip) !important;
 }
 html.tt-popups-on #displaybox .tt-tsel-avail-dl { opacity: .7; font-size: var(--tt-text-meta); }
 /* The locale flag is a bundled SVG (images/flags/<iso>.svg) because Windows renders flag emoji as
@@ -500,9 +507,9 @@ html.tt-tools-on #displaybox .ui-dropdownchecklist-selector-wrapper {
    padding would grow it past its 25px row. */
 html.tt-tools-on #displaybox .ui-dropdownchecklist-selector {
   position: relative; box-sizing: border-box !important; display: inline-flex !important; align-items: center;
-  background: var(--tt-tl-surface2, #232323) !important; color: var(--tt-text, #e6e6e6) !important;
-  border: none !important; box-shadow: none !important; border-radius: var(--tt-radius-control) !important;
-  min-height: 0 !important; height: 30px !important; line-height: 1 !important; padding: 0 30px 0 12px !important; transition: background .12s, color .12s;
+  background: var(--tt-tl-surface2) !important; color: var(--tt-text, #e6e6e6) !important;
+  border: none !important; box-shadow: var(--tt-field-sink) !important; border-radius: var(--tt-radius-control) !important;
+  min-height: 0 !important; height: 30px !important; line-height: 1 !important; padding: 0 30px 0 12px !important; transition: background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on #displaybox .ui-dropdownchecklist-selector.ui-state-hover,
 html.tt-tools-on #displaybox .ui-dropdownchecklist-selector:hover,
@@ -521,8 +528,8 @@ html.tt-tools-on #displaybox .ui-dropdownchecklist-selector .ui-icon { display: 
    than its selector. The widget sets overflow-y:auto and a fixed height inline at init, so
    height:auto lets the roomier spacing fit without a scrollbar. */
 html.tt-tools-on #displaybox .ui-dropdownchecklist-dropcontainer {
-  background: #303030 !important; border: none !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: var(--tt-elev-3, 0 12px 30px rgba(0, 0, 0, .6)) !important;
+  background: var(--tt-dark-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;
+  box-shadow: var(--tt-dark-elev-2) !important;
   display: flex !important; flex-direction: column !important; gap: 0 !important;
   padding: 8px !important; min-width: 180px !important; max-width: min(92vw, 460px) !important;
   height: auto !important; max-height: 50vh !important; overflow-y: auto !important; overflow-x: hidden !important;
@@ -539,8 +546,8 @@ html.tt-tools-on #displaybox .ui-dropdownchecklist-item {
      lets it match the tt-tsel options (about 29px) */
   height: auto !important; min-height: 0 !important; box-sizing: border-box !important;
   border: none !important; border-radius: var(--tt-radius-control) !important;
-  background: transparent !important; color: #e4e4e4 !important;
-  transition: background .12s;
+  background: transparent !important; color: var(--tt-dark-text) !important;
+  transition: background var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on #displaybox .ui-dropdownchecklist-item::after {
   content: ""; flex: 0 0 auto; width: 14px; height: 14px; margin-left: auto; visibility: hidden;
@@ -561,11 +568,11 @@ html.tt-tools-on #displaybox .ui-dropdownchecklist-item:has(input:checked)::afte
 /* the explicitClose "...schließen" row carries no checkbox -> a muted, centred footer link without a check */
 html.tt-tools-on #displaybox .ui-dropdownchecklist-item:not(:has(input[type="checkbox"]))::after { display: none; }
 html.tt-tools-on #displaybox .ui-dropdownchecklist-item:not(:has(input[type="checkbox"])) {
-  background: transparent !important; color: #9a9a9a !important; justify-content: center;
+  background: transparent !important; color: var(--tt-dark-text-dim) !important; justify-content: center;
   border-radius: var(--tt-radius-control) !important; font-size: var(--tt-text-meta); margin-top: 4px !important; filter: none !important;
 }
 html.tt-tools-on #displaybox .ui-dropdownchecklist-item:not(:has(input[type="checkbox"])):hover {
-  background: var(--tt-hover-dark) !important; color: #e4e4e4 !important;
+  background: var(--tt-hover-dark) !important; color: var(--tt-dark-text) !important;
 }
 
 /* TowerTorch turns each inline_help into an (i) bubble and hides the block inline, but the native Help
@@ -577,7 +584,7 @@ html.tt-tools-on #displaybox .inline-help[data-tt-help] { display: none !importa
 /* the swatch before a colour field, which opens TowerTorch's colour picker (TTTheme.colorSwatch) */
 html.tt-tools-on #displaybox .tt-colpick {
   width: 30px; height: 30px; padding: 3px; margin-right: 8px; flex: 0 0 auto; box-sizing: border-box;
-  background: linear-gradient(var(--tt-cp, transparent), var(--tt-cp, transparent)) content-box, var(--tt-tl-surface2, #232323) !important;
+  background: linear-gradient(var(--tt-cp, transparent), var(--tt-cp, transparent)) content-box, var(--tt-tl-surface2) !important;
   border: none !important; outline: none !important;
   border-radius: var(--tt-radius-control) !important; cursor: pointer; vertical-align: middle;
 }
@@ -600,20 +607,20 @@ html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-
   width: 44px !important; height: 24px !important; box-sizing: border-box; padding: 0; margin: 0 6px 0 0;
   border: none !important; outline: none !important; box-shadow: none; border-radius: var(--tt-radius-pill) !important;
   background: var(--tt-toggle-track-off, #3a3a3a); accent-color: auto;
-  cursor: pointer; vertical-align: middle; transition: background-color .12s;
+  cursor: pointer; vertical-align: middle; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-tools-on #displaybox input[type="checkbox"]:not(.tt-cb)::before,
 html.tt-tools-on #joel-start-defaults input[type="checkbox"]:not(.tt-cb)::before,
 html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-cb)::before {
   content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
-  border-radius: var(--tt-radius-pill); background: var(--tt-toggle-knob, #fff); transition: left .15s;
+  border-radius: var(--tt-radius-pill); background: var(--tt-toggle-knob, #fff); box-shadow: var(--tt-toggle-knob-shadow); transition: left var(--tt-motion-shape-dur) var(--tt-motion-spring);
 }
 html.tt-tools-on #displaybox input[type="checkbox"]:not(.tt-cb):hover:not(:disabled),
 html.tt-tools-on #joel-start-defaults input[type="checkbox"]:not(.tt-cb):hover:not(:disabled),
 html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-cb):hover:not(:disabled) { background: color-mix(in srgb, var(--tt-toggle-track-off, #3a3a3a) 85%, var(--tt-text, #e6e6e6)); }
 html.tt-tools-on #displaybox input[type="checkbox"]:not(.tt-cb):checked,
 html.tt-tools-on #joel-start-defaults input[type="checkbox"]:not(.tt-cb):checked,
-html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-cb):checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); }
+html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-cb):checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); background-image: var(--tt-light-sheen-on); box-shadow: var(--tt-light-halo); }
 html.tt-tools-on #displaybox input[type="checkbox"]:not(.tt-cb):checked:hover:not(:disabled),
 html.tt-tools-on #joel-start-defaults input[type="checkbox"]:not(.tt-cb):checked:hover:not(:disabled),
 html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-cb):checked:hover:not(:disabled) { background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)); }
@@ -627,7 +634,7 @@ html.tt-shares-on.tt-on-share-detail #displaybox input[type="checkbox"]:not(.tt-
 /* radio buttons (Energiemodus): dark, borderless, round, with an accent dot when checked */
 html.tt-tools-on #displaybox input[type="radio"] {
   -webkit-appearance: none; appearance: none; width: 18px; height: 18px; box-sizing: border-box; flex: none;
-  background: var(--tt-tl-surface2, #232323); border: none !important; outline: none !important; border-radius: 50%;
+  background: var(--tt-tl-surface2); border: none !important; outline: none !important; border-radius: 50%;
   cursor: pointer; vertical-align: middle; position: relative; margin: 0 6px 0 0;
 }
 html.tt-tools-on #displaybox input[type="radio"]:checked { background: var(--tt-accent, #FCC419); }
@@ -637,10 +644,10 @@ html.tt-tools-on #displaybox input[type="radio"]:checked::after {
 }
 /* native Unraid toggle switch -> TowerTorch pill that follows the colour mode when on */
 html.tt-tools-on #displaybox .switch-button-background { background: var(--tt-toggle-track-off, #3a3a3a) !important; border: none !important; outline: none !important; box-shadow: none !important; }
-html.tt-tools-on #displaybox .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; }
-/* multi / list selects -> TowerTorch dark fill, borderless (they stay native selects) */
+html.tt-tools-on #displaybox .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo) !important; }
+/* multi / list selects -> the field wash, borderless (they stay native selects) */
 html.tt-tools-on #displaybox select[multiple],
-html.tt-tools-on #displaybox select[size]:not([size="1"]) { background: var(--tt-tl-surface2, #232323) !important; color: var(--tt-text, #e6e6e6) !important; border: none !important; outline: none !important; border-radius: var(--tt-radius-control) !important; padding: 4px 6px !important; }
+html.tt-tools-on #displaybox select[size]:not([size="1"]) { background: var(--tt-tl-surface2) !important; color: var(--tt-text, #e6e6e6) !important; border: none !important; outline: none !important; border-radius: var(--tt-radius-control) !important; padding: 4px 6px !important; }
 html.tt-tools-on #displaybox select[multiple] option:checked,
 html.tt-tools-on #displaybox select[size] option:checked { background: var(--tt-accent, #FCC419) linear-gradient(0deg, var(--tt-accent, #FCC419), var(--tt-accent, #FCC419)); color: var(--tt-accent-text, #161616); }
 /* no border lines on tools content */
