@@ -69,7 +69,8 @@ console.log('\nHover steps toward the text, the open entry takes the colour mode
   ok('with the ink picked for that fill', /^var\(--tt-rb-ct, var\(--tt-accent-text/.test(val(open, 'color')), val(open, 'color'));
   ok('in the same weight as every other row, not CA\'s bold', val(open, 'font-weight') === '400', val(open, 'font-weight'));
   const openHover = row(['categoryMenu', 'selectedMenu'], { hover: true });
-  ok('the open entry answers hover with a colour step', /^color-mix\(in srgb, var\(--tt-rb-c/.test(val(openHover, 'background')), val(openHover, 'background'));
+  ok('the open entry answers hover with a colour step', /^color-mix\(in srgb, var\(--tt-rb-c/.test(val(openHover, 'background-color')), val(openHover, 'background-color'));
+  ok('and catches the light under glow, the sheen kept under the pointer', /^var\(--tt-light-sheen\)/.test(val(open, 'background-image')) && /^var\(--tt-light-halo\)/.test(val(open, 'box-shadow')) && val(openHover, 'background-image') === val(open, 'background-image'));
   const reactive = Object.assign(row(['categoryMenu', 'selectedMenu']), { html: HTML.concat(['tt-apps-rbneutral']) });
   ok('the reactive mode still fills the open entry', /^var\(--tt-rb-c/.test(val(reactive, 'background')), val(reactive, 'background'));
   const light = Object.assign(row(['categoryMenu']), { html: ['tt-popups-on', 'Theme--white'] });
@@ -77,7 +78,7 @@ console.log('\nHover steps toward the text, the open entry takes the colour mode
   // CA's start view marks nothing when its startup cookie says "onlynew", which no entry carries.
   const home = row(['startupButton', 'tt-ca-home']);
   ok('Start is filled like an open entry while the start view shows', /^var\(--tt-rb-c, var\(--tt-accent/.test(val(home, 'background')) && /^var\(--tt-rb-ct/.test(val(home, 'color')), val(home, 'background'));
-  ok('and answers hover with the same colour step', /^color-mix\(in srgb, var\(--tt-rb-c/.test(val(row(['startupButton', 'tt-ca-home'], { hover: true }), 'background')));
+  ok('and answers hover with the same colour step', /^color-mix\(in srgb, var\(--tt-rb-c/.test(val(row(['startupButton', 'tt-ca-home'], { hover: true }), 'background-color')));
   const hdr = fs.readFileSync(path.join(DIR, 'scripts/header.js'), 'utf8');
   ok('the mark follows the start view and steps aside for any entry CA marks itself', /home\.classList\.toggle\("tt-ca-home", !document\.querySelector\("\.caMenuItem\.selectedMenu"\) && !!document\.querySelector\("\.ca_homeTemplatesHeader"\)\)/.test(hdr));
   ok('and takes the stamped colour', /ttAppsStamp\("\.caMenuItem\.selectedMenu, li\.tt-ca-home"\)/.test(hdr));
@@ -86,7 +87,7 @@ console.log('\nHover steps toward the text, the open entry takes the colour mode
 console.log('\nA disabled entry is dimmed by colour and ignores the pointer');
 {
   const off = row(['caPinnedMenu', 'sectionMenu', 'caMenuDisabled']);
-  ok('dim ink', /^var\(--tt-text-dim2/.test(val(off, 'color')), val(off, 'color'));
+  ok('the disabled ink', val(off, 'color') === 'var(--tt-disabled-ink)', val(off, 'color'));
   ok('no opacity on the row', val(off, 'opacity') === '1', val(off, 'opacity'));
   ok('no hover wash', val(Object.assign(off, { states: { hover: true } }), 'background') === 'transparent');
 }
