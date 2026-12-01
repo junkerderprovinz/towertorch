@@ -187,13 +187,13 @@ html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus
    waiting the sentence stands alone. */
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin: 4px 0 18px; }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-line { display: flex; align-items: center; gap: 12px; }
-:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--tt-radius-pill); }
-:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark .tt-glyph { width: 20px; height: 20px; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--tt-radius-pill); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark .tt-glyph { width: 16px; height: 16px; }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="ok"] .tt-sum-mark { background: var(--tt-ok-wash); color: var(--tt-ok-ink); }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="warn"] .tt-sum-mark { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="fail"] .tt-sum-mark { background: var(--tt-err-wash); color: var(--tt-err-ink); }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-title { margin: 0; font-size: var(--tt-text-title); font-weight: 600; line-height: 1.3; color: var(--tt-text); }
-:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; background: transparent; box-shadow: none; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; margin-inline-start: auto; padding: 0; list-style: none; background: transparent; box-shadow: none; }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need {
   display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; padding: 4px 6px 4px 12px; border-radius: var(--tt-radius-control);
   color: var(--tt-text); font-size: var(--tt-text-body); cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
@@ -201,7 +201,7 @@ html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need:hover { background: var(--tt-hover); }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need:hover > .tt-sum-btn:not(:disabled, :hover, :focus-visible) { background: var(--tt-hover-raised); }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count {
-  display: inline-grid; place-items: center; flex: none; min-width: 28px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: var(--tt-radius-pill);
+  display: inline-grid; place-items: center; flex: none; min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: var(--tt-radius-pill);
   font-size: var(--tt-text-subline); font-weight: 600; font-variant-numeric: tabular-nums lining-nums;
 }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count[data-tone="warn"] { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }

@@ -27,6 +27,8 @@ html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip:has(.sl-mid):ho
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip:focus-visible { outline: none !important; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; filter: none; }
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip .sl-amp { display: none; }
 html.tt-on-plugins #plugin_list .sl-chiprow { margin-top: 5px; }
+/* ShipLog's chip opens the changelog too, so a row that has it keeps one. */
+html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card):has(.sl-chip) .tt-plugchg { display: none !important; }
 
 /* The gear opens the icon colouring of one plugin. It sits in the logo's corner and comes in with
    the pointer or the focus on its row or card; a touch screen has no hover, so there it stays.
