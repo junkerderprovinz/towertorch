@@ -114,7 +114,7 @@ console.log('\nThe sheet');
   ok('a focused entry fills like a hovered one, never a ring', bg && /^var\(--tt-rb-c, var\(--tt-accent, #FCC419\)\)$/.test(bg.value) && /:focus-visible/.test(bg.selector), bg && bg.selector);
   const btn = (states) => ({ tag: 'a', classes: ['tt-btn', 'tt-menu-settings'], attrs: { href: '/Settings/TowerTorch' }, inside: ['.tt-menu', '.tt-menu-plain'], html: ['tt-docker-on'], states: states || {} });
   const rest = candidates(withUnraid('docker'), btn(), 'background').pop(), hover = candidates(withUnraid('docker'), btn({ hover: true }), 'background').pop();
-  ok('the settings button rests like its neighbours and fills in the colour chain on hover', rest && rest.value.indexOf('#2e2e2e') === 0 && hover && /var\(--tt-rb-c/.test(hover.value), (rest && rest.value) + ' | ' + (hover && hover.value));
+  ok('the settings button rests like its neighbours and fills in the colour chain on hover', rest && rest.value.indexOf('var(--tt-surface-3)') === 0 && hover && /var\(--tt-rb-c/.test(hover.value), (rest && rest.value) + ' | ' + (hover && hover.value));
   const deco = candidates(withUnraid('docker'), btn({ hover: true }), 'text-decoration').pop();
   ok('and never underlines like a link', deco && /^none/.test(deco.value), deco && deco.selector + ' ' + deco.value);
 }

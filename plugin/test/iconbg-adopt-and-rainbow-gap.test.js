@@ -93,7 +93,7 @@ console.log('\n.tt-card-icobox carries an unconditional base tile rule, not only
   ok('the base rule is declared before the rainbow rule', css.indexOf(base[0]) < css.indexOf(rainbow[0]));
 
   // Reactive mode's rest and hover pair is more specific again and stays as it is.
-  ok('the reactive rest rule, the neutral grey, is unchanged', /html\.tt-shares-rbneutral\.tt-docker-on \.tt-grid-holder\.tt-docker-iconbg \.tt-card-icobox\s*\{\s*background:\s*rgba\(128, 128, 128, \.18\)\s*!important;\s*\}/.test(css));
+  ok('the reactive rest rule, the neutral grey, is unchanged', /html\.tt-shares-rbneutral\.tt-docker-on \.tt-grid-holder\.tt-docker-iconbg \.tt-card-icobox\s*\{\s*background:\s*var\(--tt-chip\)\s*!important;\s*\}/.test(css));
   ok('the reactive hover rule, the real colour, is unchanged', /html\.tt-shares-rbneutral\.tt-docker-on \.tt-grid-holder\.tt-docker-iconbg \.tt-card:hover \.tt-card-icobox/.test(css));
 }
 

@@ -66,9 +66,9 @@ console.log('\nA dropdown or a one-line field stands beside its name');
   const tw = win(page, txt, 'width'), tf = win(page, txt, 'flex');
   ok('a one-line field has a width of its own, past Unraid\'s 100%', tf && tf.value === '1 1 140px' && val(win(page, txt, 'max-width')) === '280px' && tw.selector === '#tt-settings .tt-set-txt' && tw.value === 'auto', tw && tw.selector);
   ok('and stands at the end of its row', /auto$/.test(val(win(page, txt, 'margin'))));
-  ok('it is filled like the dropdowns, with no line around it', /--tt-surface-chip/.test(val(win(page, txt, 'background'))) && val(win(page, txt, 'border')) === 'none');
+  ok('it rests on the field wash like the dropdowns, with no line around it', /--tt-field-rest/.test(val(win(page, txt, 'background'))) && val(win(page, txt, 'border')) === 'none');
   ok('its type sits on the scale, not on Unraid\'s 1.3rem', val(win(page, txt, 'font-size')) === 'var(--tt-text-subline)');
-  ok('focus is a lighter fill rather than a coloured line', /--tt-surface-chip/.test(val(win(page, Object.assign({}, txt, { states: { focus: true } }), 'background'))));
+  ok('focus is the field\'s brightest wash rather than a coloured line', /--tt-field-focus/.test(val(win(page, Object.assign({}, txt, { states: { focus: true } }), 'background'))));
   const drop = grabFn(settings, 'dropRow');
   ok('a dropdown row puts the name first and the dropdown after it', /row\.appendChild\(rl\);[\s\S]*row\.appendChild\(ttDsel\(sel\)\)/.test(drop));
   for (const id of ['tt-set-webhook', 'tt-set-iface']) {

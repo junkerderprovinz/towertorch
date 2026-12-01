@@ -133,7 +133,7 @@ console.log('\nBadges that are not icon logos stay rainbow-first');
   ok('generic plugin value-badge hover rule exists, the delete badge among the badges', genBody != null);
   ok('generic plugin value badge: --tt-rb-c comes first', /background:\s*var\(--tt-rb-c,\s*var\(--tt-accent,/.test(genBody || ''), genBody);
   const delRest = ruleBody(css, 'html.tt-shares-rbneutral.tt-on-plugins #plugin_list .tt-b-del');
-  ok('the delete badge rests neutral with its siblings in the reactive mode', /background:\s*rgba\(128, 128, 128, \.18\)/.test(delRest || ''), delRest);
+  ok('the delete badge rests neutral with its siblings in the reactive mode', /background:\s*var\(--tt-chip\)/.test(delRest || ''), delRest);
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

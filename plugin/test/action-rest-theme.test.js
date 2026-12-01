@@ -1,10 +1,12 @@
-// A row action at rest, greyed or with the action colours off, and an unused limit gear
-// sit on the theme's surface grey and its text colour, so on a white or azure page they are
-// light chips rather than dark slabs. That holds for the inline paint tintAct() and gearFill()
-// write and for every sheet rule that can reach the button.
+// A row action at rest with the action colours off and an unused limit gear sit on the theme's
+// surface grey and its text colour, so on a white or azure page they are light chips rather than
+// dark slabs, and a greyed placeholder wears the disabled wash and ink, which follow the theme too.
+// That holds for the inline paint tintAct() and gearFill() write and for every sheet rule that can
+// reach the button.
 const fs = require('fs');
 const path = require('path');
-const { DIR, candidates } = require('./cascade');
+const { DIR, candidates, tokens: tokenMap, resolve } = require('./cascade');
+const { rgba, contrast } = require('./colour');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
@@ -19,10 +21,9 @@ function grabFn(src, name) {
 const read = (f) => fs.readFileSync(path.join(DIR, f), 'utf8');
 const LITERAL = /^#[0-9a-f]{3,8}$/i;
 
-const tokens = read('sheets/TowerTorch.Tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const light = /html\.Theme--white,\s*html\.Theme--azure\s*\{([^}]*)\}/.exec(tokens)[1];
-const lightSurface = /--tt-surface-3:\s*(#[0-9a-f]{6})/i.exec(light)[1];
-const luma = (h) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255); };
+// A colour's luma on a white page, so a translucent wash counts as the colour it shows.
+const luma = (c) => { const [r, g, b, a] = rgba(c); const m = (x) => x * a + 255 * (1 - a); return 0.299 * m(r) + 0.587 * m(g) + 0.114 * m(b); };
+const lightSurface = resolve('var(--tt-surface-3)', tokenMap(true));
 ok('the light theme turns --tt-surface-3 light', luma(lightSurface) > 200, lightSurface);
 
 function button(classes) {
@@ -47,10 +48,10 @@ console.log('\nThe inline paint');
 for (const [area, tint] of Object.entries(TINT)) {
   const btns = [button(['tt-actbtn']), button(['tt-actbtn', 'tt-actoff'])];
   tint(store({ 'tt.actcolors': '0' }))({ querySelectorAll: () => btns });
-  for (const [what, b] of [['an action with the colours off', btns[0]], ['a greyed placeholder', btns[1]]]) {
-    ok(`${area}: ${what} rests on the surface token`, /^var\(--tt-surface-3,/.test(b.css.background || ''), b.css.background);
-    ok(`${area}: with ink from a text token`, /^var\(--tt-text(-dim)?,/.test(b.css.color || ''), b.css.color);
-  }
+  ok(`${area}: an action with the colours off rests on the surface token`, /^var\(--tt-surface-3,/.test(btns[0].css.background || ''), btns[0].css.background);
+  ok(`${area}: with ink from the text token`, /^var\(--tt-text,/.test(btns[0].css.color || ''), btns[0].css.color);
+  ok(`${area}: a greyed placeholder wears the disabled wash`, btns[1].css.background === 'var(--tt-disabled-wash)', btns[1].css.background);
+  ok(`${area}: with the disabled ink`, btns[1].css.color === 'var(--tt-disabled-ink)', btns[1].css.color);
 }
 
 // An unused limit gear rests like an action with its colours off; a fixed grey there is the
@@ -82,21 +83,30 @@ for (const f of ['styles/docker.css', 'sheets/TowerTorch.VmTab.css']) {
 
 console.log('\nThe sheets');
 for (const page of ['docker', 'every']) {
-  const el = { tag: 'span', classes: ['tt-actbtn'], attrs: { class: 'tt-actbtn' }, states: {} };
-  for (const prop of ['background', 'color']) {
-    const lit = candidates(page, el, prop).filter((c) => LITERAL.test(c.value.trim()));
-    ok(`${page} page: no rule gives a resting action a fixed ${prop}`, lit.length === 0, lit.map((c) => c.selector + ' => ' + c.value).join(' | '));
+  for (const classes of [['tt-actbtn'], ['tt-actbtn', 'tt-actoff']]) {
+    const el = { tag: 'span', classes, attrs: { class: classes.join(' ') }, states: {} };
+    for (const prop of ['background', 'color']) {
+      const lit = candidates(page, el, prop).filter((c) => LITERAL.test(c.value.trim()));
+      ok(`${page} page: no rule gives a resting ${classes.length > 1 ? 'placeholder' : 'action'} a fixed ${prop}`, lit.length === 0, lit.map((c) => c.selector + ' => ' + c.value).join(' | '));
+    }
   }
+}
+
+// A placeholder is a disabled control, so it is drawn by its wash and ink rather than dimmed.
+console.log('\nA greyed placeholder in the sheets');
+for (const [page, ctx] of [['docker', { html: ['tt-docker-on'] }], ['every', { html: ['tt-vms-on'] }]]) {
+  const el = Object.assign({ tag: 'span', classes: ['tt-actbtn', 'tt-actoff'], attrs: { class: 'tt-actbtn tt-actoff' }, states: {} }, ctx);
+  const last = (prop) => { const c = candidates(page, el, prop); return c.length ? c[c.length - 1].value : null; };
+  ok(`${page} page: it is not see-through`, !candidates(page, el, 'opacity').some((c) => c.value.trim() !== '1'), candidates(page, el, 'opacity').map((c) => c.selector + ' => ' + c.value).join(' | '));
+  ok(`${page} page: it rests on the disabled wash`, last('background') === 'var(--tt-disabled-wash)', last('background'));
+  ok(`${page} page: in the disabled ink`, last('color') === 'var(--tt-disabled-ink)', last('color'));
 }
 
 // In the rainbow and flag modes gearFill() leaves an unused gear to the sheets, so the sheets
 // decide what it rests on: the white theme's surface with its ink, not a dark slab with dark ink.
 console.log('\nAn unused limit gear in the sheets, white theme');
 {
-  const { tokens, resolve } = require('./cascade');
-  const map = tokens(true);
-  const lum = (h) => { const n = parseInt(h.slice(1), 16); const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(n >> 16 & 255) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const map = tokenMap(true);
   const CASES = {
     'Docker, rainbow': { html: ['Theme--white', 'tt-docker-on', 'tt-popups-on'] },
     'Docker, flag': { html: ['Theme--white', 'tt-docker-on', 'tt-popups-on', 'tt-flagmode'] },
@@ -106,8 +116,8 @@ console.log('\nAn unused limit gear in the sheets, white theme');
     const el = Object.assign({ tag: 'span', classes: ['tt-limbtn', 'tt-lim-cpu'], attrs: { class: 'tt-limbtn tt-lim-cpu' }, states: {} }, ctx);
     const win = (prop) => { const c = candidates(what.startsWith('VMs') ? 'every' : 'docker', el, prop); return c[c.length - 1]; };
     const bg = resolve(win('background').value, map), fg = resolve(win('color').value, map);
-    const r = /^#[0-9a-f]{6}$/i.test(bg) && /^#[0-9a-f]{6}$/i.test(fg) ? ratio(bg, fg) : 0;
-    ok(`${what}: it rests on a light surface`, /^#/.test(bg) && luma(bg) > 200, bg);
+    const r = contrast(fg, bg, resolve('var(--tt-surface-1)', map));
+    ok(`${what}: it rests on a light surface`, luma(bg) > 200, bg);
     ok(`${what}: its ink reads at 4.5:1`, r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`);
   }
 }
