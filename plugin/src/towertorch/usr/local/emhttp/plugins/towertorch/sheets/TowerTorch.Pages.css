@@ -207,8 +207,8 @@ html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar {
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.whitebar { background-color: var(--tt-chip) !important; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.graybar { background-color: var(--tt-chip-hover) !important; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.greenbar { background-color: var(--tt-accent, #FCC419) !important; }
-html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.orangebar { background-color: var(--tt-warn, #ff832b) !important; }
-html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.redbar { background-color: var(--tt-err, #ff8389) !important; }
+html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.orangebar { background-color: var(--tt-warn, #fb9d59) !important; }
+html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox .mybar.redbar { background-color: var(--tt-err, #f68482) !important; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox section .leftbar img,
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox section strong img { display: none; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox small { color: var(--tt-text-dim, #8a8a8a); font-size: var(--tt-text-meta); }
@@ -216,8 +216,8 @@ html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #displaybox small { color: v
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-container > svg > rect:first-of-type { fill: var(--tt-surface-2, #222222); }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-container > svg > image { display: none; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-grid path { stroke: transparent; }
-html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-series-group .highcharts-series:nth-of-type(1) rect { fill: var(--tt-err, #ff8389); }
-html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-series-group .highcharts-series:nth-of-type(3) rect { fill: var(--tt-warn, #ff832b); }
+html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-series-group .highcharts-series:nth-of-type(1) rect { fill: var(--tt-err, #f68482); }
+html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-series-group .highcharts-series:nth-of-type(3) rect { fill: var(--tt-warn, #fb9d59); }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-series-group .highcharts-series:nth-of-type(5) rect { fill: var(--tt-accent, #FCC419); }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys text { fill: var(--tt-text-dim, #8a8a8a) !important; }
 html.tt-shares-on.tt-on-stats[data-tt-page="stats"] #sys .highcharts-title,
@@ -376,11 +376,11 @@ html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label.lite
 html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label:is(.error, .warn) label::before {
   content: ""; width: 8px; height: 8px; border-radius: var(--tt-radius-pill); order: 2; background: var(--tt-dot);
 }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label.error { --tt-dot: var(--tt-err, #ff8389); }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label.warn { --tt-dot: var(--tt-warn, #ff832b); }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label.error { --tt-dot: var(--tt-err, #f68482); }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls .label.warn { --tt-dot: var(--tt-warn, #fb9d59); }
 html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span:is(.error, .warn, .system, .array, .login) { background: none !important; }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span.error { color: var(--tt-err-ink, #ff8389) !important; }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span.warn { color: var(--tt-warn-ink, #ff832b) !important; }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span.error { color: var(--tt-err-ink, #fb9795) !important; }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span.warn { color: var(--tt-warn-ink, #fb9d59) !important; }
 html.tt-tools-on[data-tt-page="syslog"] #displaybox pre span:is(.system, .array, .login) { color: var(--tt-text-chip, #cfcfcf) !important; background: var(--tt-chip) !important; }
 /* The filter boxes are switches, drawn on the input. */
 html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"] {
@@ -418,7 +418,7 @@ html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[cla
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[class*="border-2"] * { color: inherit !important; }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[class*="border-2"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="text-green-"] { color: var(--tt-text, #e6e6e6) !important; }
-html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="text-green-"] svg { color: var(--tt-ok-ink, #6fdc8c); }
+html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="text-green-"] svg { color: var(--tt-ok-ink, #78d694); }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is([class*="bg-gray-200"], [class*="bg-grey"]):not([class*="border-2"]) {
   background: var(--tt-chip) !important; color: var(--tt-text-chip, #cfcfcf) !important; border: none !important;
 }

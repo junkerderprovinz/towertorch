@@ -151,8 +151,8 @@ html.tt-shares-on #displaybox .tt-shield {
   font-size: var(--tt-text-title); line-height: 1; color: var(--tt-text-dim2);
   border-radius: var(--tt-radius-control);
 }
-html.tt-shares-on #displaybox .tt-shield-ok { color: var(--tt-ok-ink, #6fdc8c); }
-html.tt-shares-on #displaybox .tt-shield-warn { color: var(--tt-warn-ink, #ff832b); }
+html.tt-shares-on #displaybox .tt-shield-ok { color: var(--tt-ok-ink, #78d694); }
+html.tt-shares-on #displaybox .tt-shield-warn { color: var(--tt-warn-ink, #fb9d59); }
 html.tt-shares-on #displaybox .tt-shield:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tt-shr-accent, #FCC419); }
 /* The native disk orbs (i.fa-circle.orb in the device column) take the same shape. A font glyph
    cannot change form, so it collapses to font-size 0 and the box paints currentColor, still driven
@@ -314,11 +314,11 @@ html.tt-shares-rbneutral.tt-on-main:not(.tt-state-native) #displaybox tr:hover .
    old classes stay for builds that still set them. */
 html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child            { background: var(--tt-shr-accent, #FCC419) !important; }
 html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.greenbar,
-html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-green  { background: var(--tt-ok, #6fdc8c) !important; }
+html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-green  { background: var(--tt-ok, #78d694) !important; }
 html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.orangebar,
-html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-amber  { background: var(--tt-warn, #ff832b) !important; }
+html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-amber  { background: var(--tt-warn, #fb9d59) !important; }
 html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.redbar,
-html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-red    { background: var(--tt-err, #ff8389) !important; }
+html.tt-shares-on.tt-on-main.tt-state-native #displaybox .usage-disk:not(.sys):not(.mm) > span:first-child.tt-fill-red    { background: var(--tt-err, #f68482) !important; }
 /* the label sits in flow with top:-0.4rem natively; here it is pinned centred right inside the bar */
 html.tt-shares-on.tt-on-main #displaybox .usage-disk:not(.sys):not(.mm) > span:last-child {
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
@@ -934,7 +934,7 @@ html.tt-shares-on.tt-on-main #displaybox :is(table.array_status, .tt-aop-pills) 
 }
 html.tt-shares-on.tt-on-main #displaybox :is(table.array_status, .tt-aop-pills) .tt-aop-status.tt-aop-ok strong { font-weight: inherit; }
 html.tt-shares-on.tt-on-main #displaybox :is(table.array_status, .tt-aop-pills) .tt-aop-status.tt-aop-ok::before {
-  content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--tt-ok, #6fdc8c);
+  content: ""; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--tt-ok, #78d694);
 }
 html.tt-shares-on.tt-on-main #displaybox :is(table.array_status, .tt-aop-pills) .tt-aop-status.tt-aop-warn { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
 html.tt-shares-on.tt-on-main #displaybox :is(table.array_status, .tt-aop-pills) .tt-aop-status.tt-aop-off  { background: var(--tt-neutral-wash); color: var(--tt-neutral-ink); }

@@ -33,9 +33,9 @@
 .tt-mw-ord { color: var(--tt-text-dim); font-weight: 400; }
 .tt-mw-avail { grid-column: 2 / 4; display: flex; align-items: center; gap: 7px; color: var(--tt-text-dim); font-size: var(--tt-text-meta); }
 .tt-mw-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--tt-neutral-ink); }
-.tt-mw-dot-ok { background: var(--tt-ok, #6fdc8c); }
-.tt-mw-dot-warn { background: var(--tt-warn, #ff832b); }
-.tt-mw-dot-err { background: var(--tt-err, #ff8389); }
+.tt-mw-dot-ok { background: var(--tt-ok, #78d694); }
+.tt-mw-dot-warn { background: var(--tt-warn, #fb9d59); }
+.tt-mw-dot-err { background: var(--tt-err, #f68482); }
 .tt-mw-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tt-mw-row + .tt-mw-row { margin-top: 10px; }
 .tt-mw-lbl { font-weight: 600; min-width: 92px; display: inline-flex; align-items: center; gap: 6px; }

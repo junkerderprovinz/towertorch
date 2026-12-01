@@ -162,7 +162,7 @@ html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) spa
   display: inline-block; width: 8px; height: 8px; margin: 0 6px 0 0; border-radius: 50%; font-size: 0; vertical-align: middle;
   background: var(--tt-text-dim, #8a8a8a);
 }
-html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer .inner > i.paused { background: var(--tt-warn, #ff832b); }
+html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer .inner > i.paused { background: var(--tt-warn, #fb9d59); }
 html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer .inner > .state {
   margin: 0; font-size: var(--tt-text-meta); font-weight: 400; color: var(--tt-text-dim, #8a8a8a);
 }

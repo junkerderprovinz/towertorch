@@ -116,8 +116,8 @@ console.log('\nThe list wears the same shield');
 console.log('\nThe colours say the state in every mode');
 {
   const rule = (sel) => { const m = new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}').exec(css); return m ? m[1] : ''; };
-  ok('protected draws in the ok ink, which the light themes darken', /color: var\(--tt-ok-ink, #6fdc8c\)/.test(rule('html.tt-shares-on #displaybox .tt-shield-ok')));
-  ok('not fully protected in the warning ink', /color: var\(--tt-warn-ink, #ff832b\)/.test(rule('html.tt-shares-on #displaybox .tt-shield-warn')));
+  ok('protected draws in the ok ink, which the light themes darken', /color: var\(--tt-ok-ink, #78d694\)/.test(rule('html.tt-shares-on #displaybox .tt-shield-ok')));
+  ok('not fully protected in the warning ink', /color: var\(--tt-warn-ink, #fb9d59\)/.test(rule('html.tt-shares-on #displaybox .tt-shield-warn')));
   ok('the plain shield stays dim', /color: var\(--tt-text-dim2\)/.test(rule('html.tt-shares-on #displaybox .tt-shield')));
   ok('the shield is as tall as the title text, in both views', /font-size: var\(--tt-text-title\)/.test(rule('html.tt-shares-on #displaybox .tt-shield')));
   ok('no accent or rainbow colour reaches it', !/\.tt-shield[^{]*\{[^}]*(--tt-rb|accent)[^}]*color/.test(css.replace(/:focus-visible[^}]*\}/g, '')));

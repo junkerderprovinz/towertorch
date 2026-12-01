@@ -102,7 +102,7 @@ html.tt-vms-on.tt-vm-rainbow #kvm_list .tt-limbtn-set { background: var(--tt-rb-
 #tt-vmlim .tt-corebox { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; background: var(--tt-surface-card); border: none; border-radius: var(--tt-radius-control); align-items: stretch; }
 #tt-vmlim .tt-corebox-tag { text-align: center; font-size: var(--tt-text-meta); line-height: 1; color: var(--tt-text-dim, #8a8a8a); user-select: none; }
 #tt-vmlim .tt-corebox-p .tt-corebox-tag { color: var(--tt-accent-ink, #FCC419); }
-#tt-vmlim .tt-corebox-e .tt-corebox-tag { color: var(--tt-warn-ink, #ff832b); }
+#tt-vmlim .tt-corebox-e .tt-corebox-tag { color: var(--tt-warn-ink, #fb9d59); }
 #tt-vmlim .tt-core { width: 34px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip); border: none; border-radius: var(--tt-radius-pill); font-size: var(--tt-text-meta); cursor: pointer; user-select: none; box-sizing: border-box; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 #tt-vmlim .tt-core:hover { background: var(--tt-hover-raised); color: var(--tt-text, #e6e6e6); }
 #tt-vmlim .tt-core-on { background: var(--tt-accent, #FCC419); color: var(--tt-accent-text, #161616); }
