@@ -27,7 +27,7 @@ function grab(name) {
 console.log('\nUp to date shows as a green chip');
 {
   ok('no rule hides it', !/span\.green-text \{ display: none/.test(css));
-  ok('it takes the ok green while its column is on', /\.tt-enh\.tt-c-update #docker_list tr:is\(\.sortable, \.folder-element\):where\(:not\(\.folder\)\) td\.updatecolumn > span\.green-text \{ background: var\(--tt-ok, #6fdc8c\);/.test(css));
+  ok('it takes the ok wash while its column is on', /\.tt-enh\.tt-c-update #docker_list tr:is\(\.sortable, \.folder-element\):where\(:not\(\.folder\)\) td\.updatecolumn > span\.green-text \{ background: var\(--tt-ok-wash\); color: var\(--tt-ok-ink\) !important;/.test(css));
   ok('and goes with the update-status column', /\.tt-enh:not\(\.tt-c-update\)  #docker_list tr:is\(\.sortable, \.folder-element\):where\(:not\(\.folder\)\) td\.updatecolumn > span\.green-text,/.test(css));
 }
 

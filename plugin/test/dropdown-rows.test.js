@@ -59,8 +59,8 @@ console.log('\nThe check is GlimStone\'s');
 console.log('\nThe settings page\'s list stays dark on the light themes, and so does its text');
 {
   const rs = rules(read('styles/docker.css'));
-  ok('the panel has no theme surface of its own', /background:\s*var\(--tt-surface, #303030\)/.test(bodyOf(rs, '#tt-settings .tt-dsel-panel')));
-  ok('so its rows keep light text instead of the theme\'s', /color:\s*#e4e4e4/.test(bodyOf(rs, '#tt-settings .tt-dsel-opt')) && !/color:\s*var\(--tt-text/.test(bodyOf(rs, '#tt-settings .tt-dsel-opt')));
+  ok('the panel stands on the dark window surface', /background:\s*var\(--tt-dark-window\)/.test(bodyOf(rs, '#tt-settings .tt-dsel-panel')));
+  ok('so its rows keep the dark ramp\'s text instead of the theme\'s', /color:\s*var\(--tt-dark-text\)/.test(bodyOf(rs, '#tt-settings .tt-dsel-opt')) && !/color:\s*var\(--tt-text/.test(bodyOf(rs, '#tt-settings .tt-dsel-opt')));
 }
 
 console.log('\nNo dropdown entry fills with the accent any more');

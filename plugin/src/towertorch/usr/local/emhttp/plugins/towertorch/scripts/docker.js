@@ -1464,10 +1464,11 @@
     var pal = ttPalActive(RB_PAL);
     var off = localStorage.getItem("tt.rainbowrot") === "0" ? 0 : RB_OFFSET;
     Array.prototype.slice.call(bar.querySelectorAll(".tt-actbtn")).forEach(function (b2, i2) {
-      // The grey rest follows the theme's surface, so it is no dark slab on a light page.
-      var bg = "var(--tt-surface-3, #2e2e2e)", tx = "var(--tt-text-dim, #8a8a8a)";
+      // The grey rest follows the theme's surface, so it is no dark slab on a light page, and a
+      // placeholder wears the disabled wash and ink.
+      var bg = "var(--tt-disabled-wash)", tx = "var(--tt-disabled-ink)";
       if (!b2.classList.contains("tt-actoff")) {
-        tx = "var(--tt-text, #e6e6e6)";
+        bg = "var(--tt-surface-3, #2e2e2e)"; tx = "var(--tt-text, #e6e6e6)";
         if (colorsOn) {
           bg = !rb ? (effc("accent") || "#FCC419") : (b2.classList.contains("tt-act-del") && window.TTTheme ? window.TTTheme.deleteSlot(pal, i2 + off) : pal[(i2 + off) % pal.length]);
           tx = idealText(bg);
@@ -1725,8 +1726,8 @@
     // with a hundred containers that is a hundred recalculations in one blocking task.
     var upNative = localStorage.getItem("tt.statenative") === "1";
     var upRs = getComputedStyle(document.documentElement);
-    ttUpBg = upNative ? "var(--tt-warn, #ff832b)" : ((upRs.getPropertyValue("--tt-rbaccent") || "").trim() || (upRs.getPropertyValue("--tt-accent") || "").trim() || "#FCC419");
-    ttUpFg = upNative ? "var(--tt-warn-fg, #161616)" : ((upRs.getPropertyValue("--tt-rbaccent-text") || "").trim() || (upRs.getPropertyValue("--tt-accent-text") || "").trim() || "#161616");
+    ttUpBg = upNative ? "var(--tt-warn-wash)" : ((upRs.getPropertyValue("--tt-rbaccent") || "").trim() || (upRs.getPropertyValue("--tt-accent") || "").trim() || "#FCC419");
+    ttUpFg = upNative ? "var(--tt-warn-ink)" : ((upRs.getPropertyValue("--tt-rbaccent-text") || "").trim() || (upRs.getPropertyValue("--tt-accent-text") || "").trim() || "#161616");
     // The advanced/basic read is cached for this pass (see isAdvancedView) and reset in a finally,
     // so a mid-pass exception cannot leave a later call reading a stale value.
     ttAdvCache = isAdvancedViewReal();
