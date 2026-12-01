@@ -90,7 +90,7 @@ const OK_ROW = `<tr id="demo" style="--tt-rb-c: #24d971; --tt-rb-ct: #161616;"><
   `<td><input type="checkbox" data="demo.plg" class="remove tt-cb-del tt-cb-hidden" onclick="multiRemove()" data-ttp="1"><input type="button" id="demo:remove" data="demo.plg" class="remove tt-b-del tt-rm-native" value="Löschen" data-ttp="1"><span class="tt-b-del tt-b-delicon" role="button" tabindex="0" title="Plugin löschen" aria-label="Plugin löschen"><svg viewBox="0 0 14 14"></svg></span></td></tr>`;
 const UPDATE_ROW = `<tr id="other"><td data-ttp="1" data-tt-pname="Other"><div class="tt-plugname"><div class="tt-plugico"><i class="fa fa-users list"></i></div><div class="tt-plugtxt"><div class="tt-plugtitle">Other</div></div></div></td><td></td>` +
   `<td><span class="tt-b tt-plugauth"><span class="tt-b-k">Von</span><span class="tt-b-v">Team</span></span></td>` +
-  `<td id="vid-other"><div class="tt-plugver"><span class="tt-b tt-plugnew"><span class="tt-b-k">Neu</span><span class="tt-b-v">2.0</span></span><span class="tt-b tt-verb"><span class="tt-b-k">Version</span><span class="tt-b-v">1.0</span></span></div></td>` +
+  `<td id="vid-other"><div class="tt-plugver"><span class="tt-b tt-plugnew"><span class="tt-b-k">Neu</span><span class="tt-b-v">2.0</span></span><span class="tt-b tt-verb"><span class="tt-b-k">Version</span><span class="tt-b-v">1.0</span></span></div><div class="sl-chiprow"><a class="sl-chip" href="#" title="ShipLog: Update verfügbar · Changelog anzeigen"><svg class="sl-ico"></svg><span>Changelog</span><span class="sl-amp sl-mid"></span></a></div></td>` +
   `<td id="sid-other" data="0"><input type="button" id="other:update" data="other.plg" class="update" value="Aktualisieren" onclick='openInstall("plugin update other.plg","Plugin aktualisieren","other:update","loadlist");' style="background: var(--tt-warn, #ff832b) !important;" data-ttp="1"></td>` +
   `<td><input type="button" id="other:remove" data="other.plg" class="remove" value="Löschen"></td></tr>`;
 const NONE = `<tr><td colspan='6' style='text-align:center;padding-top:12px'><i class='fa fa-check-square-o icon'></i> Keine Plugins installiert</td><tr>`;
@@ -139,6 +139,8 @@ console.log('\nThe readers follow the painted rows');
   ok('the card shows the logo, the gear, the name as a link and the support link', /<img src="\/plugins\/demo\/images\/demo\.png"/.test(card) && /class="tt-plugicm"[^>]*data-act="icons"[^>]*data-tip="Icon-Färbung"/.test(card) && /<a class="tt-plt-name" href="\/Settings\/Demo"/.test(card) && /class="tt-pluglink tt-plugsup" href="https:\/\/forums\.example\/demo" target="_blank"/.test(card));
   ok('it keeps "Auf dem neusten Stand" visible', /Auf dem neusten Stand/.test(card));
   ok('version, changelog link and trash at its foot', /tt-verb/.test(card) && /data-act="changelog">Changelog</.test(card) && /<span data-act="remove" class="tt-b-del tt-b-delicon"/.test(card));
+  ok('ShipLog\'s chip is read from the version cell where ShipLog put it', !!other.shiplog && /sl-chip/.test(other.shiplog.getAttribute('class')) && !demo.shiplog);
+  ok('the tile carries it at its foot as an action, its state dot and bubble along', /<a class="sl-chip" href="#" title="ShipLog: Update verfügbar · Changelog anzeigen" data-act="shiplog"><svg class="sl-ico"><\/svg><span>Changelog<\/span><span class="sl-amp sl-mid"><\/span><\/a>/.test(card2) && !/sl-chip/.test(card), card2.slice(card2.indexOf('tt-plt-foot')));
   ok('a pending update shows the button in the row\'s colour and the new version', /<span class="tt-plt-upd" role="button" tabindex="0" data-act="update" style="background: var\(--tt-warn, #ff832b\) !important;">Aktualisieren<\/span>/.test(card2) && /tt-plugnew/.test(card2));
 }
 
@@ -157,6 +159,10 @@ console.log('\nThe actions click the row\'s own controls');
   ok('the update clicks Unraid\'s own button', other.update.clicks === 1);
   R.run('update', c);
   ok('a plugin without an update has nothing to click', demo.changelog.clicks === 1 && demo.remove.clicks === 1);
+  R.run('shiplog', c2);
+  ok('ShipLog\'s chip clicks the row\'s chip, whose handler opens ShipLog\'s window', other.shiplog.clicks === 1);
+  R.run('shiplog', c);
+  ok('a plugin ShipLog has not tagged has no chip to click', demo.changelog.clicks === 1);
   R.run('icons', c, 'anchor');
   ok('the gear opens the icon colouring of this plugin', pop && pop[0] === 'anchor' && pop[1] === 'plugin' && pop[2] === 'Demo Plugin');
 
