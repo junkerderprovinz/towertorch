@@ -88,15 +88,19 @@ const doc = (withFv, body) => ({ querySelector: (s) => (withFv && /folderview\.p
 
 console.log('\nThe Tools and Settings tables read on the light themes');
 {
+  const { contrast, oklabL } = require('./colour');
   const toks = (light) => tokens(light);
+  // A cell stands on the page or on a fieldset card, so its ink reads at 4.5:1 on both.
+  const reads = (v, t) => ['var(--tt-surface-base)', 'var(--tt-surface-1)'].every((g) => contrast(resolve(v, t), resolve(g, t)) >= 4.5);
   for (const theme of ['Theme--white', 'Theme--azure']) {
     const td = { tag: 'td', classes: [], attrs: {}, states: {}, html: ['tt-tools-on', theme], inside: ['#displaybox'] };
     const c = candidates('every', td, 'color');
     const win = c[c.length - 1];
-    ok('a foreign table cell is dark on ' + theme, !!win && resolve(win.value, toks(true)) === '#303030', win && (win.selector + ' -> ' + win.value));
+    ok('a foreign table cell is dark on ' + theme, !!win && oklabL(resolve(win.value, toks(true))) < 0.5 && reads(win.value, toks(true)), win && (win.selector + ' -> ' + win.value));
   }
   const dark = candidates('every', { tag: 'td', classes: [], attrs: {}, states: {}, html: ['tt-tools-on'], inside: ['#displaybox'] }, 'color');
-  ok('and stays light on the dark themes', resolve(dark[dark.length - 1].value, toks(false)) === '#d6d6d6');
+  const dv = dark[dark.length - 1].value;
+  ok('and stays light on the dark themes', oklabL(resolve(dv, toks(false))) > 0.6 && reads(dv, toks(false)), dv);
 }
 
 console.log('\nFolderView Plus is found by its own assets');
@@ -238,7 +242,11 @@ console.log('\nZFS Master NG\'s table is not an array table');
 console.log('\nThe light themes, beyond the tables');
 {
   const header = read('sheets/TowerTorch.Header.css');
-  ok('the bell takes the dark header\'s ink on every theme', /html\.tt-header-on \[data-tt-trig="bell"\] \{ position: relative; --tt-ink-min: 0\.74; --tt-ink-max: 1; --tt-warn-ink: #ff832b; --tt-err-ink: #ff8389; \}/.test(header));
+  {
+    const dark = require('./cascade').tokens(false);
+    const bell = /html\.tt-header-on \[data-tt-trig="bell"\] \{ position: relative; --tt-ink-min: 0\.74; --tt-ink-max: 1; --tt-warn-ink: ([^;]+); --tt-err-ink: ([^;]+); \}/.exec(header);
+    ok('the bell takes the dark header\'s ink on every theme', !!bell && bell[1] === dark['--tt-warn-ink'] && bell[2] === dark['--tt-err-ink'], bell && bell[1] + ' / ' + bell[2]);
+  }
   const info = { tag: 'span', classes: ['tt-info', 'tt-dk-info'], attrs: {}, states: {}, html: ['tt-shares-on', 'tt-on-main', 'tt-dk-on', 'Theme--white'], outside: ['.tt-win-title', '.ca_homeTemplatesHeader', '.tt-win'] };
   const page = ['sheets/TowerTorch.Tokens.css', 'sheets/TowerTorch.Disks.css', 'sheets/TowerTorch.Shares.css'];
   const c = candidates(page, info, 'color'), win = c[c.length - 1];
