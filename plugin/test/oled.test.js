@@ -1,4 +1,4 @@
-// OLED (GlimStone 4.2.0 and 4.3.0): a switch under Dark mode puts the dark look on true black.
+// OLED (GlimStone rule 43): a switch under Dark mode puts the dark look on true black.
 // data-oled on <html> asks for it, the same attribute ShipLog reads, and it counts only while
 // Unraid shows a dark theme. The choice belongs to the screen, so it stays on the device under a
 // key the engine's mirror never pushes, and under a light theme the switch refuses with a reason.
@@ -11,19 +11,25 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
 
 const css = read('sheets/TowerTorch.Tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
-const block = (/html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\),\s*html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\) :is\(([^)]*)\) \{([^}]*)\}/.exec(css) || []);
-const decl = (name) => { const m = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^;]+);').exec(block[2] || ''); return m ? m[1].trim() : null; };
+const block = (/html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\) \{([^}]*)\}/.exec(css) || []);
+const decl = (name) => { const m = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^;]+);').exec(block[1] || ''); return m ? m[1].trim() : null; };
+const { oklabL, contrast } = require('./colour');
+// the token sheet's dark ramp under OLED, with the default accent filled in
+const at = (name) => { const v = decl(name); return v && v.replace(/var\(--tt-accent\)/g, '#FCC419'); };
 
 console.log('\nThe tokens');
-ok('an OLED block keyed on data-oled and a dark Unraid theme', !!block[2]);
-ok('the page base is black', decl('--tt-surface-base') === '#000000', decl('--tt-surface-base'));
-ok('a card steps down to #161616', decl('--tt-surface-1') === '#161616', decl('--tt-surface-1'));
-ok('a field steps down to #262626', decl('--tt-surface-3') === '#262626', decl('--tt-surface-3'));
-const lum = (h) => parseInt(h.slice(1, 3), 16);
-const order = ['--tt-surface-base', '--tt-surface-1', '--tt-surface-2', '--tt-surface-3'].map(decl);
-ok('the surfaces keep their order', order.every(Boolean) && order.every((v, i) => !i || lum(v) > lum(order[i - 1])), order.join(' < '));
-ok('TowerTorch\'s windows step down with the page', /\.tt-pop/.test(block[1] || '') && /\.tt-win/.test(block[1] || '') && /\.tt-menu/.test(block[1] || ''));
-ok('the text, accent and switch track stay as they are', !/--tt-text|--tt-accent|--tt-toggle/.test(block[2] || ''));
+ok('an OLED block keyed on data-oled and a dark Unraid theme', !!block[1]);
+ok('the page base is black', decl('--tt-dark-base') === '#000000', decl('--tt-dark-base'));
+ok('a card steps down to 0.22', !!at('--tt-dark-1') && Math.abs(oklabL(at('--tt-dark-1')) - 0.22) < 0.002, at('--tt-dark-1'));
+ok('a control\'s rest steps down to 0.335', !!at('--tt-dark-3') && Math.abs(oklabL(at('--tt-dark-3')) - 0.335) < 0.002, at('--tt-dark-3'));
+const order = ['--tt-dark-base', '--tt-dark-1', '--tt-dark-2', '--tt-dark-3'].map(at);
+ok('the surfaces keep their order', order.every(Boolean) && order.every((v, i) => !i || oklabL(v) > oklabL(order[i - 1])), order.join(' < '));
+ok('the card reads as a surface on the black without its shadow', !!at('--tt-dark-1') && contrast(at('--tt-dark-1'), '#000000') >= 1.2, at('--tt-dark-1') && contrast(at('--tt-dark-1'), '#000000').toFixed(2));
+{
+  const island = (/\.tt-pop, \.tt-menu, \.tt-win, [^{]*\{([^}]*)\}/.exec(css) || [])[1] || '';
+  ok('TowerTorch\'s windows read the same ramp, so they step down with the page', /--tt-surface-1: var\(--tt-dark-1\)/.test(island) && /--tt-surface-3: var\(--tt-dark-3\)/.test(island) && /--tt-surface-window: var\(--tt-dark-window\)/.test(island));
+}
+ok('the text, accent and switch track stay as they are', !/--tt-dark-text|--tt-accent:|--tt-dark-track|--tt-dark-knob/.test(block[1] || ''));
 ok('the page itself goes black under the theming gate', /html\.tt-popups-on\[data-oled\]:is\(\.Theme--black, \.Theme--gray\) body \{ background-color: #000000 !important; \}/.test(css));
 ok('a light theme never reads it', !/data-oled[^{]*Theme--(white|azure)/.test(css));
 

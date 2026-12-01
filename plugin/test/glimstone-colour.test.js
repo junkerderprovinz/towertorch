@@ -50,7 +50,7 @@ ok('--tt-accent-ink moves the accent onto the ramp\'s OKLab step, unless a picke
 ok('the dark themes lift it to GlimStone\'s 0.74 at least', decl(dark, '--tt-ink-min') === '0.74' && decl(dark, '--tt-ink-max') === '1', decl(dark, '--tt-ink-min'));
 ok('the light themes take it down to 0.5 at most', decl(light, '--tt-ink-min') === '0' && decl(light, '--tt-ink-max') === '0.5', decl(light, '--tt-ink-max'));
 ok('the light override reads the light ramp\'s own ink first', decl(light, '--tt-accent-ink') === `var(--tt-accent-ink-light, ${INK('var(--tt-accent)')})`, decl(light, '--tt-accent-ink'));
-ok('more contrast takes GlimStone\'s second step', /@media \(prefers-contrast: more\) \{\s*html \{ [^}]*--tt-ink-min: 0\.84;[^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{ --tt-ink-max: 0\.40;[^}]*\}/.test(clean(TOKENS)));
+ok('more contrast takes GlimStone\'s second step', /@media \(prefers-contrast: more\) \{\s*html \{[^}]*--tt-ink-min: 0\.84;[^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{[^}]*--tt-ink-max: 0\.40;[^}]*\}/.test(clean(TOKENS)));
 ok('a picked hover reads the ramp\'s own first', decl(dark, '--tt-accent-hover') === 'var(--tt-accent-hover-dark, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)))' && decl(light, '--tt-accent-hover') === 'var(--tt-accent-hover-light, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)))', decl(light, '--tt-accent-hover'));
 {
   const fav = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Favorites.css'), 'utf8');
@@ -78,9 +78,9 @@ console.log('\nRainbow colours glyphs, never text');
 
 console.log('\nThe state colours are GlimStone\'s, with light-theme variants');
 const STATES = {
-  ok:   { dark: ['#6fdc8c', '#161616', '#6fdc8c'], light: ['#198038', '#fff', '#0e6027'] },
-  warn: { dark: ['#ff832b', '#161616', '#ff832b'], light: ['#ba4e00', '#fff', '#ba4e00'] },
-  err:  { dark: ['#ff8389', '#161616', '#ff8389'], light: ['#da1e28', '#fff', '#da1e28'] },
+  ok:   { dark: ['oklch(0.8 0.13 152)', '#161616', 'oklch(0.8 0.13 152)'], light: ['oklch(0.5 0.12 152)', '#fff', 'oklch(0.46 0.11 152)'] },
+  warn: { dark: ['oklch(0.78 0.14 55)', '#161616', 'oklch(0.78 0.14 55)'], light: ['oklch(0.56 0.14 52)', '#fff', 'oklch(0.48 0.12 52)'] },
+  err:  { dark: ['oklch(0.74 0.14 22)', '#161616', 'oklch(0.78 0.12 22)'], light: ['oklch(0.53 0.18 25)', '#fff', 'oklch(0.48 0.17 25)'] },
 };
 for (const [s, v] of Object.entries(STATES)) {
   for (const [theme, block] of [['dark', dark], ['light', light]]) {
@@ -112,9 +112,9 @@ for (const [s, v] of Object.entries(STATES)) {
 }
 
 console.log('\nThe scrim behind a window');
-ok('dark: black at .72', decl(dark, '--tt-backdrop-dim') === 'rgba(0, 0, 0, .72)', decl(dark, '--tt-backdrop-dim'));
-ok('light: black at .62', decl(light, '--tt-backdrop-dim') === 'rgba(0, 0, 0, .62)', decl(light, '--tt-backdrop-dim'));
-ok('a 6px blur', decl(dark, '--tt-backdrop-blur') === 'blur(6px)', decl(dark, '--tt-backdrop-blur'));
+ok('dark: black at .5', decl(dark, '--tt-backdrop-dim') === 'rgba(0, 0, 0, .5)', decl(dark, '--tt-backdrop-dim'));
+ok('light: black at .42, so the page still shows where the window came from', decl(light, '--tt-backdrop-dim') === 'rgba(0, 0, 0, .42)', decl(light, '--tt-backdrop-dim'));
+ok('an 8px blur', decl(dark, '--tt-backdrop-blur') === 'blur(8px)', decl(dark, '--tt-backdrop-blur'));
 
 console.log('\nThe rainbow palette is GlimStone\'s Carbon 30 set, in every copy');
 {
@@ -164,17 +164,17 @@ console.log('\nThe accent presets are the GlimStone eight, all of them offered')
   ok('the column matrix takes palette positions rather than a list of its own', /window\.TTTheme\.rbColor\(i, accent\)/.test(settings) && !/var RB = \["#1f9d55"/.test(settings));
 }
 
-console.log('\nThe hover is GlimStone\'s --hover: surface3\'s lightness in the accent\'s hue');
+console.log('\nThe hover is GlimStone\'s --hover: a step under surface3 in the accent\'s hue');
 {
   const HOVER = (l) => `oklab(from var(--tt-rbaccent, var(--tt-accent)) ${l} calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)))`;
   const css = clean(TOKENS);
   const island = (/\.tt-pop, \.tt-menu, \.tt-win, [^{]*\{([^}]*)\}/.exec(css) || [])[1] || '';
-  const oled = (/html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\),[^{]*\{([^}]*)\}/.exec(css) || [])[1] || '';
-  ok('it takes 30% of the accent\'s chroma', decl(dark, '--tt-hover-chroma') === '0.3', decl(dark, '--tt-hover-chroma'));
-  ok('the dark themes sit at 0.432', decl(dark, '--tt-hover-dark') === HOVER('0.432') && decl(dark, '--tt-hover') === 'var(--tt-hover-dark)', decl(dark, '--tt-hover-dark'));
-  ok('the light themes at 0.861', decl(light, '--tt-hover') === HOVER('0.861'), decl(light, '--tt-hover'));
+  const oled = (/html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\) \{([^}]*)\}/.exec(css) || [])[1] || '';
+  ok('it takes 22% of the accent\'s chroma', decl(dark, '--tt-hover-chroma') === '0.22', decl(dark, '--tt-hover-chroma'));
+  ok('the dark themes sit at 0.345', decl(dark, '--tt-hover-dark') === HOVER('0.345') && decl(dark, '--tt-hover') === 'var(--tt-hover-dark)', decl(dark, '--tt-hover-dark'));
+  ok('the light themes at 0.885', decl(light, '--tt-hover') === HOVER('0.885'), decl(light, '--tt-hover'));
   ok('the windows that stay dark take the dark one again', decl(island, '--tt-hover') === 'var(--tt-hover-dark)', decl(island, '--tt-hover'));
-  ok('OLED moves it one step down with surface3', decl(oled, '--tt-hover') === 'oklab(from var(--tt-hover-dark) 0.338 a b)', decl(oled, '--tt-hover'));
+  ok('OLED moves it down with surface3, to 0.315', decl(oled, '--tt-hover-dark') === HOVER('0.315'), decl(oled, '--tt-hover-dark'));
 
   const lin = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
   const gamma = (v) => Math.round(Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)) * 255);
@@ -189,16 +189,19 @@ console.log('\nThe hover is GlimStone\'s --hover: surface3\'s lightness in the a
   };
   const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
   const ratio = (x, y) => (Math.max(lum(x), lum(y)) + 0.05) / (Math.min(lum(x), lum(y)) + 0.05);
-  const hover = (hex, l) => { const [, a, b] = oklab(hex); return rgbOf([l, a * 0.3, b * 0.3]); };
-  const TEXT = { dark: [230, 230, 230], light: [28, 28, 28], chip: [207, 207, 207] };
+  const hover = (hex, l) => { const [, a, b] = oklab(hex); return rgbOf([l, a * 0.22, b * 0.22]); };
+  // the stone text steps on the same accent, as the token sheet tints them
+  const { rgba } = require('./colour');
+  const stone = (hex, l, k, cap) => rgba(`oklch(from ${hex} ${l} min(calc(c * ${k}), ${cap}) h)`);
   const low = [];
   for (const h of GS_PRESETS.concat(GS_RAINBOW, ['#0f62fe', '#00ff00', '#ffff66', '#5a1d8c', '#808080'])) {
-    if (ratio(TEXT.dark, hover(h, 0.432)) < 4.5 || ratio(TEXT.chip, hover(h, 0.432)) < 4.5) low.push(h + ' dark');
-    if (ratio(TEXT.dark, hover(h, 0.338)) < 4.5) low.push(h + ' oled');
-    if (ratio(TEXT.light, hover(h, 0.861)) < 4.5) low.push(h + ' light');
+    const text = stone(h, 0.95, 0.03, 0.005), chip = stone(h, 0.8, 0.05, 0.009), dark = stone(h, 0.2, 0.05, 0.009);
+    if (ratio(text, hover(h, 0.345)) < 4.5 || ratio(chip, hover(h, 0.345)) < 4.5) low.push(h + ' dark');
+    if (ratio(text, hover(h, 0.315)) < 4.5) low.push(h + ' oled');
+    if (ratio(dark, hover(h, 0.885)) < 4.5) low.push(h + ' light');
   }
   ok('the text on it keeps 4.5:1 for every preset, rainbow position and picked colour', low.length === 0, low.join(', '));
-  ok('a grey accent gives a plain grey', (([r, g, b]) => r === g && g === b)(hover('#808080', 0.432)));
+  ok('a grey accent gives a plain grey', (([r, g, b]) => r === g && g === b)(hover('#808080', 0.345)));
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

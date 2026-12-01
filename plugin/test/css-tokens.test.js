@@ -48,11 +48,13 @@ console.log('\nEvery call site falls back to the colour its token holds');
 {
   const tokens = fs.readFileSync(TOKENS, 'utf8');
   const sources = files(ROOT, ['.css', '.js', '.php', '.page']).map((f) => [f, fs.readFileSync(f, 'utf8')]);
+  const { rgba } = require('./colour');
+  const hex = (c) => '#' + c.slice(0, 3).map((x) => x.toString(16).padStart(2, '0')).join('');
   for (const name of ['--tt-ok', '--tt-warn', '--tt-err', '--tt-info']) {
-    const m = new RegExp(name + ':\\s*(#[0-9a-fA-F]{6})\\s*;').exec(tokens);
+    const m = new RegExp(name + ':\\s*(#[0-9a-fA-F]{6}|oklch\\([\\d. ]+\\))\\s*;').exec(tokens);
     ok(name + ' is a plain colour in the token sheet', !!m);
     if (!m) continue;
-    const want = m[1].toLowerCase(), off = [];
+    const want = hex(rgba(m[1])), off = [];
     for (const [f, src] of sources) {
       const re = new RegExp('var\\(\\s*' + name + '\\s*,\\s*(#[0-9a-fA-F]{3,6})', 'g');
       let c;
@@ -62,22 +64,24 @@ console.log('\nEvery call site falls back to the colour its token holds');
   }
 }
 
-// Header.css declares --tt-surface-card dark on :root. The Apps info card, the notification
-// items and the Unraid API cards paint it behind text in --tt-text, which the light override
-// turns dark, so the card has to turn light with it or the text sits dark on dark.
+// The Apps info card, the notification items and the Unraid API cards paint --tt-surface-card
+// behind text in --tt-text, which the light override turns dark, so the card has to turn light
+// with it or the text sits dark on dark.
 console.log('\nThe card surface follows the light themes like the text on it');
 {
-  const tokens = fs.readFileSync(TOKENS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const header = fs.readFileSync(path.join(path.dirname(TOKENS), 'TowerTorch.Header.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const light = (/html\.Theme--white,\s*html\.Theme--azure\s*\{([^}]*)\}/.exec(tokens) || [])[1] || '';
-  const lum = (h) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255); };
-  ok('the light override block is found', light.length > 0);
-  ok('Header.css declares the card dark on :root', /:root\s*\{[^}]*--tt-surface-card:\s*#1[0-9a-f]{5}/i.test(header));
-  ok('the light override turns --tt-text dark', /--tt-text:\s*#[0-3][0-9a-f]{5}/i.test(light));
-  const card = /--tt-surface-card:\s*(#[0-9a-f]{6})/i.exec(light);
-  ok('the light override declares --tt-surface-card', !!card);
-  ok('and it is a light surface', !!card && lum(card[1]) > 200, card && card[1]);
-  ok('the info card reads the token', /#sidenavContent \.tt-ic-card\s*\{[^}]*background:\s*var\(--tt-surface-card/.test(tokens));
+  const { tokens, resolve } = require('./cascade');
+  const { oklabL, contrast } = require('./colour');
+  const css = fs.readFileSync(TOKENS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const dark = tokens(false), light = tokens(true);
+  const at = (map, name) => resolve('var(' + name + ')', map);
+  ok('the card is a dark surface on the dark themes', oklabL(at(dark, '--tt-surface-card')) < 0.3, at(dark, '--tt-surface-card'));
+  ok('the light override turns --tt-text dark', oklabL(at(light, '--tt-text')) < 0.3, at(light, '--tt-text'));
+  ok('and the card light', oklabL(at(light, '--tt-surface-card')) > 0.9, at(light, '--tt-surface-card'));
+  for (const [theme, map] of [['dark', dark], ['light', light]]) {
+    const r = contrast(at(map, '--tt-text'), at(map, '--tt-surface-card'));
+    ok(theme + ': the text reads at 4.5:1 on the card', r >= 4.5, r.toFixed(2) + ':1');
+  }
+  ok('the info card reads the token', /#sidenavContent \.tt-ic-card\s*\{[^}]*background:\s*var\(--tt-surface-card/.test(css));
 }
 
 // Unraid paints its header bar with --header-background-color, which the white theme keeps dark
@@ -87,13 +91,11 @@ console.log('\nChips on the header bar take the header ink, not the page ink');
 {
   const tokens = fs.readFileSync(TOKENS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   const header = fs.readFileSync(path.join(path.dirname(TOKENS), 'TowerTorch.Header.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  // the dark defaults are spread over every plain html { } block
-  let dark = ''; const blocks = /(^|\})\s*html\s*\{([^}]*)\}/g; let b;
-  while ((b = blocks.exec(tokens))) dark += b[2];
+  const { tokens: tokenMap, resolve } = require('./cascade');
+  const dark = tokenMap(false);
   const light = (/html\.Theme--white,\s*html\.Theme--azure\s*\{([^}]*)\}/.exec(tokens) || [])[1] || '';
-  const chipDark = (/--tt-text-chip:\s*(#[0-9a-f]{6})/i.exec(dark) || [])[1];
-  const inkDark = (/--tt-header-ink:\s*(#[0-9a-f]{6})/i.exec(dark) || [])[1];
-  ok('the dark chip ink is found', !!chipDark);
+  const chipDark = resolve('var(--tt-text-chip)', dark), inkDark = resolve('var(--tt-header-ink)', dark);
+  ok('the dark chip ink is found', !/unset/.test(chipDark), chipDark);
   ok('the dark header ink is the dark chip ink, so the dark themes look the same', !!inkDark && inkDark === chipDark, inkDark + ' vs ' + chipDark);
   ok('the light header ink is Unraid\'s header text colour', /--tt-header-ink:\s*var\(--header-text-color\b/.test(light));
   const rules = [];

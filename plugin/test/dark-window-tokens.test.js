@@ -26,6 +26,7 @@ const darkHtml = computed(dark), lightHtml = computed(light);
 const windowDecls = {};
 let islandSel = '';
 for (const r of parseRules(fs.readFileSync(path.join(DIR, 'sheets/TowerTorch.Tokens.css'), 'utf8'))) {
+  if (/prefers-contrast/.test(r.media)) continue;
   if (r.selector.replace(/\s+/g, ' ').trim().startsWith('.tt-pop, .tt-menu, .tt-win, .tt-rowmenu')) { islandSel = r.selector; for (const d of r.decls) if (d.prop.startsWith('--')) windowDecls[d.prop] = d.value; }
 }
 function inWindow(htmlComputed) {
@@ -56,89 +57,78 @@ ok('on a dark theme the window changes nothing', Object.keys(windowDecls).every(
 // The Startplan window on a white theme in the reactive mode: resting chips and buttons
 // sit on the translucent chip grey over the window and take --tt-text-chip.
 console.log('\nThe Startplan window, white theme, reactive rest');
+const { rgba, contrast } = require('./colour');
+// the window's own surface, the lighter of the two a control stands on and so the harder one for light ink
+const WIN = rgba(resolve('var(--tt-surface-window)', lightWin));
 {
-  const lum = (rgb) => { const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(rgb[0]) + 0.7152 * l(rgb[1]) + 0.0722 * l(rgb[2]); };
-  const rgb = (v) => { let m = /^#([0-9a-f]{6})$/i.exec(v); if (m) { const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255, 1]; } m = /^rgba?\(([^)]*)\)$/.exec(v); if (m) { const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; } return null; };
-  const over = (top, base) => [0, 1, 2].map((i) => top[i] * top[3] + base[i] * (1 - top[3]));
-  // the content card, the lighter of the two surfaces a control stands on and so the harder one for light ink
-  const WIN = [0x24, 0x24, 0x24];
   const html = ['tt-docker-on', 'tt-shares-rbneutral', 'Theme--white'];
   const CTLS = { 'a resting day chip': ['tt-day'], '"+ Zeitplan"': ['tt-btn'], '"Speichern"': ['tt-btn', 'tt-btn-primary'] };
   for (const [what, classes] of Object.entries(CTLS)) {
     const el = { tag: 'span', classes, attrs: { class: classes.join(' ') }, states: {}, html };
     const top = (prop) => { const c = candidates('docker', el, prop).filter((x) => /\.tt-pop/.test(x.selector)); return c[c.length - 1]; };
-    const bg = top('background'), fg = top('color');
-    const b = bg && rgb(resolve(bg.value, lightWin)), f = fg && rgb(resolve(fg.value, lightWin));
-    const r = b && f ? (() => { const x = lum(over(b, WIN)), y = lum(f); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); })() : 0;
+    const bg = top('background') || top('background-color'), fg = top('color');
+    const r = bg && fg ? contrast(resolve(fg.value, lightWin), resolve(bg.value, lightWin), WIN) : 0;
     ok(`${what} reads at 4.5:1`, r >= 4.5, `${fg && resolve(fg.value, lightWin)} on ${bg && bg.value} = ${r.toFixed(2)}:1`);
   }
   // A field's ink competes with Unraid's input[type="text"]:where(...), which paints the white
   // theme's #1d1b1b and outweighs a single class, so its rules take part here.
   const { withUnraid } = require('./cascade');
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  for (const [what, type, states, fill] of [['the max./Std. field', 'number', {}, [0x2e, 0x2e, 0x2e]], ['the CPU field', 'text', {}, [0x2e, 0x2e, 0x2e]], ['a focused field', 'text', { focus: true }, [0x38, 0x38, 0x38]]]) {
+  const FIELD = { rest: resolve('var(--tt-field-rest)', lightWin), focus: resolve('var(--tt-field-focus)', lightWin) };
+  for (const [what, type, states, fill] of [['the max./Std. field', 'number', {}, FIELD.rest], ['the CPU field', 'text', {}, FIELD.rest], ['a focused field', 'text', { focus: true }, FIELD.focus]]) {
     const el = { tag: 'input', classes: ['tt-in'], attrs: { type }, states, html, inside: ['.tt-pop'] };
     const c = candidates(withUnraid('docker'), el, 'color'), fg = c[c.length - 1];
-    const f = rgb(resolve(fg.value, lightWin));
-    const r = f ? ratio(f, fill) : 0;
+    const r = fg ? contrast(resolve(fg.value, lightWin), fill, WIN) : 0;
     ok(`${what} reads at 4.5:1`, r >= 4.5, `${fg.sheet}: ${fg.selector} => ${resolve(fg.value, lightWin)}, ${r.toFixed(2)}:1`);
   }
 }
 
-// CA's Statistics, Credits and Change Log panel is a #1a1a1a surface on every theme, and its text
-// reads --tt-text-chip, which the white theme flips to #303030.
+// CA's Statistics, Credits and Change Log panel is a window surface on every theme, and its text
+// reads --tt-text-chip, which the white theme flips dark.
 console.log('\nThe CA changelog panel, white theme');
 {
   const inIsland = /#alternateView \.alternateViewContent/.test(islandSel);
   ok('the panel is part of the dark island', inIsland);
   const scope = inIsland ? lightWin : lightHtml;
-  const lum = (rgb) => { const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(rgb[0]) + 0.7152 * l(rgb[1]) + 0.0722 * l(rgb[2]); };
-  const hex = (v) => { const m = /^#([0-9a-f]{6})$/i.exec(v); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  const PANEL = [0x1a, 0x1a, 0x1a];
+  const PANEL = resolve('var(--tt-surface-window)', scope);
   const html = ['tt-popups-on', 'Theme--white'];
   for (const [what, tag, classes] of [['a changelog line', 'li', []], ['a statistics label', 'td', ['ca_table']]]) {
     const el = { tag, classes, attrs: {}, states: {}, html, inside: ['#alternateView', '.alternateViewContent'] };
     const c = candidates('every', el, 'color'), fg = c[c.length - 1];
-    const f = fg && hex(resolve(fg.value, scope));
-    const r = f ? (lum(f) + 0.05 > lum(PANEL) + 0.05 ? (lum(f) + 0.05) / (lum(PANEL) + 0.05) : (lum(PANEL) + 0.05) / (lum(f) + 0.05)) : 0;
+    const r = fg ? contrast(resolve(fg.value, scope), PANEL) : 0;
     ok(`${what} reads at 4.5:1`, r >= 4.5, `${fg && fg.selector} => ${fg && resolve(fg.value, scope)}, ${r.toFixed(2)}:1`);
   }
 }
 
-// A window's field labels stand on the content card and its placeholders in the fields, at rest
-// and focused. Both carry information, so both read at 4.5:1 on every theme.
+// A window's field labels stand on the window and its placeholders in the fields, at rest and
+// focused. Both carry information, so both read at 4.5:1 on every theme.
 console.log('\nWindow labels and placeholders');
 {
-  const lum = (h) => { const n = parseInt(h.slice(1), 16); const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(n >> 16 & 255) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const hexOf = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v : null);
   for (const [theme, scope, html] of [['dark', darkWin, ['tt-docker-on']], ['white', lightWin, ['tt-docker-on', 'Theme--white']]]) {
+    const win = resolve('var(--tt-surface-window)', scope);
     const lbl = { tag: 'span', classes: ['tt-pop-lbl'], attrs: {}, states: {}, html, inside: ['.tt-pop'] };
     const c = candidates('docker', lbl, 'color'), fg = c[c.length - 1];
-    const f = fg && hexOf(resolve(fg.value, scope)), r = f ? ratio(f, '#242424') : 0;
-    ok(`${theme}: a label on the content card reads at 4.5:1`, r >= 4.5, `${fg && fg.selector} => ${fg && resolve(fg.value, scope)}, ${r.toFixed(2)}:1`);
+    const r = fg ? contrast(resolve(fg.value, scope), win) : 0;
+    ok(`${theme}: a label on the window reads at 4.5:1`, r >= 4.5, `${fg && fg.selector} => ${fg && resolve(fg.value, scope)}, ${r.toFixed(2)}:1`);
     // The resolver leaves pseudo-elements out, so the placeholder rules are read directly.
     const rules = parseRules(fs.readFileSync(path.join(DIR, 'styles/docker.css'), 'utf8')).filter((x) => /\.tt-(in|pop[^-])[^,{]*::placeholder|\.tt-pop input::placeholder/.test(x.selector));
     const decl = rules.length ? rules[rules.length - 1].decls.find((d) => d.prop === 'color') : null;
-    const p = decl && hexOf(resolve(decl.value, scope));
-    for (const [state, fill] of [['at rest', '#2e2e2e'], ['focused', '#383838']]) {
-      const rp = p ? ratio(p, fill) : 0;
-      ok(`${theme}: a placeholder in a field ${state} reads at 4.5:1`, rp >= 4.5, `${decl && resolve(decl.value, scope)} on ${fill}, ${rp.toFixed(2)}:1`);
+    const p = decl && resolve(decl.value, scope);
+    for (const [state, fill] of [['at rest', resolve('var(--tt-field-rest)', scope)], ['focused', resolve('var(--tt-field-focus)', scope)]]) {
+      const rp = p ? contrast(p, fill, win) : 0;
+      ok(`${theme}: a placeholder in a field ${state} reads at 4.5:1`, rp >= 4.5, `${p} on ${fill}, ${rp.toFixed(2)}:1`);
     }
   }
 }
 
 console.log('\nThe field in a question window, such as "Neuer Ordner"');
 {
-  const lum = (h) => { const n = parseInt(h.slice(1), 16); const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(n >> 16 & 255) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const rule = parseRules(fs.readFileSync(path.join(DIR, 'sheets/TowerTorch.Tokens.css'), 'utf8')).find((x) => /\.tt-win \.tt-win-in::placeholder/.test(x.selector));
   const decl = rule && rule.decls.find((d) => d.prop === 'color');
   ok('its placeholder takes the placeholder token rather than Unraid\'s link colour', decl && decl.important && /--tt-field-placeholder/.test(decl.value), decl && decl.value);
   for (const [theme, scope] of [['dark', darkWin], ['white', lightWin]]) {
-    const p = decl && resolve(decl.value, scope);
-    for (const [state, fill] of [['at rest', '#2e2e2e'], ['focused', '#383838']]) {
-      const rp = p ? ratio(p, fill) : 0;
+    const p = decl && resolve(decl.value, scope), win = resolve('var(--tt-surface-window)', scope);
+    for (const [state, fill] of [['at rest', resolve('var(--tt-field-rest)', scope)], ['focused', resolve('var(--tt-field-focus)', scope)]]) {
+      const rp = p ? contrast(p, fill, win) : 0;
       ok(`${theme}: it reads at 4.5:1 on the field ${state}`, rp >= 4.5, `${p} on ${fill}, ${rp.toFixed(2)}:1`);
     }
   }
@@ -148,12 +138,12 @@ console.log('\nA settings card, dark on a light theme');
 for (const theme of ['Theme--white', 'Theme--azure']) {
   const card = { tag: 'div', classes: ['tt-set-card'], inside: ['#tt-settings'], html: [theme] };
   const chip = candidates('settings', card, '--tt-text-chip').pop();
-  ok(theme + ': a grey chip inside it keeps the light ink', chip && chip.value === darkHtml['--tt-text-chip'], chip && chip.value);
+  ok(theme + ': a grey chip inside it keeps the light ink', chip && resolve(chip.value, darkHtml) === darkHtml['--tt-text-chip'], chip && chip.value);
   // A lock line's "Folgt", a hint, the colour mode's groove and an off switch sit on the dark
   // card, not on the page.
   for (const tok of ['--tt-text-dim', '--tt-text-hint', '--tt-surface-base', '--tt-surface-3', '--tt-toggle-track-off']) {
     const got = candidates('settings', card, tok).pop();
-    ok(theme + ': ' + tok + ' keeps its dark-theme value', got && got.value === darkHtml[tok], got && got.value);
+    ok(theme + ': ' + tok + ' keeps its dark-theme value', got && resolve(got.value, darkHtml) === darkHtml[tok], got && got.value);
   }
 }
 
