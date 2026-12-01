@@ -12,15 +12,27 @@ import (
 // sendLimit bounds one alert with every retry of every channel.
 const sendLimit = 2 * time.Minute
 
-// alertKind is the event kind of every alert, for channels that filter by kind
-// and for TollRoll, which wants one.
-const alertKind = "towertorch.alert"
+// The kinds of TowerTorch's alerts. A channel can carry some of them alone,
+// TollRoll wants one with every alert, and the settings card offers each.
+const (
+	KindWatchdog    = "towertorch.watchdog"
+	KindRecovered   = "towertorch.recovered"
+	KindStartFailed = "towertorch.start_failed"
+	KindSchedule    = "towertorch.schedule"
+	KindIdleStop    = "towertorch.idle_stop"
+	KindBandwidth   = "towertorch.bandwidth"
+	KindMaintenance = "towertorch.maintenance"
+)
 
-// Alert is one message for the notification channels. Importance is Unraid's
-// level: normal, warning or alert. Key names what the alert is about, and
-// Recovery marks the news that it is over, which also reaches the channels
-// that only carry problems.
+// testKind marks the message a channel's test sends.
+const testKind = "towertorch.test"
+
+// Alert is one message for the notification channels. Kind is one of the
+// kinds above. Importance is Unraid's level: normal, warning or alert. Key
+// names what the alert is about, and Recovery marks the news that it is
+// over, which also reaches the channels that only carry problems.
 type Alert struct {
+	Kind       string
 	Subject    string
 	Desc       string
 	Importance string
@@ -49,8 +61,8 @@ type Handoff interface {
 // Notify sends the alert in the background, since a channel that keeps failing
 // is retried and must not hold up the monitor or a plan run. importance is
 // Unraid's level: normal, warning or alert.
-func (a Alerts) Notify(ctx context.Context, subject, desc, importance string) {
-	a.Tell(ctx, Alert{Subject: subject, Desc: desc, Importance: importance})
+func (a Alerts) Notify(ctx context.Context, kind, subject, desc, importance string) {
+	a.Tell(ctx, Alert{Kind: kind, Subject: subject, Desc: desc, Importance: importance})
 }
 
 // Tell sends al in the background, like Notify.
@@ -61,12 +73,25 @@ func (a Alerts) Tell(ctx context.Context, al Alert) {
 // Send delivers the alert and waits for every channel, retries included. It
 // returns how many channels took it and the names of those that did not. An
 // alert TollRoll takes counts as sent to one.
-func (a Alerts) Send(ctx context.Context, subject, desc, importance string) (sent int, failed []string) {
-	return a.deliver(ctx, Alert{Subject: subject, Desc: desc, Importance: importance})
+func (a Alerts) Send(ctx context.Context, kind, subject, desc, importance string) (sent int, failed []string) {
+	return a.deliver(ctx, Alert{Kind: kind, Subject: subject, Desc: desc, Importance: importance})
+}
+
+// Test sends a test message to ch alone, whether it is saved, switched on or
+// takes TowerTorch's alerts at all, and says how it went.
+func (a Alerts) Test(ctx context.Context, ch notify.Channel) notify.Result {
+	// A dispatcher without channels has nothing to refuse, and Test checks ch itself.
+	d, _ := notify.NewDispatcher(nil, a.options())
+	return d.Test(ctx, ch, notify.Event{Kind: testKind, Severity: notify.SeverityInfo,
+		Title: "TowerTorch test", Body: "This is a test from TowerTorch. If it reached you, the channel works."})
+}
+
+func (a Alerts) options() notify.Options {
+	return notify.Options{Source: "TowerTorch", HTTP: a.HTTP, Unraid: a.Unraid}
 }
 
 func (a Alerts) deliver(ctx context.Context, al Alert) (sent int, failed []string) {
-	e := notify.Event{Kind: alertKind, Severity: severity(al.Importance), Recovery: al.Recovery, Title: al.Subject, Body: al.Desc, Key: al.Key}
+	e := notify.Event{Kind: al.Kind, Severity: severity(al.Importance), Recovery: al.Recovery, Title: al.Subject, Body: al.Desc, Key: al.Key}
 	if al.Recovery {
 		e.Severity = notify.SeveritySuccess
 	}
@@ -81,7 +106,7 @@ func (a Alerts) deliver(ctx context.Context, al Alert) (sent int, failed []strin
 	if len(channels) == 0 {
 		return 0, nil
 	}
-	d, err := notify.NewDispatcher(channels, notify.Options{Source: "TowerTorch", HTTP: a.HTTP, Unraid: a.Unraid})
+	d, err := notify.NewDispatcher(channels, a.options())
 	if err != nil {
 		log.Printf("notify: %q not sent: %v", al.Subject, err)
 		return 0, nil
