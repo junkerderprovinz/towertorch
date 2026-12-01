@@ -178,6 +178,7 @@ html[dir="rtl"] { --tt-dir-sign: -1; }   /* a keyframe does not mirror on its ow
   html[data-tt-motion="subtle"] {
     --tt-motion-control-dur: 80ms;
     --tt-motion-shape-dur:   140ms;
+    --tt-motion-ease:        cubic-bezier(.4, 0, .2, 1);
     --tt-motion-spring:      linear(0, 0.06 2.5%, 0.22 6%, 0.45 11%, 0.67 17%, 0.83 24%, 0.93 32%, 0.985 42%, 1.006 53%, 1.008 64%, 1.002 80%, 1);
     --tt-motion-fade-dur:    110ms;
     --tt-motion-toast-dur:   120ms;
