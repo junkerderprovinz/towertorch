@@ -48,7 +48,7 @@ function decls(css) {
 
 // A radius reads one of the three tokens, or a calc() of one for a part drawn inside a control
 // (a colour swatch inside its field, a text highlight). 0 and inherit are not shapes.
-const TOKEN = /^(var\(--tt-radius-(card|control|pill)\)|calc\(var\(--tt-radius-(card|control|pill)\) \/ \d\)|0|0px|inherit)$/;
+const TOKEN = /^(var\(--tt-radius-(card|control|pill|nested)\)|calc\(var\(--tt-radius-(card|control|pill)\) \/ \d\)|0|0px|inherit)$/;
 // The round things that have to stay round in every shape, being dots, rings or a photo:
 // GlimStone keeps the colour picker's dot at 50% for the same reason.
 const ROUND = [
@@ -66,6 +66,7 @@ function radiusOk(sel, value) {
 console.log('\nThe detector itself');
 ok('a token passes', radiusOk('.x', 'var(--tt-radius-pill) !important'));
 ok('a calc of a token passes', radiusOk('.x', 'calc(var(--tt-radius-control) / 2)'));
+ok('the corner of a well inside a card passes', radiusOk('.x', 'var(--tt-radius-nested)'));
 ok('a literal fails', !radiusOk('.x', '6px'));
 ok('a min() cap fails', !radiusOk('.x', 'min(var(--tt-radius-pill), 50%)'));
 ok('50% on a dot passes', radiusOk('.tt-tile-dot', '50%'));

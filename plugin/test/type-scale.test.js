@@ -1,6 +1,7 @@
-// Every font size in TowerTorch reads one of five sizes, one per role (GlimStone,
-// "The type scale"): 22 status, 16 title, 14 body, 13 sub-line, 12 meta. The badge
-// stages name a role rather than a number, so a stage and the scale cannot drift apart.
+// Every font size in TowerTorch reads one of six sizes, one per role (GlimStone,
+// "The type scale"): 22 status, 16 title, 15 for a group's title inside a card, 14 body,
+// 13 sub-line, 12 meta. The badge stages name a role rather than a number, so a stage
+// and the scale cannot drift apart.
 //
 // Picture sizes stay outside the scale on purpose: a logo or glyph tile sized with the
 // tile, an icon glyph larger than text, and the wordmarks. They are listed
@@ -29,7 +30,7 @@ const TOKENS = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Tokens.css')
 const dark = (() => { let o = ''; const re = /(^|\})\s*html\s*\{([^}]*)\}/g; let m; while ((m = re.exec(clean(TOKENS)))) o += m[2]; return o; })();
 
 // A value is on the scale when it is a scale token, a stage token, or no size at all.
-const ON_SCALE = /^(var\(--tt-text-(status|title|body|subline|meta)\)|var\(--tt-(sm|md|lg|lgb|sec|pagebadge)-fs\)|0|inherit)$/;
+const ON_SCALE = /^(var\(--tt-text-(status|title|section|body|subline|meta)\)|var\(--tt-(sm|md|lg|lgb|sec|pagebadge)-fs\)|0|inherit)$/;
 const PICTURES = [
   /td\.ct-name \.outer > span\.hand i\.img \{/,                 // the container logo glyph, sized with its tile
   /var\(--tt-(logo-img|sg-glyph|fav-glyph|md-icon),/,           // logo and glyph tiles, the header icon size
