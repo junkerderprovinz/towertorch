@@ -4,8 +4,8 @@
  * TowerTorch.Tokens.page (Menu="Buttons:94"), so every TowerTorch sheet on every page inherits it and
  * a component reads a token instead of a literal.
  *
- * The dark defaults below are what the black and gray Unraid themes already render. The single light
- * override (white and azure) redefines only the surface, text and track tokens.
+ * The dark defaults below are for the black and gray Unraid themes. The single light override
+ * (white and azure) redefines the surface, text, state and track tokens.
  *
  * The accent and the rainbow stay JS-driven on documentElement (docker.js, header.js); this sheet
  * names them and adds the theme axis underneath.
@@ -15,25 +15,54 @@
  */
 
 html {
-  /* the surface ladder: shades, never a border line */
-  --tt-surface-1:      #1e1e1e;   /* card / grid-holder base                        */
-  --tt-surface-2:      #222222;   /* raised inset card (.tt-set-card)               */
-  --tt-surface-3:      #2e2e2e;   /* field fill / popup / step card                 */
-  --tt-surface-base:   #161616;   /* page base                                      */
-  --tt-surface-4:      #262626;   /* deep inset                                     */
-  --tt-surface-window: #242424;   /* floating sheet over dimmed backdrop            */
-  --tt-surface-deep:   #0f0f0f;   /* darkest: streaming-log frame                   */
+  /* GlimStone's stone: OKLCH lightness steps tinted toward the accent's hue by a share of its
+     chroma that stops at 0.011 on the dark ramp and 0.006 on the light one, so a saturated accent
+     warms or cools the ground without colouring it and a grey one leaves it grey. Shades, never a
+     border line. The dark ramp is named once as --tt-dark-*, since the windows read it on every
+     theme and OLED moves it down. */
+  --tt-dark-base:   oklch(from var(--tt-accent) 0.175 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-1:      oklch(from var(--tt-accent) 0.235 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-2:      oklch(from var(--tt-accent) 0.29 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-3:      oklch(from var(--tt-accent) 0.36 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-window: oklch(from var(--tt-accent) 0.275 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-line:   oklch(from var(--tt-accent) 0.3 min(calc(c * 0.07), 0.011) h);
+  --tt-surface-base:   var(--tt-dark-base);     /* the page's ground */
+  --tt-surface-1:      var(--tt-dark-1);        /* a card */
+  --tt-surface-2:      var(--tt-dark-2);        /* a well or a sub-card on a card */
+  --tt-surface-3:      var(--tt-dark-3);        /* a control's rest, a step card */
+  --tt-surface-4:      var(--tt-dark-2);        /* an inset is a well */
+  --tt-surface-window: var(--tt-dark-window);   /* what floats: a window, a menu */
+  --tt-surface-card:   var(--tt-dark-1);        /* a card inside a window, a step under it */
+  --tt-surface-deep:   var(--tt-dark-base);     /* a log's frame, the darkest layer */
 
   /* the neutral tint, a grey that works on light and dark alike */
   --tt-chip:        rgba(128,128,128,.18);   /* idle chip / icon-btn fill          */
   --tt-chip-hover:  rgba(128,128,128,.30);
   --tt-shade-line:  rgba(128,128,128,.14);   /* a separator as a shade, not a border */
-  --tt-line-solid:  #2a2a2a;                   /* solid separator / input line */
+  --tt-line-solid:  var(--tt-dark-line);      /* GlimStone's --stone-border */
+
+  /* GlimStone's field steps: a text field and a select sit a little into the surface they stand
+     on. They are translucent, so the same steps read on a card, in a well and on the page; focus
+     lifts the field to its brightest, and a wrong value turns the wash red. */
+  --tt-field-rest:  rgba(255, 255, 255, .075);
+  --tt-field-hover: rgba(255, 255, 255, .095);
+  --tt-field-focus: rgba(255, 255, 255, .13);
+  --tt-field-sink:  inset 0 1px 0 rgba(0, 0, 0, .28);
+
+  /* Disabled is one look for every control and tone: a faint wash or none and the words at 38% of
+     the text colour, nothing see-through, so an accent button never turns mustard on the dark
+     ground. */
+  --tt-disabled-wash: rgb(255 255 255 / .06);
+  --tt-disabled-ink:  color-mix(in oklab, var(--tt-text) 38%, transparent);
+
+  --tt-tile-rest:       rgba(255, 255, 255, .055);
+  --tt-scrollbar-thumb: rgba(255, 255, 255, .2);
+  --tt-selection:       color-mix(in srgb, var(--tt-accent) 22%, transparent);
 
   /* one dim and blur behind every popup: swal, jQuery-UI dialog, bell and burger menu, nchan
-     centre, TowerTorch popups */
-  --tt-backdrop-dim:  rgba(0, 0, 0, .72);
-  --tt-backdrop-blur: blur(6px);
+     centre, TowerTorch popups. Light enough that the page still shows where the window came from. */
+  --tt-backdrop-dim:  rgba(0, 0, 0, .5);
+  --tt-backdrop-blur: blur(8px);
 
   /* The loader sizes and the motion switch for every ring in the product: the tab-load overlay, CA
      Updating Content, plugin install, the nchan status badge and the inline spin icons. header.js
@@ -61,6 +90,9 @@ html {
    keeps them whatever tt.anim says, and "off" chooses the same numbers by hand. */
 html {
   --tt-motion-control-dur: 0s;
+  --tt-motion-shape-dur:   0s;
+  --tt-motion-ease:        linear;
+  --tt-motion-spring:      linear;
   --tt-motion-fade-dur:    0s;
   --tt-motion-toast-dur:   0s;
   --tt-motion-toast-slide: 0px;
@@ -97,6 +129,12 @@ html[dir="rtl"] { --tt-dir-sign: -1; }   /* a keyframe does not mirror on its ow
 @media (prefers-reduced-motion: no-preference) {
   html {
     --tt-motion-control-dur: 150ms;
+    --tt-motion-shape-dur:   260ms;
+    /* Whatever moves springs: a curve that settles just past its mark and back, written out as
+       linear() so every browser plays the same one. A fade or a change of colour takes the ease,
+       since a spring would overshoot and opacity clamps at 1. */
+    --tt-motion-ease:        cubic-bezier(.4, 0, .2, 1);
+    --tt-motion-spring:      linear(0, 0.08 2%, 0.31 6%, 0.65 12%, 0.95 18%, 1.08 24%, 1.1 28%, 1.07 34%, 1.01 44%, 0.99 52%, 1.003 70%, 1);
     --tt-motion-fade-dur:    140ms;
     --tt-motion-toast-dur:   300ms;
     --tt-motion-toast-slide: 24px;
@@ -139,6 +177,8 @@ html[dir="rtl"] { --tt-dir-sign: -1; }   /* a keyframe does not mirror on its ow
   }
   html[data-tt-motion="subtle"] {
     --tt-motion-control-dur: 80ms;
+    --tt-motion-shape-dur:   140ms;
+    --tt-motion-spring:      linear(0, 0.06 2.5%, 0.22 6%, 0.45 11%, 0.67 17%, 0.83 24%, 0.93 32%, 0.985 42%, 1.006 53%, 1.008 64%, 1.002 80%, 1);
     --tt-motion-fade-dur:    110ms;
     --tt-motion-toast-dur:   120ms;
     --tt-motion-toast-slide: 12px;
@@ -172,6 +212,9 @@ html[dir="rtl"] { --tt-dir-sign: -1; }   /* a keyframe does not mirror on its ow
   }
   html[data-tt-motion="off"] {
     --tt-motion-control-dur: 0s;
+    --tt-motion-shape-dur:   0s;
+    --tt-motion-ease:        linear;
+    --tt-motion-spring:      linear;
     --tt-motion-fade-dur:    0s;
     --tt-motion-toast-dur:   0s;
     --tt-motion-toast-slide: 0px;
@@ -260,15 +303,29 @@ button[type="button"]:where(.tt-btn, .tt-seg-btn, .tt-abtn, .tt-hgear, .tt-card-
 }
 html {
 
-  /* text */
-  --tt-text:       #e6e6e6;
-  --tt-text-dim:   #8a8a8a;
-  --tt-text-dim2:  #6f6f6f;
-  --tt-text-chip:  #cfcfcf;
+  /* GlimStone's text ramp on the stone: the text, the sub step for a chip's words, a field's label
+     and its placeholder, and the muted step, still legible at 12px. */
+  --tt-dark-text:      oklch(from var(--tt-accent) 0.95 min(calc(c * 0.03), 0.005) h);
+  --tt-dark-text-chip: oklch(from var(--tt-accent) 0.8 min(calc(c * 0.05), 0.009) h);
+  --tt-dark-text-dim:  oklch(from var(--tt-accent) 0.67 min(calc(c * 0.07), 0.011) h);
+  --tt-text:       var(--tt-dark-text);
+  --tt-text-chip:  var(--tt-dark-text-chip);
+  --tt-text-dim:   var(--tt-dark-text-dim);
+  --tt-text-dim2:  var(--tt-text-dim);
   /* a field's label, quieter than the value yet at 4.5:1 on a focused field */
-  --tt-text-hint:  #a3a3a3;
+  --tt-text-hint:  var(--tt-text-chip);
   /* a field's placeholder, GlimStone's --field-placeholder, at 4.5:1 on every field fill */
-  --tt-field-placeholder: #c6c6c6;
+  --tt-field-placeholder: var(--tt-text-chip);
+  /* GlimStone's typeface, shipped with the plugin for Latin, Cyrillic, Greek and Vietnamese; the
+     system's own face draws the scripts Plex does not. Three weights and a tracking per size, since
+     Plex runs a touch wide. */
+  --tt-font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tt-tracking-status:  -0.012em;
+  --tt-tracking-title:   -0.01em;
+  --tt-tracking-section: -0.008em;
+  --tt-tracking-body:    -0.006em;
+  --tt-tracking-subline: -0.003em;
+  --tt-tracking-meta:    0.01em;
   /* chip text on Unraid's header bar, whose colour is --header-background-color rather than the
      page's, so the white theme keeps it dark */
   --tt-header-ink: #cfcfcf;
@@ -300,13 +357,17 @@ html {
   --tt-hover-wash:   color-mix(in srgb, var(--tt-text) 15%, transparent);
   /* GlimStone's --hover: the ground of whatever unfilled thing the pointer is over, a quiet
      button, a row, a menu entry or a dropdown option, in one colour, so two things lit side by
-     side never differ. It keeps the OKLab lightness of GlimStone's surface3 with a share of the
-     accent's chroma, so a grey accent gives a plain grey and the text on it keeps 4.5:1. Under
-     rainbow it takes the one representative colour. FireSquire and ShipLog read it by this name.
-     --tt-hover-dark is the dark value, for a surface that stays dark on every theme. */
-  --tt-hover-chroma: 0.3;
-  --tt-hover-dark: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.432 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
+     side never differ. It sits a small step darker than surface 3, with a share of the accent's
+     chroma, so a grey accent gives a plain grey and the text on it keeps 4.5:1. Under rainbow it
+     takes the one representative colour. FireSquire and ShipLog read it by this name.
+     --tt-hover-dark is the dark value, for a surface that stays dark on every theme.
+     --tt-hover-raised is the hover of a control that rests on surface 3, such as a quiet button
+     in a window, where --tt-hover would sit within a hair of the fill. */
+  --tt-hover-chroma: 0.22;
+  --tt-hover-dark: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.345 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
   --tt-hover: var(--tt-hover-dark);
+  --tt-hover-raised-dark: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.41 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
+  --tt-hover-raised: var(--tt-hover-raised-dark);
   /* GlimStone's check mark, which marks the chosen entry of an open dropdown, as a mask so it takes
      the dropdown's colour. Most dropdown panels stay dark on every theme, so the mark there reads
      in the dark ramp's ink, which the light themes leave alone. */
@@ -314,10 +375,11 @@ html {
   --tt-ink-on-dark: var(--tt-accent-ink-dark, oklab(from var(--tt-accent) clamp(0.74, l, 1) calc(a * min(1, 1 / l, 0.26 / (1 - l))) calc(b * min(1, 1 / l, 0.26 / (1 - l)))));
 
   /* The type scale, one size per role: the status line and a tile's one figure, an emphasised
-     title, body text, the sub-line beside or under a name, and the meta size for notches, counts
-     and small labels. Every font size reads one of these. */
+     title, the title of a group inside a card, body text, the sub-line beside or under a name,
+     and the meta size for notches, counts and small labels. Every font size reads one of these. */
   --tt-text-status:  22px;
   --tt-text-title:   16px;
+  --tt-text-section: 15px;
   --tt-text-body:    14px;
   --tt-text-subline: 13px;
   --tt-text-meta:    12px;
@@ -359,86 +421,127 @@ html {
      scripts, which position them. */
   --tt-edge: 16px;
 
-  /* The semantic states: the fill, the ink on the fill, and the -ink colour for a state written as
-     text on the page. Warning is orange, so yellow only ever means the accent. They are fixed per
-     theme and never follow the accent or the rainbow. */
-  --tt-ok:   #6fdc8c;  --tt-ok-fg:   #161616;  --tt-ok-ink:   #6fdc8c;
-  --tt-warn: #ff832b;  --tt-warn-fg: #161616;  --tt-warn-ink: #ff832b;
-  --tt-err:  #ff8389;  --tt-err-fg:  #161616;  --tt-err-ink:  #ff8389;
+  /* The semantic states, GlimStone's soft hues on one band of lightness per theme: the solid, the
+     ink on the solid, and the -ink colour for a state written as text, which stands a step further
+     from the ground so it reads at 4.5:1 on the state's own wash. A state button or pill is that
+     wash under the -ink, a little deeper under the pointer. Warning is orange, so yellow only ever
+     means the accent. They are fixed per theme and never follow the accent or the rainbow. */
+  --tt-ok:   oklch(0.8 0.13 152);   --tt-ok-fg:   #161616;  --tt-ok-ink:   oklch(0.8 0.13 152);
+  --tt-warn: oklch(0.78 0.14 55);   --tt-warn-fg: #161616;  --tt-warn-ink: oklch(0.78 0.14 55);
+  --tt-err:  oklch(0.74 0.14 22);   --tt-err-fg:  #161616;  --tt-err-ink:  oklch(0.78 0.12 22);
   --tt-ok-hover:   color-mix(in srgb, var(--tt-ok) 85%, var(--tt-text));
   --tt-warn-hover: color-mix(in srgb, var(--tt-warn) 85%, var(--tt-text));
   --tt-err-hover:  color-mix(in srgb, var(--tt-err) 85%, var(--tt-text));
+  --tt-ok-wash:   color-mix(in srgb, var(--tt-ok) 17%, transparent);    --tt-ok-wash-hover:   color-mix(in srgb, var(--tt-ok) 26%, transparent);
+  --tt-warn-wash: color-mix(in srgb, var(--tt-warn) 17%, transparent);  --tt-warn-wash-hover: color-mix(in srgb, var(--tt-warn) 26%, transparent);
+  --tt-err-wash:  color-mix(in srgb, var(--tt-err) 17%, transparent);   --tt-err-wash-hover:  color-mix(in srgb, var(--tt-err) 26%, transparent);
+  /* A stopped or idle state: a quiet wash of the theme's ink under neutral words. */
+  --tt-neutral-wash: rgba(255, 255, 255, .05);
+  --tt-neutral-ink:  #a8a8a8;
   /* advice rather than a problem, such as ShipLog's pinned tag with a newer version out; ShipLog's
      own sheets read this name too. The blue sits just above idealText()'s 0.197 crossover, so its
      ink is the dark one. */
   --tt-info: #3b82d0;  --tt-info-fg: #161616;
 
-  /* component roles, so a new component reads one name and adapts with the theme */
-  --tt-toggle-track-off: #3a3a3a;
+  /* component roles, so a new component reads one name and adapts with the theme. A switch that is
+     off holds 3:1 against the card and against its knob, and the knob is stone on the dark ramp,
+     where a white one would glare. */
+  --tt-dark-track-off:   oklch(from var(--tt-accent) 0.54 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-knob:        oklch(from var(--tt-accent) 0.2 min(calc(c * 0.07), 0.011) h);
+  --tt-toggle-track-off: var(--tt-dark-track-off);
   --tt-toggle-track-on:  var(--tt-accent);
-  --tt-toggle-knob:      #fff;
+  --tt-toggle-knob:      var(--tt-dark-knob);
+  --tt-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, .5);
   --tt-badge-bg:         var(--tt-accent);   --tt-badge-fg: var(--tt-accent-fg);
-  --tt-badge-neutral:    #3c3c3c;              /* exited, created and stopped state badges */
+  --tt-badge-neutral:    var(--tt-surface-3);    /* exited, created and stopped state badges */
   --tt-card-bg:          var(--tt-surface-1);
   --tt-card-inset:       var(--tt-surface-2);
-  --tt-field-bg:         var(--tt-surface-3);
+  --tt-field-bg:         var(--tt-field-rest);
 
-  /* Elevation, the surface ladder's partner: three intents, a resting card, a raised panel or menu
-     and a modal. It is not a tt.* setting, because depth has to differ per theme rather than per
-     taste, and a shadow authored for a black page worn on a white one is the bug the token exists
-     to prevent. */
+  /* Elevation in three intents: a resting card, a panel or menu that floats over one, and a modal.
+     It is not a tt.* setting of its own, because depth has to differ per theme, and a shadow
+     authored for a black page worn on a white one is the bug the token exists to prevent. The
+     light engine (data-tt-light, below) decides the top edge every raised surface catches. The dark
+     values are named once as --tt-dark-*, for the windows that stay dark on every theme. */
+  --tt-dark-light-edge:   inset 0 1px 0 0 rgb(255 255 255 / .1);
+  --tt-dark-elev-1:       var(--tt-dark-light-edge), 0 0 0 1px rgb(0 0 0 / .35), 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px -8px rgb(0 0 0 / .7);
+  --tt-dark-elev-2:       0 4px 8px -2px rgb(0 0 0 / .45), 0 16px 32px -12px rgb(0 0 0 / .75), var(--tt-dark-elev-1);
+  --tt-dark-elev-3:       0 8px 16px -4px rgb(0 0 0 / .5), 0 32px 64px -16px rgb(0 0 0 / .85), var(--tt-dark-elev-1);
+  --tt-dark-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .3);
+  --tt-dark-elev-tile:    inset 0 1px 0 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(0 0 0 / .25);
+  --tt-light-edge:   var(--tt-dark-light-edge);
   --tt-elev-flat: none;
-  --tt-elev-1: 0 1px 4px rgba(0, 0, 0, .35);    /* resting card */
-  --tt-elev-2: 0 10px 28px rgba(0, 0, 0, .38);  /* raised panel / menu */
-  --tt-elev-3: 0 12px 30px rgba(0, 0, 0, .6);   /* modal / popup */
+  --tt-elev-1: var(--tt-dark-elev-1);   /* resting card */
+  --tt-elev-2: var(--tt-dark-elev-2);   /* floating panel / menu */
+  --tt-elev-3: var(--tt-dark-elev-3);   /* modal / window */
+  --tt-elev-control: var(--tt-dark-elev-control);
+  --tt-elev-tile:    var(--tt-dark-elev-tile);
+  --tt-light-sheen:    none;
+  --tt-light-sheen-on: none;
+  --tt-elev-accent:    0 0 0 0 transparent;
+  --tt-light-halo:     0 0 0 0 transparent;
 }
 
 @media (min-width: 1440px) { html { --tt-edge: 24px; } }
 
-/* The light override, shared by the white and azure Unraid themes. The surface, text, track and state
-   tokens flip; the rgba greys of --tt-chip and --tt-shade-line read fine on a light page, and
-   --tt-accent with its contrast colour stays JS-driven, only its ink darkens. */
+/* The light override, shared by the white and azure Unraid themes: GlimStone's light ramp. The
+   surface, text, track and state tokens flip; the rgba greys of --tt-chip and --tt-shade-line read
+   fine on a light page, and --tt-accent with its contrast colour stays JS-driven, only its ink
+   darkens. */
 html.Theme--white,
 html.Theme--azure {
-  --tt-surface-1:      #ffffff;
-  --tt-surface-2:      #f4f4f4;
-  --tt-surface-3:      #ececec;
-  --tt-surface-base:   #f2f2f2;
-  --tt-surface-4:      #e6e6e6;
+  --tt-surface-1:      oklch(from var(--tt-accent) 0.997 min(calc(c * 0.01), 0.002) h);
+  --tt-surface-2:      oklch(from var(--tt-accent) 0.955 min(calc(c * 0.03), 0.005) h);
+  --tt-surface-3:      oklch(from var(--tt-accent) 0.905 min(calc(c * 0.035), 0.006) h);
+  --tt-surface-base:   oklch(from var(--tt-accent) 0.975 min(calc(c * 0.03), 0.005) h);
+  --tt-surface-4:      var(--tt-surface-2);
   --tt-surface-window: #ffffff;
-  /* Header.css declares the card dark on :root; it sits under --tt-text, so it flips with it, one
-     step under the window as on the dark side */
-  --tt-surface-card:   #f4f4f4;
-  --tt-surface-deep:   #f4f4f4;
-  --tt-text:       #1c1c1c;
-  --tt-text-dim:   #545454;
-  --tt-text-dim2:  #6f6f6f;
-  --tt-text-chip:  #303030;
-  --tt-text-hint:  #5e5e5e;
-  --tt-field-placeholder: #525252;
+  /* one step under the window, as on the dark side */
+  --tt-surface-card:   var(--tt-surface-2);
+  --tt-surface-deep:   var(--tt-surface-2);
+  --tt-text:       oklch(from var(--tt-accent) 0.2 min(calc(c * 0.05), 0.009) h);
+  --tt-text-dim:   oklch(from var(--tt-accent) 0.52 min(calc(c * 0.07), 0.011) h);
+  --tt-text-dim2:  var(--tt-text-dim);
+  --tt-text-chip:  oklch(from var(--tt-accent) 0.43 min(calc(c * 0.07), 0.011) h);
+  --tt-text-hint:  var(--tt-text-chip);
+  --tt-field-placeholder: var(--tt-text-chip);
   /* Unraid's own ink for its header bar, which is dark on white and light on azure */
   --tt-header-ink: var(--header-text-color, #cfcfcf);
   /* 3:1 against a card and against the knob, so a switch that is off still reads as one */
-  --tt-toggle-track-off: #8d8d8d;
+  --tt-toggle-track-off: oklch(from var(--tt-accent) 0.64 min(calc(c * 0.05), 0.009) h);
   --tt-toggle-knob:      #ffffff;
-  --tt-line-solid:  #d0d0d0;
-  --tt-badge-neutral: #d8d8d8;      /* light enough for the dark chip text of this theme */
+  --tt-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  --tt-line-solid:  oklch(from var(--tt-accent) 0.905 min(calc(c * 0.035), 0.006) h);
+  --tt-badge-neutral: var(--tt-surface-3);
+  --tt-field-rest:  rgba(0, 0, 0, .05);
+  --tt-field-hover: rgba(0, 0, 0, .07);
+  --tt-field-focus: #ffffff;
+  --tt-field-sink:  inset 0 1px 0 rgba(0, 0, 0, .05);
+  --tt-tile-rest:       rgba(0, 0, 0, .045);
+  --tt-scrollbar-thumb: rgba(0, 0, 0, .25);
+  --tt-disabled-wash: rgb(0 0 0 / .05);
+  --tt-neutral-wash: rgba(0, 0, 0, .045);
+  --tt-neutral-ink:  #6f6f6f;
   --tt-ink-min: 0;
   --tt-ink-max: 0.5;
   --tt-ink-mix: 55%;
-  --tt-hover: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.861 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
+  --tt-hover: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.885 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
+  --tt-hover-raised: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.86 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
   --tt-accent-hover: var(--tt-accent-hover-light, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)));
   --tt-accent-ink: var(--tt-accent-ink-light, oklab(from var(--tt-accent) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))));
-  --tt-ok:   #198038;  --tt-ok-fg:   #fff;  --tt-ok-ink:   #0e6027;
-  --tt-warn: #ba4e00;  --tt-warn-fg: #fff;  --tt-warn-ink: #ba4e00;
-  --tt-err:  #da1e28;  --tt-err-fg:  #fff;  --tt-err-ink:  #da1e28;
+  --tt-ok:   oklch(0.5 0.12 152);   --tt-ok-fg:   #fff;  --tt-ok-ink:   oklch(0.46 0.11 152);
+  --tt-warn: oklch(0.56 0.14 52);   --tt-warn-fg: #fff;  --tt-warn-ink: oklch(0.48 0.12 52);
+  --tt-err:  oklch(0.53 0.18 25);   --tt-err-fg:  #fff;  --tt-err-ink:  oklch(0.48 0.17 25);
   /* a lighter dim; the blur radius has nothing to do with the theme and stays shared */
-  --tt-backdrop-dim: rgba(0, 0, 0, .62);
-  /* lighter and tighter shadows, so a raised surface still reads as raised without smudging on a
-     bright page */
-  --tt-elev-1: 0 1px 3px rgba(0, 0, 0, .12);
-  --tt-elev-2: 0 8px 20px rgba(0, 0, 0, .14);
-  --tt-elev-3: 0 10px 24px rgba(0, 0, 0, .18);
+  --tt-backdrop-dim: rgba(0, 0, 0, .42);
+  /* lighter and tighter shadows, and a faint contact line that keeps a white card off a white
+     page, so a raised surface still reads as raised without smudging on a bright page */
+  --tt-light-edge: inset 0 1px 0 0 rgb(255 255 255 / .9);
+  --tt-elev-1: var(--tt-light-edge), 0 0 0 1px rgb(0 0 0 / .045), 0 1px 2px rgb(0 0 0 / .05), 0 6px 20px -8px rgb(0 0 0 / .12);
+  --tt-elev-2: 0 4px 8px -2px rgb(0 0 0 / .08), 0 16px 32px -12px rgb(0 0 0 / .18), var(--tt-elev-1);
+  --tt-elev-3: 0 8px 16px -4px rgb(0 0 0 / .1), 0 32px 64px -16px rgb(0 0 0 / .28), var(--tt-elev-1);
+  --tt-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .7), 0 1px 2px rgb(0 0 0 / .08);
+  --tt-elev-tile:    inset 0 1px 0 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(0, 0, 0, .05);
 }
 /* TowerTorch's own windows, the .tt-pop editors, the .tt-win windows, the .tt-menu gear menu,
    a row's .tt-rowmenu, the Docker list's .tt-bulkbar, the settings search's empty state and the
@@ -448,24 +551,34 @@ html.Theme--azure {
    mixed again here. */
 .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
 html.tt-popups-on #alternateView .alternateViewContent {
-  --tt-surface-1: #1e1e1e;  --tt-surface-2: #222222;  --tt-surface-3: #2e2e2e;  --tt-surface-base: #161616;
-  --tt-surface-4: #262626;  --tt-surface-window: #242424;  --tt-surface-card: #191919;  --tt-surface-deep: #0f0f0f;
-  --tt-text: #e6e6e6;  --tt-text-dim: #8a8a8a;  --tt-text-chip: #cfcfcf;  --tt-text-hint: #a3a3a3;  --tt-field-placeholder: #c6c6c6;  --tt-header-ink: #cfcfcf;
-  --tt-toggle-track-off: #3a3a3a;  --tt-toggle-knob: #fff;  --tt-line-solid: #2a2a2a;  --tt-badge-neutral: #3c3c3c;
+  --tt-surface-1: var(--tt-dark-1);  --tt-surface-2: var(--tt-dark-2);  --tt-surface-3: var(--tt-dark-3);  --tt-surface-base: var(--tt-dark-base);
+  --tt-surface-4: var(--tt-dark-2);  --tt-surface-window: var(--tt-dark-window);  --tt-surface-card: var(--tt-dark-1);  --tt-surface-deep: var(--tt-dark-base);
+  --tt-text: var(--tt-dark-text);  --tt-text-dim: var(--tt-dark-text-dim);  --tt-text-dim2: var(--tt-dark-text-dim);  --tt-text-chip: var(--tt-dark-text-chip);
+  --tt-text-hint: var(--tt-dark-text-chip);  --tt-field-placeholder: var(--tt-dark-text-chip);  --tt-header-ink: #cfcfcf;
+  --tt-toggle-track-off: var(--tt-dark-track-off);  --tt-toggle-knob: var(--tt-dark-knob);  --tt-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  --tt-line-solid: var(--tt-dark-line);  --tt-badge-neutral: var(--tt-dark-3);
+  --tt-field-rest: rgba(255, 255, 255, .075);  --tt-field-hover: rgba(255, 255, 255, .095);  --tt-field-focus: rgba(255, 255, 255, .13);  --tt-field-sink: inset 0 1px 0 rgba(0, 0, 0, .28);
+  --tt-tile-rest: rgba(255, 255, 255, .055);  --tt-scrollbar-thumb: rgba(255, 255, 255, .2);
+  --tt-disabled-wash: rgb(255 255 255 / .06);  --tt-disabled-ink: color-mix(in oklab, var(--tt-text) 38%, transparent);
+  --tt-neutral-wash: rgba(255, 255, 255, .05);  --tt-neutral-ink: #a8a8a8;
   --tt-ink-min: 0.74;  --tt-ink-max: 1;  --tt-ink-mix: 100%;
-  --tt-ok:   #6fdc8c;  --tt-ok-fg:   #161616;  --tt-ok-ink:   #6fdc8c;
-  --tt-warn: #ff832b;  --tt-warn-fg: #161616;  --tt-warn-ink: #ff832b;
-  --tt-err:  #ff8389;  --tt-err-fg:  #161616;  --tt-err-ink:  #ff8389;
-  --tt-backdrop-dim: rgba(0, 0, 0, .72);
-  --tt-elev-1: 0 1px 4px rgba(0, 0, 0, .35);  --tt-elev-2: 0 10px 28px rgba(0, 0, 0, .38);  --tt-elev-3: 0 12px 30px rgba(0, 0, 0, .6);
+  --tt-ok:   oklch(0.8 0.13 152);   --tt-ok-fg:   #161616;  --tt-ok-ink:   oklch(0.8 0.13 152);
+  --tt-warn: oklch(0.78 0.14 55);   --tt-warn-fg: #161616;  --tt-warn-ink: oklch(0.78 0.14 55);
+  --tt-err:  oklch(0.74 0.14 22);   --tt-err-fg:  #161616;  --tt-err-ink:  oklch(0.78 0.12 22);
+  --tt-backdrop-dim: rgba(0, 0, 0, .5);
+  --tt-light-edge: var(--tt-dark-light-edge);  --tt-elev-1: var(--tt-dark-elev-1);  --tt-elev-2: var(--tt-dark-elev-2);  --tt-elev-3: var(--tt-dark-elev-3);
+  --tt-elev-control: var(--tt-dark-elev-control);  --tt-elev-tile: var(--tt-dark-elev-tile);
   --tt-accent-ink:   var(--tt-accent-ink-dark, oklab(from var(--tt-accent) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))));
   --tt-accent-hover: var(--tt-accent-hover-dark, color-mix(in srgb, var(--tt-accent) 85%, var(--tt-text)));
   --tt-hover-wash:   color-mix(in srgb, var(--tt-text) 15%, transparent);
-  --tt-hover: var(--tt-hover-dark);
+  --tt-hover: var(--tt-hover-dark);  --tt-hover-raised: var(--tt-hover-raised-dark);
   --tt-ok-hover:   color-mix(in srgb, var(--tt-ok) 85%, var(--tt-text));
   --tt-warn-hover: color-mix(in srgb, var(--tt-warn) 85%, var(--tt-text));
   --tt-err-hover:  color-mix(in srgb, var(--tt-err) 85%, var(--tt-text));
-  --tt-card-bg: var(--tt-surface-1);  --tt-card-inset: var(--tt-surface-2);  --tt-field-bg: var(--tt-surface-3);
+  --tt-ok-wash:   color-mix(in srgb, var(--tt-ok) 17%, transparent);    --tt-ok-wash-hover:   color-mix(in srgb, var(--tt-ok) 26%, transparent);
+  --tt-warn-wash: color-mix(in srgb, var(--tt-warn) 17%, transparent);  --tt-warn-wash-hover: color-mix(in srgb, var(--tt-warn) 26%, transparent);
+  --tt-err-wash:  color-mix(in srgb, var(--tt-err) 17%, transparent);   --tt-err-wash-hover:  color-mix(in srgb, var(--tt-err) 26%, transparent);
+  --tt-card-bg: var(--tt-surface-1);  --tt-card-inset: var(--tt-surface-2);  --tt-field-bg: var(--tt-field-rest);
 }
 /* With the state colours off (tt.statemono) every state token takes the accent, on the page and in
    the dark windows, which declare their own. A plugin's chips that read these tokens follow without
@@ -475,32 +588,106 @@ html.tt-state-mono :is(.tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bu
   --tt-ok:   var(--tt-accent);  --tt-ok-fg:   var(--tt-accent-text);  --tt-ok-ink:   var(--tt-accent-ink);
   --tt-warn: var(--tt-accent);  --tt-warn-fg: var(--tt-accent-text);  --tt-warn-ink: var(--tt-accent-ink);
   --tt-err:  var(--tt-accent);  --tt-err-fg:  var(--tt-accent-text);  --tt-err-ink:  var(--tt-accent-ink);
+  --tt-ok-wash:   color-mix(in srgb, var(--tt-ok) 17%, transparent);    --tt-ok-wash-hover:   color-mix(in srgb, var(--tt-ok) 26%, transparent);
+  --tt-warn-wash: color-mix(in srgb, var(--tt-warn) 17%, transparent);  --tt-warn-wash-hover: color-mix(in srgb, var(--tt-warn) 26%, transparent);
+  --tt-err-wash:  color-mix(in srgb, var(--tt-err) 17%, transparent);   --tt-err-wash-hover:  color-mix(in srgb, var(--tt-err) 26%, transparent);
 }
-/* When the system asks for more contrast, the ink takes GlimStone's second step and the focus ring
-   thickens. */
+/* When the system asks for more contrast, the ink takes GlimStone's second step, the sub and muted
+   text each move a step toward the text, a line darkens to where it reads as one, and the focus
+   ring thickens. */
 @media (prefers-contrast: more) {
-  html { --tt-focus-ring-width: 3px; --tt-ink-min: 0.84; --tt-field-placeholder: #e0e0e0; }
+  html {
+    --tt-focus-ring-width: 3px; --tt-ink-min: 0.84;
+    --tt-dark-text-chip: oklch(from var(--tt-accent) 0.88 min(calc(c * 0.05), 0.009) h);
+    --tt-dark-text-dim:  oklch(from var(--tt-accent) 0.8 min(calc(c * 0.05), 0.009) h);
+    --tt-dark-line:      oklch(from var(--tt-accent) 0.64 min(calc(c * 0.07), 0.011) h);
+  }
   html.Theme--white,
-  html.Theme--azure { --tt-ink-max: 0.40; --tt-field-placeholder: #393939; }
+  html.Theme--azure {
+    --tt-ink-max: 0.40;
+    --tt-text-chip: oklch(from var(--tt-accent) 0.32 min(calc(c * 0.07), 0.011) h);
+    --tt-text-dim:  oklch(from var(--tt-accent) 0.43 min(calc(c * 0.07), 0.011) h);
+    --tt-line-solid: oklch(from var(--tt-accent) 0.54 min(calc(c * 0.07), 0.011) h);
+  }
   .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
-  html.tt-popups-on #alternateView .alternateViewContent { --tt-ink-min: 0.84; --tt-field-placeholder: #e0e0e0; }
+  html.tt-popups-on #alternateView .alternateViewContent { --tt-ink-min: 0.84; }
 }
 
 /* OLED (GlimStone rule 43): the dark look on true black for OLED and AMOLED screens. data-oled on
    <html> asks for it, and it counts only while Unraid shows a dark theme, so a light theme keeps
-   its own ground. Every surface moves one step down and keeps its order, the hover with them, the
-   page itself goes black, and TowerTorch's windows, which stay dark on every theme, step down with
-   it. The text, the accent, the states, the switch track and the shadows stay: they were measured
-   on darker grounds than they get here, and a ring in place of the shadow would frame every card.
-   ShipLog reads the same attribute for its windows. */
-html[data-oled]:is(.Theme--black, .Theme--gray),
-html[data-oled]:is(.Theme--black, .Theme--gray) :is(.tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, #alternateView .tt-av-win, #alternateView .alternateViewContent) {
-  --tt-surface-1: #161616;  --tt-surface-2: #1a1a1a;  --tt-surface-3: #262626;  --tt-surface-base: #000000;
-  --tt-surface-4: #1e1e1e;  --tt-surface-window: #161616;  --tt-surface-card: #111111;  --tt-surface-deep: #000000;
-  --tt-card-bg: var(--tt-surface-1);  --tt-card-inset: var(--tt-surface-2);  --tt-field-bg: var(--tt-surface-3);
-  --tt-hover: oklab(from var(--tt-hover-dark) 0.338 a b);
+   its own ground. The surfaces move a little down and keep their order and distances, the hover
+   with them, the page itself goes black, and TowerTorch's windows, which stay dark on every theme,
+   read the same ramp. The card stays far enough off the black to read as a surface without the
+   shadow, which black swallows. The text, the accent, the states, the switch track and the shadows
+   stay: they were measured on darker grounds than they get here, and a ring in place of the
+   shadow would frame every card. ShipLog reads the same attribute for its windows. */
+html[data-oled]:is(.Theme--black, .Theme--gray) {
+  --tt-dark-base:   #000000;
+  --tt-dark-1:      oklch(from var(--tt-accent) 0.22 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-2:      oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-3:      oklch(from var(--tt-accent) 0.335 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-window: oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-line:   oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
+  --tt-hover-dark:  oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.315 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
+  --tt-hover-raised-dark: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.405 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
 }
 html.tt-popups-on[data-oled]:is(.Theme--black, .Theme--gray) body { background-color: #000000 !important; }
+
+/* The light engine (GlimStone, data-light): how light falls on the stone. header.js stamps
+   tt.light on <html> as data-tt-light. Edge, the look without a setting, draws a light top edge on
+   every raised surface and on the lit controls. Glow brightens that edge, lets light fall in from
+   the top of every surface, and lets the accent fill, a selection and an on switch catch light and
+   glow softly; stone, the hidden level, is glow with a grain over the page. Off leaves the plain
+   shadows. */
+html[data-tt-light="off"] {
+  --tt-dark-light-edge:   inset 0 0 0 0 transparent;
+  --tt-dark-elev-1:       0 1px 2px rgba(0, 0, 0, .4), 0 18px 40px -24px rgba(0, 0, 0, .85);
+  --tt-dark-elev-2:       0 10px 22px -8px rgba(0, 0, 0, .45), var(--tt-dark-elev-1);
+  --tt-dark-elev-3:       0 24px 48px -12px rgba(0, 0, 0, .5), var(--tt-dark-elev-1);
+  --tt-dark-elev-control: 0 0 0 0 transparent;
+  --tt-dark-elev-tile:    0 0 0 1px rgba(0, 0, 0, .25);
+}
+html[data-tt-light="off"]:is(.Theme--white, .Theme--azure) {
+  --tt-light-edge:   inset 0 0 0 0 transparent;
+  --tt-elev-1:       0 1px 2px rgba(0, 0, 0, .06), 0 18px 40px -24px rgba(0, 0, 0, .35);
+  --tt-elev-2:       0 10px 22px -8px rgba(0, 0, 0, .45), var(--tt-elev-1);
+  --tt-elev-3:       0 24px 48px -12px rgba(0, 0, 0, .5), var(--tt-elev-1);
+  --tt-elev-control: 0 0 0 0 transparent;
+  --tt-elev-tile:    0 0 0 1px rgba(0, 0, 0, .05);
+}
+html:is([data-tt-light="glow"], [data-tt-light="stone"]) {
+  --tt-dark-light-edge:   inset 0 1px 0 0 rgb(255 255 255 / .16), inset 0 18px 28px -22px rgb(255 255 255 / .08);
+  --tt-dark-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .3);
+  --tt-light-sheen:    linear-gradient(to bottom, rgb(255 255 255 / .28), rgb(255 255 255 / .04) 55%, rgb(0 0 0 / .08));
+  --tt-light-sheen-on: linear-gradient(to bottom, rgb(255 255 255 / .26), rgb(255 255 255 / 0) 65%);
+  --tt-elev-accent:    inset 0 1px 0 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(0 0 0 / .12), 0 1px 2px rgb(0 0 0 / .25);
+  --tt-light-halo:     0 0 16px -3px color-mix(in oklab, var(--tt-accent) 70%, transparent);
+}
+html:is([data-tt-light="glow"], [data-tt-light="stone"]):is(.Theme--white, .Theme--azure) {
+  --tt-light-edge:   inset 0 1px 0 0 rgb(255 255 255 / 1), inset 0 18px 28px -22px rgb(255 255 255 / .9);
+  --tt-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .85), 0 1px 2px rgb(0 0 0 / .08);
+}
+/* The stone: a fine grain over the whole page, above every layer and out of the pointer's way. Each
+   speck takes the noise's own lightness, so the overlay lightens some and darkens others. */
+html.tt-popups-on[data-tt-light="stone"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; opacity: .1; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.6 0 0 0 -.3 1.6 0 0 0 -.3 1.6 0 0 0 -.3 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* GlimStone's typeface, IBM Plex Sans (SIL Open Font License, fonts/LICENSE-plex.txt), one variable
+   file per script so a page loads only the ranges it shows. */
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-cyrillic-ext-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-cyrillic-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-greek-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-vietnamese-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-latin-ext-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans Variable"; font-style: normal; font-display: swap; font-weight: 100 700; src: url(../fonts/ibm-plex-sans-latin-wght-normal.woff2) format("woff2-variations"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* While theming is on, Unraid's pages and every control on them set their words in Plex. Unraid's
+   icon fonts name their own family on the glyph's element, so they keep it. */
+html.tt-popups-on body,
+html.tt-popups-on :is(input, select, textarea, button):not(.fa, [class*="fa-"]) { font-family: var(--tt-font-sans) !important; }
+html.tt-popups-on ::selection { background-color: var(--tt-selection); }
+html.tt-popups-on { scrollbar-color: var(--tt-scrollbar-thumb) transparent; }
 
 /* A TowerTorch window (GlimStone rule 15, in the look of TowerTorch's update window): one dark
    surface, the title as a badge across its full width, the content straight on it, the buttons in
@@ -517,7 +704,7 @@ html.tt-popups-on[data-oled]:is(.Theme--black, .Theme--gray) body { background-c
   position: absolute; z-index: 99999; box-sizing: border-box;
   width: 420px; max-width: calc(100vw - 2 * var(--tt-edge)); max-height: calc(100vh - 2 * var(--tt-edge));
   display: flex; flex-direction: column; padding: 21px 10px 10px;   /* the top leaves room under the title notch */
-  background: #1a1a1a; color: var(--tt-text); border: none; border-radius: var(--tt-radius-card);
+  background: var(--tt-surface-window); color: var(--tt-text); border: none; border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-3); font-size: var(--tt-text-subline); line-height: 1.5; text-align: start;
 }
 .tt-win:focus { outline: none; }
@@ -562,7 +749,7 @@ html .tt-win .tt-win-in {
   font-size: var(--tt-text-subline) !important; line-height: 1.4 !important;
 }
 html .tt-win .tt-win-card > .tt-win-in:first-child { margin-top: 0 !important; }
-html .tt-win .tt-win-in:focus { background: #383838 !important; }
+html .tt-win .tt-win-in:focus { background: var(--tt-field-focus) !important; }
 /* Unraid paints every placeholder in the theme's link colour; a window's hint takes the muted ink
    instead, which reads at 4.5:1 on the field at rest and focused. */
 html .tt-win .tt-win-in::placeholder { color: var(--tt-field-placeholder, #c6c6c6) !important; opacity: 1 !important; }
@@ -607,7 +794,7 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
    colour mode and the reactive one needs nothing extra. */
 .tt-rowmenu {
   position: fixed; z-index: 99999; box-sizing: border-box; min-width: 180px; max-width: calc(100vw - 16px);
-  padding: 6px; background: #1a1a1a; color: var(--tt-text); border-radius: var(--tt-radius-card);
+  padding: 6px; background: var(--tt-surface-window); color: var(--tt-text); border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-3); text-align: start;
 }
 .tt-rowmenu-it {
@@ -625,7 +812,7 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
    colour field of Unraid's own forms opens: a saturation and value square and a hue bar drawn with
    CSS gradients, with draggable dots, and under it the presets in one row with the hex field. */
 .tt-ip { flex: 1; width: 100%; min-width: 0; }
-.tt-ip-sv { position: relative; height: 112px; border-radius: var(--tt-radius-control); border: 1px solid #2a2a2a; cursor: crosshair; }
+.tt-ip-sv { position: relative; height: 112px; border-radius: var(--tt-radius-control); box-shadow: inset 0 0 0 1px var(--tt-line-solid); cursor: crosshair; }
 .tt-ip-dot { position: absolute; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 50%; margin: -6px 0 0 -6px; box-shadow: 0 0 3px rgba(0,0,0,.8); pointer-events: none; }
 .tt-ip-hue { position: relative; height: 14px; margin-top: 8px; border-radius: var(--tt-radius-pill); background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); cursor: pointer; }
 .tt-ip-hdot { position: absolute; top: -2px; width: 8px; height: 18px; margin-left: -4px; background: #fff; border-radius: calc(var(--tt-radius-control) / 2); box-shadow: 0 0 3px rgba(0,0,0,.8); pointer-events: none; }
@@ -656,7 +843,7 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
 }
 .tt-cpop {
   position: fixed; z-index: 1000002; box-sizing: border-box; width: 420px; max-width: calc(100vw - 2 * var(--tt-edge, 16px));
-  padding: 12px; background: #1a1a1a; color: var(--tt-text); border-radius: var(--tt-radius-card);
+  padding: 12px; background: var(--tt-surface-window); color: var(--tt-text); border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-3); text-align: start;
 }
 .tt-cpop .tt-set-pickrow { display: flex; flex-direction: column; gap: 8px; }
@@ -667,7 +854,7 @@ html .tt-cpop .tt-set-hexin {
   border: none !important; border-radius: var(--tt-radius-control) !important; box-shadow: none !important; outline: none !important;
   font-family: ui-monospace, "Cascadia Code", monospace; font-size: var(--tt-text-subline) !important; text-transform: uppercase; letter-spacing: .5px;
 }
-html .tt-cpop .tt-set-hexin:focus { background: #383838 !important; }
+html .tt-cpop .tt-set-hexin:focus { background: var(--tt-field-focus) !important; }
 /* Fixed digit advance width on every live badge value, so a value ticking from 9 to 100% cannot
    widen the pill and its column. */
 .tt-b-v, .tt-vmstat-chip, .tt-isl-val { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
@@ -687,9 +874,12 @@ html .tt-cpop .tt-set-hexin:focus { background: #383838 !important; }
    pill for everything somebody presses. header.js stamps tt.badgeshape as data-tt-shape. Use the
    raw token even on a short element; the browser scales an oversized radius down evenly, while a
    cap such as min(var(--tt-radius-pill), 50%) resolves per axis and draws an ellipse. */
-html { --tt-radius-card: 8px; --tt-radius-control: 5px; --tt-radius-pill: 5px; }
-html[data-tt-shape="round"] { --tt-radius-card: 20px; --tt-radius-control: 12px; --tt-radius-pill: 9999px; }
+html { --tt-radius-card: 12px; --tt-radius-control: 6px; --tt-radius-pill: 6px; }
+html[data-tt-shape="round"] { --tt-radius-card: 24px; --tt-radius-control: 16px; --tt-radius-pill: 9999px; }
 html[data-tt-shape="square"] { --tt-radius-card: 0px; --tt-radius-control: 0px; --tt-radius-pill: 0px; }
+/* The corner of a well inside a card: the card's own less the gap between them, so the two curves
+   run side by side. */
+html { --tt-radius-nested: max(0px, calc(var(--tt-radius-card) - 6px)); }
 /* Keyboard focus on every TowerTorch button, badge and field is GlimStone's ring, distinct from hover:
    opaque and in the accent's ink, so it reaches 3:1 on every ground a control stands on. It is a
    box-shadow, because Unraid's sheets clear outlines. The blanket no-ring rules in docker.css,
@@ -1348,7 +1538,7 @@ html.tt-popups-on.tt-ca-searching .menuItems { z-index: 10060 !important; }
 html.tt-popups-on li.tt-ca-search-li #searchFilter .awesomplete > ul {
   width: min(460px, 60vw) !important; max-width: 60vw !important; min-width: 300px !important;
   max-height: 62vh !important; overflow-y: auto !important; overflow-x: hidden !important;
-  background: #242424 !important; border: none !important; border-radius: var(--tt-radius-card) !important;
+  background: var(--tt-surface-window) !important; border: none !important; border-radius: var(--tt-radius-card) !important;
   box-shadow: 0 18px 46px rgba(0, 0, 0, .6) !important; z-index: 2147483000 !important; padding: 8px !important;
 }
 html.tt-popups-on li.tt-ca-search-li #searchFilter .awesomplete > ul > li {
@@ -2318,7 +2508,7 @@ html.tt-popups-on #alternateView .tt-av-win {
   width: fit-content; height: fit-content; box-sizing: border-box;
   max-width: min(900px, calc(100% - 2 * var(--tt-edge, 16px))); max-height: calc(100% - 2 * var(--tt-edge, 16px));
   display: flex; flex-direction: column;
-  background: #1a1a1a; color: var(--tt-text, #e6e6e6);
+  background: var(--tt-surface-window); color: var(--tt-text, #e6e6e6);
   border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-3, 0 12px 30px rgba(0, 0, 0, .6));
 }
 html.tt-popups-on #alternateView .tt-av-head {

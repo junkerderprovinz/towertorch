@@ -35,6 +35,7 @@ function strip(css) { return css.replace(/\/\*[\s\S]*?\*\//g, ''); }
 function parseRules(css, sheet) {
   const out = [];
   const src = strip(css);
+  const media = [];
   let i = 0;
   function block(endAt) {
     while (i < endAt) {
@@ -42,13 +43,13 @@ function parseRules(css, sheet) {
       if (open < 0 || open > endAt || (close >= 0 && close < open)) { i = close < 0 ? endAt : close + 1; return; }
       const head = src.slice(i, open).trim();
       if (head.startsWith('@')) {
-        if (/^@(media|supports|layer)\b/.test(head)) { i = open + 1; block(endAt); continue; }
+        if (/^@(media|supports|layer)\b/.test(head)) { media.push(head); i = open + 1; block(endAt); media.pop(); continue; }
         let d = 1, k = open + 1;
         for (; k < src.length && d; k++) { if (src[k] === '{') d++; else if (src[k] === '}') d--; }
         i = k; continue;
       }
       const end = src.indexOf('}', open);
-      out.push({ sheet, selector: head, decls: parseDecls(src.slice(open + 1, end)) });
+      out.push({ sheet, selector: head, decls: parseDecls(src.slice(open + 1, end)), media: media.join(' ') });
       i = end + 1;
     }
   }
@@ -243,10 +244,12 @@ function candidates(page, el, prop) {
 }
 
 // The custom properties Tokens.css sets on <html>, for the dark themes or, with
-// light, with the white and azure override on top.
+// light, with the white and azure override on top, as a system that asks for no extra
+// contrast sees them.
 function tokens(light) {
   const out = {};
   for (const r of parseRules(fs.readFileSync(path.join(DIR, 'sheets/TowerTorch.Tokens.css'), 'utf8'))) {
+    if (/prefers-contrast/.test(r.media)) continue;
     const sel = r.selector.replace(/\s+/g, ' ');
     if (sel === 'html' || (light && sel === 'html.Theme--white, html.Theme--azure')) for (const d of r.decls) if (d.prop.startsWith('--')) out[d.prop] = d.value;
   }
