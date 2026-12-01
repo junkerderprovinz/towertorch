@@ -194,7 +194,7 @@ func (s *Store) LoadChannels() ([]notify.Channel, error) {
 }
 
 // SaveChannels replaces the notification channels. The notify block of the
-// config stays as it is, so it no longer speaks for the channels.
+// config is left alone: once notify.json exists, LoadChannels does not read it.
 func (s *Store) SaveChannels(channels []notify.Channel) error {
 	if channels == nil {
 		channels = []notify.Channel{}
