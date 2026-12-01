@@ -7,6 +7,9 @@
 //   · its text sits on the type scale in the host's font, with no font stack of its own
 //   · a press anywhere closes it, except a press on an (i), which opens that one's bubble: the
 //     glyph has nothing to do but explain, and a pointer that never hovers has no other way in
+//   · the tooltip and the info bubble part: a control's tooltip names it, small and inverted,
+//     and waits 500ms for the pointer to rest unless another has just closed; an (i) explains,
+//     so its bubble opens at once on the window's surface
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
@@ -23,7 +26,10 @@ function grabFn(src, name) {
 }
 
 class El {
-  constructor(attrs, cls) { this.cls = cls || []; this.attrs = Object.assign({}, attrs); this.style = { display: 'none', setProperty() {}, }; this.id = ''; this.textContent = ''; this.classList = { toggle() {}, contains: () => false }; }
+  constructor(attrs, cls) {
+    this.cls = cls || []; this.attrs = Object.assign({}, attrs); this.style = { display: 'none', setProperty() {}, }; this.id = ''; this.textContent = '';
+    this.classList = { toggle: (c, on) => { this.cls = this.cls.filter((x) => x !== c).concat(on ? [c] : []); }, contains: (c) => this.cls.includes(c) };
+  }
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   setAttribute(k, v) { this.attrs[k] = v; }
   removeAttribute(k) { delete this.attrs[k]; }
@@ -47,14 +53,19 @@ const document = {
   addEventListener: (t, fn) => { (listeners[t] = listeners[t] || []).push(fn); },
 };
 let frames = [];
-const window = { addEventListener() {}, innerWidth: 1200, innerHeight: 800, requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames = []; } };
+// The clock and the timers are the test's own, so a wait can be run out or cut short.
+let now = 10000, timers = [];
+Date.now = () => now;
+const window = { addEventListener() {}, innerWidth: 1200, innerHeight: 800, requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames = []; },
+  setTimeout: (fn, ms) => { timers.push({ fn, at: now + ms }); return timers.length; }, clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = null; } };
 const tick = () => { const f = frames; frames = []; f.forEach((fn) => fn()); };
+const later = (ms) => { now += ms; timers.forEach((t) => { if (t.fn && t.at <= now) { const f = t.fn; t.fn = null; f(); } }); };
 window.TTTheme = require('./theme-place')(window, document);
 const header = read('scripts/header.js');
-const decl = (/var ttTipBound = false, ttTipCur = null, ttTipKeys = false;\n  var ttTipFrame = 0, ttTipAt = "";/.exec(header) || [''])[0];
+const decl = (/var ttTipBound = false, ttTipCur = null, ttTipKeys = false;\n  var ttTipFrame = 0, ttTipAt = "";\n  var ttTipWait = 0, ttTipShut = 0;/.exec(header) || [''])[0];
 ok('the last-input flag is declared with the bubble state', !!decl);
 const wire = new Function('document', 'window',
-  decl + '\n' + grabFn(header, 'ttTipEl') + '\n' + grabFn(header, 'ttTipHide') + '\n' + grabFn(header, 'ttTipFollow') + '\n' + grabFn(header, 'ttTipShow') + '\n' + grabFn(header, 'ttWireTips') + '\nttWireTips(); return { hide: ttTipHide };')(document, window);
+  decl + '\n' + ['ttTipEl', 'ttTipInfo', 'ttTipWarm', 'ttTipHide', 'ttTipFollow', 'ttTipShow', 'ttTipOpen', 'ttWireTips'].map((f) => grabFn(header, f)).join('\n') + '\nttWireTips(); return { hide: ttTipHide };')(document, window);
 const fire = (type, e) => (listeners[type] || []).forEach((fn) => fn(Object.assign({ type }, e)));
 const open = () => !!bubble && bubble.style.display === 'block';
 
@@ -62,6 +73,7 @@ console.log('\nHover always opens, focus only after the keyboard');
 {
   const icon = new El({ 'data-tip': 'Explains the field' });
   fire('mouseover', { target: icon });
+  later(500);
   ok('hover opens the bubble', open() && bubble.textContent === 'Explains the field');
   fire('mouseout', { target: icon, relatedTarget: null });
   ok('leaving closes it', !open());
@@ -114,6 +126,7 @@ console.log('\nThe bubble stays with its anchor');
   const icon = new El({ 'data-tip': 'In a window' });
   icon.rect = { left: 100, top: 100, bottom: 120, width: 20, height: 20 };
   fire('mouseover', { target: icon });
+  later(500);
   const at = bubble.style.top;
   icon.rect = { left: 100, top: 40, bottom: 60, width: 20, height: 20 };
   tick();
@@ -126,9 +139,71 @@ console.log('\nThe bubble stays with its anchor');
   ok('and the frame loop stops with it', frames.length === 0);
   const hidden = new El({ 'data-tip': 'Hidden' });
   fire('mouseover', { target: hidden });
+  later(500);
   hidden.rect = { left: 0, top: 0, bottom: 0, width: 0, height: 0 };
   tick();
   ok('so does one that is hidden in place', !open());
+}
+
+console.log('\nA tooltip names a control and waits, an info bubble explains at once');
+{
+  later(1000);
+  const save = new El({ 'data-tip': 'Save' }), undo = new El({ 'data-tip': 'Undo' });
+  fire('mouseover', { target: save });
+  ok('a control\'s tooltip waits while the pointer settles', !open());
+  later(499);
+  ok('and still waits just short of 500ms', !open());
+  later(1);
+  ok('it opens once the pointer has rested 500ms', open() && bubble.textContent === 'Save');
+  ok('as the small inverted tooltip', bubble.classList.contains('tt-tip-name') && !bubble.classList.contains('tt-tip-info'));
+  fire('mouseout', { target: save, relatedTarget: undo });
+  later(100);
+  fire('mouseover', { target: undo });
+  ok('the next control along the row answers at once', open() && bubble.textContent === 'Undo');
+  fire('mouseout', { target: undo, relatedTarget: null });
+  later(1000);
+  fire('mouseover', { target: save });
+  ok('after a pause the wait comes back', !open());
+  fire('mouseout', { target: save, relatedTarget: null });
+  later(1000);
+  ok('a pointer that moves on before the wait ends opens nothing', !open());
+
+  const info = new El({ 'data-tip': 'What the setting does' }, ['tt-info']);
+  fire('mouseover', { target: info });
+  ok('an (i) opens its bubble at once', open() && bubble.textContent === 'What the setting does');
+  ok('as the info bubble', bubble.classList.contains('tt-tip-info') && !bubble.classList.contains('tt-tip-name'));
+  fire('mouseout', { target: info, relatedTarget: null });
+  later(1000);
+  const help = new El({ 'data-tt-tip': 'Native help' }, ['tt-toolsinfo']);
+  fire('mouseover', { target: help });
+  ok('so does the help glyph on a settings label', open() && bubble.classList.contains('tt-tip-info'));
+  fire('mouseout', { target: help, relatedTarget: null });
+  later(1000);
+  fire('keydown', { key: 'Tab' });
+  fire('focusin', { target: save });
+  ok('a control reached by the keyboard shows its tooltip at once', open() && bubble.classList.contains('tt-tip-name'));
+  fire('focusout', { target: save, relatedTarget: null });
+}
+
+console.log('\nThe two looks');
+{
+  const { candidates, tokens, resolve } = require('./cascade');
+  const { contrast } = require('./colour');
+  const tip = (kind, prop) => { const c = candidates('every', { tag: 'div', id: 'tt-tipfloat', classes: [kind], attrs: {}, states: {}, html: ['tt-popups-on'] }, prop); return c.length ? c[c.length - 1].value : ''; };
+  ok('the tooltip is inverted: the text colour under the ground\'s', tip('tt-tip-name', 'background') === 'var(--tt-text)' && tip('tt-tip-name', 'color') === 'var(--tt-surface-base)', tip('tt-tip-name', 'background'));
+  ok('the info bubble floats on the window\'s surface in the text colour', tip('tt-tip-info', 'background') === 'var(--tt-surface-window)' && tip('tt-tip-info', 'color') === 'var(--tt-text)', tip('tt-tip-info', 'background'));
+  ok('the info bubble reads at the sub-line size and the tooltip stays at the meta size', tip('tt-tip-info', 'font-size') === 'var(--tt-text-subline)' && tip('tt-tip-name', 'font-size') === 'var(--tt-text-meta)');
+  const tokenCss = read('sheets/TowerTorch.Tokens.css');
+  ok('the tooltip has no arrow, the info bubble\'s arrow takes its surface on both sides',
+    /#tt-tipfloat\.tt-tip-name::before \{ display: none; \}/.test(tokenCss) &&
+    /#tt-tipfloat\.tt-tip-info::before \{ border-bottom-color: var\(--tt-surface-window\); \}/.test(tokenCss) &&
+    /#tt-tipfloat\.tt-tip-info\.tt-tip-above::before \{ border-top-color: var\(--tt-surface-window\); border-bottom-color: transparent; \}/.test(tokenCss));
+  for (const [theme, m] of [['dark', tokens(false)], ['light', tokens(true)]]) {
+    const r1 = contrast(resolve('var(--tt-surface-base)', m), resolve('var(--tt-text)', m));
+    ok(theme + ': the tooltip\'s words read at 4.5:1', r1 >= 4.5, r1.toFixed(2));
+    const r2 = contrast(resolve('var(--tt-text)', m), resolve('var(--tt-surface-window)', m));
+    ok(theme + ': the info bubble\'s words read at 4.5:1', r2 >= 4.5, r2.toFixed(2));
+  }
 }
 
 console.log('\nA Dashboard tile keeps its title');

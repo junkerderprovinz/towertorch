@@ -1020,14 +1020,15 @@
 
   // The per-item mode picker as an anchored popover, for tabs such as Plugins that have no
   // per-item settings window. Docker offers the same options in its Startplan window and the VM
-  // tab in its limits editor.
+  // tab in its limits editor. It floats dark like TowerTorch's other windows, so it reads the
+  // dark ramp's tokens on every theme.
   function iconPopover(anchor, scope, name, onChange) {
     var de = german();
     var old = document.getElementById("tt-icm-pop"); if (old) old.remove();
     var ov = document.createElement("div"); ov.id = "tt-icm-pop";
     ov.style.cssText = "position:fixed;inset:0;z-index:99999";
     var card = document.createElement("div");
-    card.style.cssText = "position:absolute;background:var(--tt-bg,#161616);color:var(--tt-txt,#e6e6e6);border-radius:var(--tt-radius-card);padding:12px 14px;width:250px;max-width:92vw;box-shadow:0 2px 5px rgba(0,0,0,.38),0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);font-size:var(--tt-text-subline);line-height:1.5;font-family:inherit";
+    card.style.cssText = "position:absolute;background:var(--tt-dark-window);color:var(--tt-dark-text);border-radius:var(--tt-radius-card);padding:12px 14px;width:250px;max-width:92vw;box-shadow:var(--tt-dark-elev-2);font-size:var(--tt-text-subline);line-height:1.5;font-family:inherit";
     var h = document.createElement("div");
     h.textContent = (de ? "Icon-Färbung" : "Icon colouring") + ": " + name;
     h.style.cssText = "font-size:var(--tt-text-subline);font-weight:700;margin:0 0 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
@@ -1036,7 +1037,7 @@
       ? [["", "folgt globaler Einstellung"], ["auto", "Automatisch"], ["native", "Natives Icon"], ["flat", "Nachzeichnen"], ["tint", "Tönen"], ["original", "Original-Logo"]]
       : [["", "follows the global setting"], ["auto", "Automatic"], ["native", "Native icon"], ["flat", "Redraw"], ["tint", "Tone"], ["original", "Original logo"]];
     var sel = document.createElement("select");
-    sel.style.cssText = "width:100%;background:var(--tt-surface-3,#2e2e2e);color:var(--tt-txt,#e6e6e6);border:none;border-radius:var(--tt-radius-control);padding:6px 10px;font-size:var(--tt-text-subline);outline:none";
+    sel.style.cssText = "width:100%;background:var(--tt-dark-3);color:var(--tt-dark-text);border:none;border-radius:var(--tt-radius-control);padding:6px 10px;font-size:var(--tt-text-subline);outline:none";
     var cur = iconOverride(scope, name);
     opts.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; if (o[0] === cur) op.selected = true; sel.appendChild(op); });
     sel.addEventListener("change", function () { setIconOverride(scope, name, sel.value); if (typeof onChange === "function") { try { onChange(); } catch (e2) {} } });

@@ -2325,15 +2325,31 @@
   // through delegation, which survives any rebuild. It is fixed, centred under the anchor and
   // clamped into the viewport with the arrow staying over the anchor, and flips above the anchor
   // when the bottom edge would clip it. Hidden on scroll and on a press anywhere but an (i).
+  // It shows one of two things (GlimStone, "The tooltip and info bubble"). An (i) explains, so its
+  // bubble opens at once on the floating surface. A control's tooltip only names it, small and
+  // inverted, and waits for the pointer to rest.
   var ttTipBound = false, ttTipCur = null, ttTipKeys = false;
   var ttTipFrame = 0, ttTipAt = "";
+  var ttTipWait = 0, ttTipShut = 0;
   function ttTipEl() {
     var d = document.getElementById("tt-tipfloat");
     if (!d) { d = document.createElement("div"); d.id = "tt-tipfloat"; document.body.appendChild(d); }
     return d;
   }
+  function ttTipInfo(t) { return t.classList.contains("tt-info") || t.classList.contains("tt-toolsinfo"); }
+  // A tooltip needs no wait while another stands or has just closed, so a run along a row of
+  // controls reads each one at once.
+  function ttTipWarm() {
+    var d = document.getElementById("tt-tipfloat");
+    return (!!d && d.style.display === "block") || Date.now() - ttTipShut < 300;
+  }
   function ttTipHide() {
-    var d = document.getElementById("tt-tipfloat"); if (d) d.style.display = "none";
+    if (ttTipWait) { window.clearTimeout(ttTipWait); ttTipWait = 0; }
+    var d = document.getElementById("tt-tipfloat");
+    if (d) {
+      if (d.style.display === "block" && d.classList.contains("tt-tip-name")) ttTipShut = Date.now();
+      d.style.display = "none";
+    }
     ttTipCur = null;
     if (ttTipFrame) { window.cancelAnimationFrame(ttTipFrame); ttTipFrame = 0; }
   }
@@ -2353,6 +2369,8 @@
     var d = ttTipEl(), r = t.getBoundingClientRect();
     ttTipAt = Math.round(r.left) + "," + Math.round(r.top);
     d.textContent = tip;
+    var info = ttTipInfo(t);
+    d.classList.toggle("tt-tip-info", info); d.classList.toggle("tt-tip-name", !info);
     d.style.display = "block";                                     // shown first, since it only measures while visible
     var vw = document.documentElement.clientWidth || window.innerWidth;
     var vh = document.documentElement.clientHeight || window.innerHeight;
@@ -2364,6 +2382,10 @@
     d.classList.toggle("tt-tip-above", above);
     d.style.top = (above ? r.top - 8 - h : r.bottom + 8) + "px";
     d.style.setProperty("--tt-tip-ax", Math.max(10, Math.min(w - 10, cx - (x - w / 2))) + "px");   // the arrow stays over the anchor even when the bubble clamps
+  }
+  function ttTipOpen(t) {
+    ttTipShow(t);
+    if (!ttTipFrame) ttTipFrame = window.requestAnimationFrame(ttTipFollow);
   }
   function ttWireTips() {
     try {
@@ -2386,9 +2408,14 @@
           if (nt && nt.trim()) { t.setAttribute("data-tt-tip", nt); t.removeAttribute("title"); }
           else return;
         }
-        if (t === ttTipCur) return;                                // the bubble already stands on this anchor
-        ttTipCur = t; ttTipShow(t);
-        if (!ttTipFrame) ttTipFrame = window.requestAnimationFrame(ttTipFollow);
+        if (t === ttTipCur) return;                                // the bubble already stands on this anchor, or waits to
+        ttTipCur = t;
+        if (ttTipWait) { window.clearTimeout(ttTipWait); ttTipWait = 0; }
+        if (e.type === "mouseover" && !ttTipInfo(t) && !ttTipWarm()) {
+          ttTipWait = window.setTimeout(function () { ttTipWait = 0; if (ttTipCur === t && t.isConnected) ttTipOpen(t); }, 500);
+          return;
+        }
+        ttTipOpen(t);
       }
       function out(e) {
         if (!ttTipCur) return;

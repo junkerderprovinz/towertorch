@@ -1,5 +1,6 @@
-// Every font size in TowerTorch reads one of five sizes, one per role (GlimStone,
-// "The type scale"): 22 status, 16 title, 14 body, 13 sub-line, 12 meta. The badge
+// Every font size in TowerTorch reads one of six sizes, one per role (GlimStone,
+// "The type scale"): 22 status, 16 title, 15 for a group's title inside a card, 14 body,
+// 13 sub-line, 12 meta. The badge
 // stages name a role rather than a number, so a stage and the scale cannot drift apart.
 //
 // Picture sizes stay outside the scale on purpose: a logo or glyph tile sized with the
@@ -29,7 +30,7 @@ const TOKENS = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Tokens.css')
 const dark = (() => { let o = ''; const re = /(^|\})\s*html\s*\{([^}]*)\}/g; let m; while ((m = re.exec(clean(TOKENS)))) o += m[2]; return o; })();
 
 // A value is on the scale when it is a scale token, a stage token, or no size at all.
-const ON_SCALE = /^(var\(--tt-text-(status|title|body|subline|meta)\)|var\(--tt-(sm|md|lg|lgb|sec|pagebadge)-fs\)|0|inherit)$/;
+const ON_SCALE = /^(var\(--tt-text-(status|title|section|body|subline|meta)\)|var\(--tt-(sm|md|lg|lgb|sec|pagebadge)-fs\)|0|inherit)$/;
 const PICTURES = [
   /td\.ct-name \.outer > span\.hand i\.img \{/,                 // the container logo glyph, sized with its tile
   /var\(--tt-(logo-img|sg-glyph|fav-glyph|md-icon),/,           // logo and glyph tiles, the header icon size
@@ -69,8 +70,8 @@ ok('a literal fails', offScale('a { font-size: 15px; }').length === 1);
 ok('a stage token with a literal fallback fails', offScale('a { font-size: var(--tt-md-fs, 13px); }').length === 1);
 ok('a shorthand size fails', offScale('a { font: 13px/1.45 sans-serif; }').length === 1);
 
-console.log('\nThe five sizes');
-const SCALE = { status: '22px', title: '16px', body: '14px', subline: '13px', meta: '12px' };
+console.log('\nThe six sizes');
+const SCALE = { status: '22px', title: '16px', section: '15px', body: '14px', subline: '13px', meta: '12px' };
 for (const [role, px] of Object.entries(SCALE)) ok(`--tt-text-${role} is ${px}`, new RegExp(`--tt-text-${role}:\\s*${px};`).test(dark));
 
 console.log('\nThe badge stages name a role');

@@ -84,7 +84,8 @@ console.log('\nOpening and closing');
 console.log('\nOne filled accent button per view');
 {
   const badge = (/"#tt-settings \.tt-set-searchbadge\{([^}]*)\}"/.exec(settings) || [])[1] || '';
-  ok('the search rests grey', /background:#2e2e2e/.test(badge), badge);
+  ok('the search rests as a field, never in the accent', /background:var\(--tt-field-rest\);box-shadow:var\(--tt-field-sink\)/.test(badge) && !/--tt-accent|--tt-rb-c/.test(badge), badge);
+  ok('it lifts under the pointer and with the focus', /"#tt-settings \.tt-set-searchbadge:hover\{background:var\(--tt-field-hover\)\}"/.test(settings) && /"#tt-settings \.tt-set-searchbadge:focus-within\{background:var\(--tt-field-focus\)\}"/.test(settings));
   ok('"Open" is a plain secondary button with the settings glyph', /labelled\(el\("button", "tt-btn"\), "Gear", T\("Öffnen", "Open"\)\)/.test(settings) && !/tt-btn-accent/.test(settings));
 }
 
@@ -137,15 +138,14 @@ console.log('\nThe empty state reads, on every theme');
   const { candidates, tokens, resolve, parseRules, DIR: D } = require('./cascade');
   const island = parseRules(fs.readFileSync(path.join(D, 'sheets/TowerTorch.Tokens.css'), 'utf8')).filter((r) => r.selector.replace(/\s+/g, ' ').startsWith('.tt-pop, .tt-menu'))[0];
   ok('it is a dark token island', !!island && /#tt-settings \.tt-set-empty/.test(island.selector));
-  const lum = (h) => { const n = parseInt(h.slice(1), 16), l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(n >> 16 & 255) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const { contrast } = require('./colour');
   const win = (light) => { const m = tokens(light); if (island && /#tt-settings \.tt-set-empty/.test(island.selector)) island.decls.forEach((d) => { if (d.prop.startsWith('--')) m[d.prop] = d.value; }); return m; };
   const val = (classes, prop, m) => { const c = candidates('settings', { tag: 'div', classes, attrs: {}, states: {}, inside: ['#tt-settings'] }, prop); return c.length ? resolve(c[c.length - 1].value, m) : ''; };
   for (const light of [false, true]) {
     const m = win(light), bg = val(['tt-set-empty'], 'background', m);
     for (const [what, cls] of [['the "nothing found" line', 'tt-set-empty-t'], ['the hint below it', 'tt-set-empty-h']]) {
       const fg = val([cls], 'color', m);
-      const r = /^#[0-9a-f]{6}$/i.test(fg) && /^#[0-9a-f]{6}$/i.test(bg) ? ratio(fg, bg) : 0;
+      const r = fg && bg ? contrast(fg, bg) : 0;
       ok(`${what} on a ${light ? 'light' : 'dark'} theme`, r >= 4.5, `${fg} on ${bg} = ${r.toFixed(2)}:1`);
     }
   }
