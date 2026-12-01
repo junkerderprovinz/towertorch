@@ -110,7 +110,10 @@ console.log('\nQuiet at rest, the accent under the pointer');
   ok('neither is painted inline, so the sheet rests them quiet', [r.main, r.more].every((b) => !('background' in b.css)));
   ok('both carry the accent and its ink for the pointer', [r.main, r.more].every((b) => b.css['--tt-rb-c'] === '#FCC419' && b.css['--tt-rb-ct'] === '#161616'));
   const hover = candidates('every', { tag: 'span', classes: ['tt-actbtn', 'tt-actmain'], attrs: {}, states: { hover: true }, html: ['tt-vms-on'], inside: ['.tt-actbar'] }, 'background');
-  ok('the sheet fills them with it under the pointer', /^var\(--tt-rb-c, var\(--tt-accent/.test(hover[hover.length - 1].value), hover[hover.length - 1].selector);
+  ok('the sheet fills them with that colour, else the raised accent, under the pointer', hover[hover.length - 1].value === 'var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))))', hover[hover.length - 1].value);
+  const rest = candidates('every', { tag: 'span', classes: ['tt-actbtn', 'tt-actmain'], attrs: {}, states: {}, html: ['tt-vms-on'], inside: ['.tt-actbar'] }, 'background');
+  const lit = rest.filter((c) => /:is\(:hover, :focus-within\)/.test(c.selector));
+  ok('on the lit row or tile they step up to the raised hover', lit.length === 1 && lit[0].value === 'var(--tt-hover-raised)' && /:is\(#kvm_list tr, \.tt-vmc\)/.test(lit[0].selector), lit.map((c) => c.selector).join(' | '));
 }
 
 console.log('\nBoth stay in view, and the icon keeps Unraid\'s menu');

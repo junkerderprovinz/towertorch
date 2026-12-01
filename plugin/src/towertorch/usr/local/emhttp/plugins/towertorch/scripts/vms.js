@@ -805,7 +805,7 @@
     });
   }
   // As docker.js actionBars(): one action in view and More with the rest. Start for a VM that is
-  // off and Resume for a paused one; a running one opens its console, the first thing Unraid's own
+  // off and Resume for a paused one. A running one opens its console, the first thing Unraid's own
   // menu offers too, or its log, or stops where it has neither.
   function vmActionBars(tr) {
     var de = LANG === "de";

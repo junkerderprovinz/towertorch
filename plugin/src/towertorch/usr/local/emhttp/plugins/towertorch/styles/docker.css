@@ -146,9 +146,14 @@ html.tt-docker-on table.tt-enh thead th.tablesorter-headerDesc::after { color: o
 .tt-enh.tt-dens-compact { --tt-badge-gap: 3px; }
 .tt-enh.tt-dens-airy { --tt-badge-gap: 8px; }
 .tt-actbar { display: flex; align-items: center; gap: var(--tt-badge-gap, 5px); }
-/* They rest quiet and fill with their colour, the accent or their rainbow slot, under the pointer
-   or the keyboard focus. */
-.tt-actbar .tt-actbtn:is(:hover, :focus-visible) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
+/* They rest quiet, step up to the raised hover on the lit row, and under the pointer or the keyboard
+   focus fill with their colour, the accent or their rainbow slot, taken a step further where the
+   accent stands close to that ground. */
+html.tt-docker-on :is(#docker_list tr, .tt-card):is(:hover, :focus-within) .tt-actbar .tt-actbtn:not(:hover, :focus-visible) { background: var(--tt-hover-raised); }
+.tt-actbar .tt-actbtn:is(:hover, :focus-visible) {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))));
+  color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+}
 /* A folder tile is no list row and carries its menu on its logo, so its buttons come in with the
    pointer or the focus, and stay on a touch screen. Opacity rather than visibility, so Tab still
    reaches a hidden button and brings the others in with it. */
