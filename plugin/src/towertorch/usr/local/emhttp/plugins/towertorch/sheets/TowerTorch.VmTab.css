@@ -203,27 +203,27 @@ html.tt-vms-on #kvm_list .switch-button-background .switch-button-button {
 html.tt-vms-on #kvm_list .switch-button-background.checked .switch-button-button { left: 23px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
 html.tt-vms-on #kvm_list .switch-button-label { display: none !important; }
 
-/* Actions column: Docker's action bar retargeted to #kvm_list. Grey icon buttons that vms.js
-   tintAct() colours inline; More opens the rarer VM actions as a menu (TTTheme.menu), and
-   tt-act-flash pulses the bar when the VM logo is clicked. */
-html.tt-vms-on #kvm_table thead tr .tt-act-th { font-size: var(--tt-text-meta); width: 122px; }
+/* Actions column: Docker's action bar retargeted to #kvm_list, the row's one action and More with
+   the rest (TTTheme.menu), both in view on a screen without a pointer too (GlimStone rule 6).
+   vms.js tintAct() colours them inline. */
+html.tt-vms-on #kvm_table thead tr .tt-act-th { font-size: var(--tt-text-meta); width: 1%; }
 html.tt-vms-on #kvm_list td.tt-actcell { white-space: nowrap; vertical-align: middle; }
-html.tt-vms-on .tt-actbar { display: flex; flex-direction: column; gap: 4px; }
-/* The row's buttons come in on hover and on focus and stay on a touch screen, as on the Docker
-   rows (GlimStone rule 6). */
-html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
-html.tt-vms-on #kvm_list tr:is(:hover, :focus-within) .tt-actbar,
-html.tt-vms-on .tt-actbar.tt-act-flash { opacity: 1; }
-@media (hover: none) { html.tt-vms-on .tt-actbar { opacity: 1; } }
-html.tt-vms-on .tt-actrow { display: flex; gap: 4px; }
+html.tt-vms-on .tt-actbar { display: flex; align-items: center; gap: var(--tt-badge-gap, 5px); }
+html.tt-vms-on :is(#kvm_list tr, .tt-vmc):is(:hover, :focus-within) .tt-actbar .tt-actbtn:not(:hover, :focus-visible) { background: var(--tt-hover-raised); }
+html.tt-vms-on .tt-actbar .tt-actbtn:is(:hover, :focus-visible) {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))));
+  color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+}
 html.tt-vms-on .tt-actbtn { width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--tt-text-subline); user-select: none; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
-html.tt-vms-on .tt-actbtn:is(.tt-actoff, .tt-actoff:hover) { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: default; }
-html.tt-vms-on .tt-act-flash .tt-actbtn { animation: tt-actflash .5s ease 3; }
-@keyframes tt-actflash { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 0 3px var(--tt-accent, #FCC419); } }
+/* The action carries its words, so it is as wide as they are. In the glyph mode, and in the reactive
+   mode at rest, its glyph stands alone in a square. */
+html.tt-vms-on .tt-actbtn.tt-actmain { width: auto; min-width: var(--tt-icon-badge, 26px); padding: 0 11px 0 9px; font-weight: 600; white-space: nowrap; }
+html.tt-vms-on .tt-actbtn.tt-actmain .tt-lb-l { font-size: var(--tt-sm-fs); }
+html[data-tt-labels-buttons="glyph"].tt-vms-on .tt-actbtn.tt-actmain,
+html[data-tt-labels-buttons="reactive"].tt-vms-on .tt-actbtn.tt-actmain:not(:hover, :focus-visible) { padding: 0; }
 
-/* Reactive rainbow, as in docker.css: tintAct() skips its inline paint and stamps
-   --tt-rb-c/--tt-rb-ct per button, so enabled icons rest on the surface grey and take that colour on row
-   hover. Disabled .tt-actoff buttons keep their own grey. */
+/* Reactive rainbow, as in docker.css: the buttons rest on the surface grey and take the colour
+   tintAct() stamped as --tt-rb-c/--tt-rb-ct on the row's hover. */
 html.tt-vms-on.tt-vm-rbneutral .tt-actbtn:not(.tt-actoff) { background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text, #e6e6e6) !important; }
 html.tt-vms-on.tt-vm-rbneutral #kvm_list tr:hover .tt-actbtn:not(.tt-actoff) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
 
@@ -390,10 +390,6 @@ html.tt-vms-on .tt-vmc-ip:has(> .tt-vmb-noip) { display: block; overflow: visibl
 html.tt-vms-on .tt-vmc-corner { margin-left: auto; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-end; gap: var(--tt-badge-gap, 5px); }
 html.tt-vms-on .tt-vmc-cornerrow { display: flex; align-items: center; gap: var(--tt-badge-gap, 5px); }
 @media (max-width: 540px) { html.tt-vms-on .tt-vmc-corner { flex: 1 0 100%; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; } }
-/* the actions in one row; they come in on hover and focus and stay on a touch screen */
-html.tt-vms-on .tt-vmc-actbar .tt-actbar { flex-direction: row; flex-wrap: wrap; gap: var(--tt-badge-gap, 5px); }
-html.tt-vms-on .tt-vmc-actbar .tt-actrow { display: contents; }
-html.tt-vms-on .tt-vmc:is(:hover, :focus-within) .tt-actbar { opacity: 1; }
 /* The resource badges at the foot, each as tall as the gear beside it, so a row reads as one line. */
 html.tt-vms-on .tt-vmc-res.tt-resgroup { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--tt-badge-gap, 5px); width: 100%; }
 html.tt-vms-on .tt-vmc-res .tt-resline { display: inline-flex; align-items: center; gap: 3px; }

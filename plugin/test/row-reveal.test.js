@@ -1,11 +1,12 @@
-// A row is quiet at rest (GlimStone rules 6 and 33). Its buttons come in while the pointer is over
-// the row or the focus is inside it, and stay on a touch screen, which has no hover; a running
-// container or VM shows no state, since running is the normal case. This holds for the Docker list,
-// the card and the folder view's tile, and for the VM rows. What can quietly break it:
-//   · hiding the buttons with visibility or display, which takes them out of the Tab order, so the
-//     keyboard can never bring them in
+// A row is quiet at rest (GlimStone rules 6 and 33), and quiet means few buttons, not hidden ones:
+// a list row's action and its More stay in view, since a touch screen has no hover and a button
+// that waits for the pointer cannot be found. A folder tile, which keeps its menu on its logo,
+// brings its buttons in with the pointer or the focus. A running container or VM shows no state,
+// since running is the normal case. What can quietly break it:
+//   · a rule that rests the row's bar invisible again
+//   · hiding the tile's buttons with visibility or display, which takes them out of the Tab order,
+//     so the keyboard can never bring them in
 //   · buttons that are not focusable, so :focus-within never fires
-//   · a heavier rule elsewhere that keeps the bar visible, or hides it on a touch screen
 //   · the quiet rule catching the plan chip's readiness dot or an unhealthy container
 const fs = require('fs');
 const path = require('path');
@@ -18,24 +19,25 @@ const clean = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const flat = (css) => clean(css).replace(/\s+/g, ' ');
 const docker = flat(read('styles/docker.css')), vm = flat(read('sheets/TowerTorch.VmTab.css'));
 
-console.log('\nThe buttons come in on hover and on focus');
+console.log('\nA row\'s buttons stay in view, a tile\'s come in on hover and on focus');
 {
-  ok('Docker: the bar and the single action rest invisible, by opacity', docker.includes('html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }'));
-  ok('Docker: a list row, a card or a tile brings them in on hover or focus',
-    docker.includes('html.tt-docker-on :is(#docker_list tr, .tt-card):is(:hover, :focus-within) :is(.tt-actbar, .tt-mrow-act), html.tt-docker-on .tt-actbar.tt-act-flash { opacity: 1; }'));
-  ok('Docker: a touch screen keeps them', docker.includes('@media (hover: none) { html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 1; } }'));
-  ok('VMs: the bar rests invisible, by opacity', vm.includes('html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }'));
-  ok('VMs: a row brings it in on hover or focus', vm.includes('html.tt-vms-on #kvm_list tr:is(:hover, :focus-within) .tt-actbar, html.tt-vms-on .tt-actbar.tt-act-flash { opacity: 1; }'));
-  ok('VMs: a touch screen keeps it', vm.includes('@media (hover: none) { html.tt-vms-on .tt-actbar { opacity: 1; } }'));
-  // Every rule that can reach the bar's opacity or visibility is one of the above, so nothing
-  // heavier keeps it on screen or takes it off the Tab order.
-  for (const [page, cls, html] of [['docker', 'tt-actbar', ['tt-docker-on']], ['docker', 'tt-mrow-act', ['tt-docker-on']], ['every', 'tt-actbar', ['tt-vms-on']]]) {
-    const el = { tag: 'div', classes: [cls], attrs: {}, states: {}, html };
-    const op = candidates(page, el, 'opacity').map((c) => c.selector);
-    ok(cls + ' (' + page + '): only the reveal rules set its opacity', op.length >= 2 && op.every((s) => /tt-act-flash|:hover, :focus-within|^html\.tt-(docker|vms)-on (:is\(\.tt-actbar, \.tt-mrow-act\)|\.tt-actbar)$/.test(s)), op.join(' | '));
+  for (const [page, html] of [['docker', ['tt-docker-on']], ['every', ['tt-vms-on']]]) {
+    const el = { tag: 'div', classes: ['tt-actbar'], attrs: {}, states: {}, html };
+    const op = candidates(page, el, 'opacity').filter((c) => c.value.trim() !== '1');
+    ok('tt-actbar (' + page + '): no rule rests it invisible', op.length === 0, op.map((c) => c.selector).join(' | '));
     const hide = candidates(page, el, 'visibility').concat(candidates(page, el, 'display').filter((c) => /none/.test(c.value)));
-    ok(cls + ' (' + page + '): and nothing hides it from the keyboard', hide.length === 0, hide.map((c) => c.selector + ' ' + c.value).join(' | '));
+    ok('tt-actbar (' + page + '): and nothing hides it', hide.length === 0, hide.map((c) => c.selector + ' ' + c.value).join(' | '));
   }
+  ok('Docker: a folder tile\'s buttons rest invisible, by opacity', docker.includes('html.tt-docker-on .tt-mrow-act { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }'));
+  ok('Docker: the tile brings them in on hover or focus', docker.includes('html.tt-docker-on .tt-card:is(:hover, :focus-within) .tt-mrow-act { opacity: 1; }'));
+  ok('Docker: a touch screen keeps them', docker.includes('@media (hover: none) { html.tt-docker-on .tt-mrow-act { opacity: 1; } }'));
+  // Every rule that can reach the tile's opacity or visibility is one of the above, so nothing
+  // heavier keeps them on screen or takes them off the Tab order.
+  const tile = { tag: 'div', classes: ['tt-mrow-act'], attrs: {}, states: {}, html: ['tt-docker-on'] };
+  const op = candidates('docker', tile, 'opacity').map((c) => c.selector);
+  ok('tt-mrow-act: only the reveal rules set its opacity', op.length === 3 && op.every((s) => /^html\.tt-docker-on (\.tt-card:is\(:hover, :focus-within\) )?\.tt-mrow-act$/.test(s)), op.join(' | '));
+  const hide = candidates('docker', tile, 'visibility').concat(candidates('docker', tile, 'display').filter((c) => /none/.test(c.value)));
+  ok('tt-mrow-act: and nothing hides it from the keyboard', hide.length === 0, hide.map((c) => c.selector + ' ' + c.value).join(' | '));
   for (const f of ['scripts/docker.js', 'scripts/vms.js']) {
     const src = read(f);
     const fn = /function actBtn\(icon, tip, fn\) \{[\s\S]*?\n  \}/.exec(src);
