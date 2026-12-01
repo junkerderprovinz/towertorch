@@ -1525,8 +1525,11 @@
     var main = acts.filter(function (a) { return a.key === lead; })[0];
     bar.appendChild(actMain(main.glyph, main.label, main.run));
     var rest = acts.filter(function (a) { return a !== main; });
+    // A list row's resources column and a running container's card carry a gear for each limit,
+    // so their menu leaves the editors out.
+    var gears = colOn("res") && (!!tr || running);
     var moreBtn = actBtn("More", de ? "Mehr" : "More", function () {
-      var extras = rest.concat(limitItems(moreBtn, name));
+      var extras = gears ? rest.slice() : rest.concat(limitItems(moreBtn, name));
       cx.links.forEach(function (l2) { extras.push({ glyph: l2.glyph, label: l2.tip, run: function () { window.open(l2.url, "_blank"); } }); });
       if (typeof window.rmContainer === "function" && cx.id) extras.push({ glyph: "Trash", label: de ? "Entfernen" : "Remove", del: true, run: function () { window.rmContainer(name, cx.image, cx.id); } });
       if (window.TTTheme && window.TTTheme.menu) window.TTTheme.menu(moreBtn, extras);
@@ -4155,9 +4158,8 @@
     lb.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); openBandwidth(lb, name); });
     return gearKeys(lb);
   }
-  // The three limit editors as menu entries, so they stay in reach where a card, a tile or the row
-  // of a stopped container shows no gear. The menu hands focus back to its own control, so the
-  // window opens from there.
+  // The three limit editors as menu entries, so they stay in reach where a card or a tile shows no
+  // gear. The menu hands focus back to its own control, so the window opens from there.
   function limitItems(anchor, name) {
     return [
       { glyph: "Gear", label: t("cpuLimit"), run: function () { openLimits(anchor, name, "cpu"); } },

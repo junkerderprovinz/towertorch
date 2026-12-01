@@ -149,7 +149,7 @@ console.log('\nThe sheet');
   ok('every rule waits for the Docker or the Plugins area', sels.length > 8 && sels.every((s) => /^:where\(html\.tt-docker-on, html\.tt-on-plugins\)|^html\[data-tt-layout="flat"\]:where\(\.tt-docker-on, \.tt-on-plugins\)|^@media/.test(s) || /:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)), sels.filter((s) => !/:where\(html\.tt-docker-on, html\.tt-on-plugins\)/.test(s)).join(' | '));
   const html = ['tt-docker-on'];
   for (const [theme, light] of [['dark', false], ['light', true]]) {
-    const map = tokens(light), page = resolve('var(--tt-surface-base)', map), card = resolve('var(--tt-surface-1)', map);
+    const map = tokens(light), page = resolve('var(--tt-surface-base)', map);
     for (const [tone, state] of [['ok', 'ok'], ['warn', 'warn'], ['fail', 'err']]) {
       const sel = candidates('docker', { tag: 'span', classes: ['tt-sum-mark'], attrs: {}, states: {}, html }, 'background').filter((c) => c.selector.includes(`[data-tone="${tone}"]`)).pop();
       const ink = candidates('docker', { tag: 'span', classes: ['tt-sum-mark'], attrs: {}, states: {}, html }, 'color').filter((c) => c.selector.includes(`[data-tone="${tone}"]`)).pop();
@@ -159,15 +159,17 @@ console.log('\nThe sheet');
     for (const [tone, state] of [['warn', 'warn'], ['fail', 'err']]) {
       const c = (prop) => candidates('docker', { tag: 'span', classes: ['tt-sum-count'], attrs: { 'data-tone': tone }, states: {}, html }, prop).pop();
       const bg = c('background'), fg = c('color');
-      const r = bg && fg ? contrast(resolve(fg.value, map), resolve(bg.value, map), card) : 0;
-      ok(`${theme}: a ${tone} count reads at 4.5:1 on its card`, r >= 4.5, (bg && bg.value) + ' / ' + (fg && fg.value) + ' = ' + r.toFixed(2));
+      const r = bg && fg ? contrast(resolve(fg.value, map), resolve(bg.value, map), page) : 0;
+      ok(`${theme}: a ${tone} count reads at 4.5:1 on the page`, r >= 4.5, (bg && bg.value) + ' / ' + (fg && fg.value) + ' = ' + r.toFixed(2));
     }
     const title = candidates('docker', { tag: 'p', classes: ['tt-sum-title'], attrs: {}, states: {}, html }, 'color').pop();
     ok(`${theme}: the sentence is in the text colour`, !!title && title.value === 'var(--tt-text)');
   }
   const needs = (prop, flat) => candidates('docker', { tag: 'ul', classes: ['tt-sum-needs'], attrs: {}, states: {}, html, htmlAttrs: flat ? { 'data-tt-layout': 'flat' } : {} }, prop).pop();
-  ok('the needs lie in one card', needs('background').value === 'var(--tt-surface-1)' && needs('box-shadow').value === 'var(--tt-elev-1)' && needs('border-radius').value === 'var(--tt-radius-card)');
-  ok('without cards they lie flat', needs('background', true).value === 'transparent' && needs('box-shadow', true).value === 'none');
+  const box = (prop) => candidates('docker', { tag: 'div', classes: ['tt-sum'], attrs: {}, states: {}, html }, prop).pop();
+  ok('the sentence and what wants something share one line, wrapping only where it runs out of room', box('flex-direction').value === 'row' && box('flex-wrap').value === 'wrap' && box('align-items').value === 'center', box('flex-direction').value);
+  ok('the needs follow the sentence in a row of their own items', needs('display').value === 'flex' && needs('flex-wrap').value === 'wrap');
+  ok('on no card, with cards or without', needs('background').value === 'transparent' && needs('box-shadow').value === 'none' && needs('background', true).value === 'transparent');
   const hov = candidates('docker', { tag: 'li', classes: ['tt-sum-need'], attrs: {}, states: { hover: true }, html }, 'background').pop();
   ok('a need lights up under the pointer like a row', !!hov && hov.value === 'var(--tt-hover)', hov && hov.value);
   const btn = (prop) => candidates('docker', { tag: 'button', classes: ['tt-btn', 'tt-sum-btn'], attrs: { type: 'button' }, states: {}, html, outside: ['.tt-pop', '.tt-menu', '.tt-pop-act'] }, prop).pop();

@@ -58,7 +58,8 @@ const FULL = { webui: 'http://x', xml: '/t.xml', tswebui: 'http://ts', shell: 'b
 let ctx = FULL;
 let containers = {};
 const RB = JSON.parse(/var RB = (\[[^\]]+\]);/.exec(theme)[1]);
-const api = new Function('document', 'window', 'localStorage', 'getCtx', 'getC', 'RB', 'calls',
+let resOn = true;
+const api = new Function('document', 'window', 'localStorage', 'getCtx', 'getC', 'RB', 'calls', 'getRes',
   'var LANG = "de", MARK = "data-tt", RB_PAL = RB, RB_OFFSET = 0, pendingAction = {};\n' +
   'function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls, n.cls = new Set(cls.split(" ")); if (txt != null) n.textContent = txt; return n; }\n' +
   'function t(k) { return { restart: "Neustart", pause: "Pause", resume: "Fortsetzen", stop: "Stoppen", start: "Starten", updateCt: "Aktualisieren", cpuLimit: "CPU-Limit", ramLimit: "RAM-Limit", bandwidth: "Bandbreite" }[k]; }\n' +
@@ -66,14 +67,14 @@ const api = new Function('document', 'window', 'localStorage', 'getCtx', 'getC',
   'function ttGlyph(n) { return n; } function themingOn() { return true; } function effc() { return "#FCC419"; } function ttPalActive(p) { return p; }\n' +
   'function idealText(c) { return "#161616"; } function ctxFor() { return getCtx(); } function containerByName(n) { return getC()[n]; }\n' +
   'function glyphState() { return ""; } function doAction(n, a) { calls.push(["action", n, a]); } function editTemplate(x) { calls.push(["edit", x]); }\n' +
-  'function findRows() { return getC().__rows || []; } function rowName(tr) { return tr.name; }\n' +
+  'function findRows() { return getC().__rows || []; } function rowName(tr) { return tr.name; } function colOn(k) { return k === "res" && getRes(); }\n' +
   'function ttLabelled(b, name, text) { return window.TTTheme.labelled(b, name, text); }\n' +
   [grab(js, 'actBtn'), grab(js, 'actMain'), grab(js, 'limitItems'), grab(js, 'tintAct'), grab(js, 'actionBars'), grab(js, 'syncActionBars')].join('\n') +
-  '\nreturn { bars: actionBars, sync: syncActionBars };')(env.document, env.window, env.localStorage, () => ctx, () => containers, RB, calls);
+  '\nreturn { bars: actionBars, sync: syncActionBars };')(env.document, env.window, env.localStorage, () => ctx, () => containers, RB, calls, () => resOn);
 
 const btns = (bar) => bar.querySelectorAll('.tt-actbtn');
-function row(state) {
-  const bar = api.bars('web', { state }, null).bar;
+function row(state, tr) {
+  const bar = api.bars('web', { state }, tr || null).bar;
   const b = btns(bar);
   menu = null;
   if (b[1]) b[1].click();
@@ -91,7 +92,7 @@ console.log('\nA running container: its WebUI in view, the rest behind More');
   ok('the bar knows the state it was drawn for', r.bar.dataset.ttState === 'running');
   r.main.click();
   ok('the action opens the WebUI', JSON.stringify(calls.shift()) === JSON.stringify(['open', 'http://x']));
-  const want = ['Tailscale WebUI', 'Konsole', 'Log', 'Neustart', 'Pause', 'Stoppen', 'Aktualisieren', 'Bearbeiten', 'CPU-Limit', 'RAM-Limit', 'Bandbreite', 'Support', 'Entfernen'];
+  const want = ['Tailscale WebUI', 'Konsole', 'Log', 'Neustart', 'Pause', 'Stoppen', 'Aktualisieren', 'Bearbeiten', 'Support', 'Entfernen'];
   ok('the menu holds every other action, opening first and removing last', JSON.stringify(labels(r.items)) === JSON.stringify(want), labels(r.items).join(', '));
   ok('each item has a glyph', r.items.every((i) => !!i.glyph));
   pick(r.items, 'Konsole').run(); pick(r.items, 'Aktualisieren').run(); pick(r.items, 'Entfernen').run(); pick(r.items, 'Stoppen').run(); pick(r.items, 'Bearbeiten').run();
@@ -101,6 +102,20 @@ console.log('\nA running container: its WebUI in view, the rest behind More');
   ok('Stoppen stops it', JSON.stringify(calls.shift()) === JSON.stringify(['action', 'web', 'stop']));
   ok('Bearbeiten opens the template', JSON.stringify(calls.shift()) === JSON.stringify(['edit', '/t.xml']));
   ok('only Entfernen is marked as a delete, so it keeps off the rainbow\'s red', r.items.filter((i) => i.del).map((i) => i.label).join() === 'Entfernen');
+}
+
+console.log('\nThe limit editors join More only where no gear stands for them');
+{
+  const lim = (items) => ['CPU-Limit', 'RAM-Limit', 'Bandbreite'].filter((l) => pick(items, l));
+  ok('a list row has its gears in the resources column, so More leaves them out', lim(row('running', {}).items).length === 0 && lim(row('exited', {}).items).length === 0, lim(row('exited', {}).items).join());
+  ok('so does the card of a running container', lim(row('running').items).length === 0);
+  ok('the card of a stopped container shows no gear, so More offers all three', lim(row('exited').items).length === 3);
+  resOn = false;
+  ok('with the resources column off, a list row offers them in More', lim(row('running', {}).items).length === 3);
+  resOn = true;
+  const s = row('exited');
+  pick(s.items, 'CPU-Limit').run(); pick(s.items, 'Bandbreite').run();
+  ok('and they open the editors', JSON.stringify(calls.splice(0)) === JSON.stringify([['limits', 'web', 'cpu'], ['bandwidth', 'web']]));
 }
 
 console.log('\nThe action follows the state');
