@@ -29,10 +29,11 @@ chmod +x "$PKGROOT/usr/local/emhttp/plugins/$SLUG/event/"* 2>/dev/null || true
 chmod +x "$PKGROOT/$BIN_REL"
 
 # Normalise text files to LF. A CRLF .page breaks Unraid's PageBuilder (it splits
-# the header on a pure-LF "\n---\n"), and a trailing CR breaks shell shebangs.
+# the header on a pure-LF "\n---\n"), and a trailing CR breaks shell shebangs. A file
+# perl reads as binary, such as a woff2 font, keeps its bytes: a CR LF pair in it is data.
 echo "==> normalising text files to LF"
 find "$PKGROOT" -type f ! -path "*/bin/*" ! -name '*.png' -print0 \
-  | while IFS= read -r -d '' f; do perl -i -pe 's/\r\n/\n/g; s/\r$//' "$f"; done
+  | while IFS= read -r -d '' f; do perl -i -pe 'BEGIN { exit unless -T $ARGV[0] } s/\r\n/\n/g; s/\r$//' "$f"; done
 
 # The settings page's Info tab shows this as the UI version beside the engine's, so a
 # stale frontend under test gives itself away.
