@@ -1449,16 +1449,23 @@
     return b;
   }
   // greyed placeholder: an action without a target still occupies its slot,
-  // so every row shows the same stable icon block
+  // so every tile shows the same stable icon block
   function actBtnOff(icon, tip) { var b = el("span", "tt-actbtn tt-actoff"); b.setAttribute("data-tip", tip); b.setAttribute("aria-disabled", "true"); b.innerHTML = ttGlyph(icon); return b; }
+  // The one action a row keeps in view, with its words beside the glyph as the label mode shows them.
+  function actMain(icon, label, fn) {
+    var b = ttLabelled(el("span", "tt-actbtn tt-actmain"), icon, label);
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); fn(); });
+    if (window.TTTheme && window.TTTheme.pressable) window.TTTheme.pressable(b);
+    return b;
+  }
   // rainbow: every action icon takes a rotating palette colour (falls back to grey);
   // disabled placeholders stay grey
   // Icons follow the configured accent exactly like the badges:
   // normal mode = tt.accent, rainbow mode = the rainbow palette. tt.actcolors = "0"
   // turns the colours off (grey buttons) via the gear menu. Colours are computed
-  // directly (no CSS-var indirection) with auto black/white glyphs. A delete is never red, so
-  // Entfernen passes a rainbow red on to the next slot.
-  function tintAct(bar) {
+  // directly (no CSS-var indirection) with auto black/white glyphs. A row's quiet bar only carries
+  // its colours, which the sheet fills in under the pointer.
+  function tintAct(bar, quiet) {
     var colorsOn = localStorage.getItem("tt.actcolors") !== "0";
     var rb = themingOn() && localStorage.getItem("tt.rainbow") === "1"; // rainbow is theming; accent/legibility tint stays
     var pal = ttPalActive(RB_PAL);
@@ -1470,13 +1477,13 @@
       if (!b2.classList.contains("tt-actoff")) {
         bg = "var(--tt-surface-3, #2e2e2e)"; tx = "var(--tt-text, #e6e6e6)";
         if (colorsOn) {
-          bg = !rb ? (effc("accent") || "#FCC419") : (b2.classList.contains("tt-act-del") && window.TTTheme ? window.TTTheme.deleteSlot(pal, i2 + off) : pal[(i2 + off) % pal.length]);
+          bg = !rb ? (effc("accent") || "#FCC419") : pal[(i2 + off) % pal.length];
           tx = idealText(bg);
         }
       }
-      // In the reactive sub-mode the CSS rests the coloured buttons grey and colours them on
+      // The reactive sub-mode and a quiet bar rest the coloured buttons grey and colour them on
       // hover from the stamped vars, which an inline !important would make impossible.
-      var neutral = rb && localStorage.getItem("tt.rbmode") === "active";
+      var neutral = quiet || (rb && localStorage.getItem("tt.rbmode") === "active");
       if (neutral && colorsOn && !b2.classList.contains("tt-actoff")) {
         b2.style.setProperty("--tt-rb-c", bg); b2.style.setProperty("--tt-rb-ct", tx);
         b2.style.removeProperty("background"); b2.style.removeProperty("color");
@@ -1487,11 +1494,11 @@
       }
     });
   }
-  // Both views share the action block, three rows that line up with the three badges of the
-  // network and limits columns: WebUI, log and edit; restart, pause and stop; then console,
-  // update, remove and More, whose menu holds the Tailscale WebUI and the links the template
-  // carries. An action that does not apply keeps its slot as a disabled button, so every row
-  // shows the same grid: no WebUI or template, a stopped container's WebUI, console and pause.
+  // The list row and the card share the action bar: one action in view and More with the rest
+  // (GlimStone rule 6). The action is the one people come to the row for, Start for a stopped
+  // container and Resume for a paused one. A running one opens its WebUI, the first thing Unraid's
+  // own menu offers too, or its log where it has none. The menu leaves out what does not apply, so
+  // a stopped container offers no WebUI or console.
   function actionBars(name, c, tr, state) {
     var cx = ctxFor(name, tr);
     var bar = el("div", "tt-actbar");
@@ -1499,38 +1506,33 @@
     bar.dataset.ttState = st;
     var running = st === "running", paused = st === "paused", de = LANG === "de";
     var term = typeof window.openTerminal === "function";
-    var r1 = el("div", "tt-actrow");
-    r1.appendChild(cx.webui && running ? actBtn("ExternalLink", "WebUI", function () { window.open(cx.webui, "_blank"); }) : actBtnOff("ExternalLink", cx.webui ? (de ? "WebUI erst, wenn der Container läuft" : "WebUI once the container is running") : (de ? "kein WebUI" : "no WebUI")));
-    r1.appendChild(term ? actBtn("Log", "Log", function () { window.openTerminal("docker", name, ".log"); }) : actBtnOff("Log", "Log"));
-    r1.appendChild(cx.xml ? actBtn("Pencil", de ? "Bearbeiten" : "Edit", function () { editTemplate(cx.xml); }) : actBtnOff("Pencil", de ? "kein Template" : "no template"));
-    var r2 = el("div", "tt-actrow");
-    r2.appendChild(actBtn("Retry", t("restart"), function () { doAction(name, "restart"); }));
-    r2.appendChild(paused ? actBtn("Resume", t("resume"), function () { doAction(name, "unpause"); })
-      : (running ? actBtn("Pause", t("pause"), function () { doAction(name, "pause"); }) : actBtnOff("Pause", t("pause"))));
-    // The stop and start slot. Its action is re-derived at click time, so a stale bar never runs
-    // the opposite of what the container needs.
-    r2.appendChild(actBtn(running || paused ? "Stop" : "Play", running || paused ? t("stop") : t("start"), function () { var row = containerByName(name); doAction(name, row && (row.state === "running" || row.state === "paused") ? "stop" : "start"); }));
-    var r3 = el("div", "tt-actrow");
-    var konsole = de ? "Konsole" : "Console";
-    r3.appendChild(term && running ? actBtn("Code", konsole, function () { if (cx.shell) window.openTerminal("docker", name, cx.shell); else window.openTerminal("docker", name); }) : actBtnOff("Code", term ? (de ? "Konsole erst, wenn der Container läuft" : "Console once the container is running") : konsole));
+    var acts = [];
+    function add(key, on, glyph, label, run) { if (on) acts.push({ key: key, glyph: glyph, label: label, run: run }); }
+    add("webui", running && cx.webui, "ExternalLink", "WebUI", function () { window.open(cx.webui, "_blank"); });
+    add("tswebui", running && cx.tswebui, "ExternalLink", "Tailscale WebUI", function () { window.open(cx.tswebui, "_blank"); });
+    add("console", term && running, "Code", de ? "Konsole" : "Console", function () { if (cx.shell) window.openTerminal("docker", name, cx.shell); else window.openTerminal("docker", name); });
+    add("log", term, "Log", "Log", function () { window.openTerminal("docker", name, ".log"); });
+    add("restart", true, "Retry", t("restart"), function () { doAction(name, "restart"); });
+    add("pause", running, "Pause", t("pause"), function () { doAction(name, "pause"); });
+    add("resume", paused, "Resume", t("resume"), function () { doAction(name, "unpause"); });
+    add("stop", running || paused, "Stop", t("stop"), function () { doAction(name, "stop"); });
+    add("start", !running && !paused, "Play", t("start"), function () { doAction(name, "start"); });
     // Update and remove go through Unraid's own functions, which ask before they act.
-    r3.appendChild(typeof window.updateContainer === "function" ? actBtn("Sync", t("updateCt"), function () { window.updateContainer(name); }) : actBtnOff("Sync", t("updateCt")));
-    var rmLabel = de ? "Entfernen" : "Remove";
-    var rm = typeof window.rmContainer === "function" && cx.id ? actBtn("Trash", rmLabel, function () { window.rmContainer(name, cx.image, cx.id); }) : actBtnOff("Trash", rmLabel);
-    rm.classList.add("tt-act-del"); r3.appendChild(rm);
-    if (window.TTTheme && window.TTTheme.menu) {
-      var moreBtn = actBtn("More", de ? "Mehr" : "More", function () {
-        var extras = limitItems(moreBtn, name);
-        if (cx.tswebui) extras.push({ glyph: "ExternalLink", label: "Tailscale WebUI", run: function () { window.open(cx.tswebui, "_blank"); } });
-        cx.links.forEach(function (l2) { extras.push({ glyph: l2.glyph, label: l2.tip, run: function () { window.open(l2.url, "_blank"); } }); });
-        window.TTTheme.menu(moreBtn, extras);
-      });
-      r3.appendChild(moreBtn);
-    } else {
-      r3.appendChild(actBtnOff("More", de ? "keine weiteren Aktionen" : "no more actions"));
-    }
-    bar.appendChild(r1); bar.appendChild(r2); bar.appendChild(r3);
-    tintAct(bar);
+    add("update", typeof window.updateContainer === "function", "Sync", t("updateCt"), function () { window.updateContainer(name); });
+    add("edit", cx.xml, "Pencil", de ? "Bearbeiten" : "Edit", function () { editTemplate(cx.xml); });
+    var lead = paused ? "resume" : !running ? "start" : cx.webui ? "webui" : term ? "log" : "stop";
+    var main = acts.filter(function (a) { return a.key === lead; })[0];
+    bar.appendChild(actMain(main.glyph, main.label, main.run));
+    var rest = acts.filter(function (a) { return a !== main; });
+    var moreBtn = actBtn("More", de ? "Mehr" : "More", function () {
+      var extras = rest.concat(limitItems(moreBtn, name));
+      cx.links.forEach(function (l2) { extras.push({ glyph: l2.glyph, label: l2.tip, run: function () { window.open(l2.url, "_blank"); } }); });
+      if (typeof window.rmContainer === "function" && cx.id) extras.push({ glyph: "Trash", label: de ? "Entfernen" : "Remove", del: true, run: function () { window.rmContainer(name, cx.image, cx.id); } });
+      if (window.TTTheme && window.TTTheme.menu) window.TTTheme.menu(moreBtn, extras);
+    });
+    moreBtn.setAttribute("aria-haspopup", "menu");
+    bar.appendChild(moreBtn);
+    tintAct(bar, true);
     return { bar: bar, sig: cx.webui + "|" + cx.xml + "|" + cx.tswebui + "|" + cx.links.length + "|" + cx.id };
   }
   function injectActionCell(tr, name, c) {
@@ -1922,11 +1924,12 @@
     var tile = e.target.closest("#docker_list td.ct-name span.tt-pick");
     return tile && !tile.closest(".folder-storage") ? tile.closest("tr") : null;
   }
-  // The row's own action bar, for a click on its icon, name or status dots. FolderView Plus answers
-  // the clicks on its folder rows, and a member it stores inside one is no cell of that row.
+  // The row's own action bar, for a click on its name or status dots. The icon keeps Unraid's own
+  // menu, which offers what More does. FolderView Plus answers the clicks on its folder rows, and a
+  // member it stores inside one is no cell of that row.
   function ttFlashBarFor(e) {
-    var hand = e.target && e.target.closest ? e.target.closest("td.ct-name span.hand, td.ct-name span.appname, td.ct-name .tt-ct-dotrow") : null;
-    var row = hand && hand.closest("tr");
+    var hit = e.target && e.target.closest ? e.target.closest("td.ct-name span.appname, td.ct-name .tt-ct-dotrow") : null;
+    var row = hit && hit.closest("tr");
     if (!row || row.classList.contains("folder")) return null;
     return row.querySelector(":scope > td .tt-actbar");
   }
@@ -5297,9 +5300,9 @@
       });
       // The persistent re-probe, which teardown leaves running, rebuilds when the proxy returns.
       setInterval(function () { try { if (!dead) return; fetch(PROXY + "?path=" + encodeURIComponent("state"), { headers: { Accept: "application/json" } }).then(function (r) { if (r.ok) rearm(); }).catch(function () {}); } catch (e) {} }, 8000);
-      // Clicking a container's icon or name does not open the native edit page. The action
-      // icons flash instead, which points at the actions column, and a click on the status dot
-      // row flashes them the same way.
+      // Clicking a container's name does not open the native edit page. The actions flash
+      // instead, which points at the actions column, and a click on the status dot row flashes
+      // them the same way.
       document.addEventListener("click", function (e) {
         try {
           if (dead || mode !== "list") return;

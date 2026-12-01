@@ -50,6 +50,7 @@ for (const [area, tint] of Object.entries(TINT)) {
   tint(store({ 'tt.actcolors': '0' }))({ querySelectorAll: () => btns });
   ok(`${area}: an action with the colours off rests on the surface token`, /^var\(--tt-surface-3,/.test(btns[0].css.background || ''), btns[0].css.background);
   ok(`${area}: with ink from the text token`, /^var\(--tt-text,/.test(btns[0].css.color || ''), btns[0].css.color);
+  if (area === 'VMs') continue;   // a VM row has no placeholder, its menu leaves out what does not apply
   ok(`${area}: a greyed placeholder wears the disabled wash`, btns[1].css.background === 'var(--tt-disabled-wash)', btns[1].css.background);
   ok(`${area}: with the disabled ink`, btns[1].css.color === 'var(--tt-disabled-ink)', btns[1].css.color);
 }
@@ -92,9 +93,10 @@ for (const page of ['docker', 'every']) {
   }
 }
 
-// A placeholder is a disabled control, so it is drawn by its wash and ink rather than dimmed.
+// A placeholder is a disabled control, so it is drawn by its wash and ink rather than dimmed. The
+// Docker folder tile keeps one for a WebUI that waits for its container.
 console.log('\nA greyed placeholder in the sheets');
-for (const [page, ctx] of [['docker', { html: ['tt-docker-on'] }], ['every', { html: ['tt-vms-on'] }]]) {
+for (const [page, ctx] of [['docker', { html: ['tt-docker-on'] }]]) {
   const el = Object.assign({ tag: 'span', classes: ['tt-actbtn', 'tt-actoff'], attrs: { class: 'tt-actbtn tt-actoff' }, states: {} }, ctx);
   const last = (prop) => { const c = candidates(page, el, prop); return c.length ? c[c.length - 1].value : null; };
   ok(`${page} page: it is not see-through`, !candidates(page, el, 'opacity').some((c) => c.value.trim() !== '1'), candidates(page, el, 'opacity').map((c) => c.selector + ' => ' + c.value).join(' | '));

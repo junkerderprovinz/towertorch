@@ -121,7 +121,7 @@ html.tt-shares-rbneutral.tt-docker-on .tt-grid-holder.tt-docker-iconbg.tt-rainbo
 .tt-vtext { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap !important; }
 .tt-vrun > .tt-vtext { display: inline-block; overflow: visible; will-change: transform; }
 
-/* ACTIONS column: icon buttons, name as tooltip; "…" opens the native menu */
+/* The actions column: the row's one action and More beside it */
 .tt-actcell { white-space: nowrap; }
 .tt-act-th { font-size: var(--tt-text-meta); }
 /* The native tablesorter column headers become GlimStone's eyebrow: no fill, the meta size in the
@@ -139,33 +139,29 @@ html.tt-docker-on table.tt-enh thead th.tablesorter-headerAsc,
 html.tt-docker-on table.tt-enh thead th.tablesorter-headerDesc { color: var(--tt-accent-ink, #FCC419) !important; }
 html.tt-docker-on table.tt-enh thead th.tablesorter-headerAsc::after,
 html.tt-docker-on table.tt-enh thead th.tablesorter-headerDesc::after { color: oklab(from var(--tt-rbaccent, var(--tt-accent, #FCC419)) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))) !important; border-bottom-color: oklab(from var(--tt-rbaccent, var(--tt-accent, #FCC419)) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))) !important; border-top-color: oklab(from var(--tt-rbaccent, var(--tt-accent, #FCC419)) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))) !important; }
-/* Three rows of icon badges, three, three and four with More closing the last, each a real flex
-   row. The gap is the one between the badges of the network and limits columns, which follows the
-   density, so the three rows line up with their three badges. */
+/* The gap between the action and More is the one between the badges of the network and limits
+   columns, which follows the density. Both stay in view, on a screen without a pointer too
+   (GlimStone rule 6). */
 .tt-enh { --tt-badge-gap: 5px; }
 .tt-enh.tt-dens-compact { --tt-badge-gap: 3px; }
 .tt-enh.tt-dens-airy { --tt-badge-gap: 8px; }
-.tt-actbar { display: flex; flex-direction: column; gap: var(--tt-badge-gap, 5px); align-items: flex-start; }
-/* At rest a row shows its name and its badges; its buttons come in while the pointer is over it or
-   the focus is inside it (GlimStone rule 6), and when a click on the name points at them. A touch
-   screen has no hover, so there they stay. Opacity rather than visibility, so Tab still reaches a
-   hidden button and brings the others in with it. */
-html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
-html.tt-docker-on :is(#docker_list tr, .tt-card):is(:hover, :focus-within) :is(.tt-actbar, .tt-mrow-act),
-html.tt-docker-on .tt-actbar.tt-act-flash { opacity: 1; }
-@media (hover: none) { html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 1; } }
-/* the actions column needs room for its widest row: four icon badges and the gaps between them */
-.tt-enh thead tr:last-child th:nth-child(2) { width: calc(4 * var(--tt-icon-badge, 26px) + 3 * var(--tt-badge-gap, 5px)); }
-.tt-enh #docker_list tr:is(.sortable, .folder-element):where(:not(.folder)) > td:nth-child(2) { max-width: calc(4 * var(--tt-icon-badge, 26px) + 3 * var(--tt-badge-gap, 5px)); }
+.tt-actbar { display: flex; align-items: center; gap: var(--tt-badge-gap, 5px); }
+/* They rest quiet and fill with their colour, the accent or their rainbow slot, under the pointer
+   or the keyboard focus. */
+.tt-actbar .tt-actbtn:is(:hover, :focus-visible) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
+/* A folder tile is no list row and carries its menu on its logo, so its buttons come in with the
+   pointer or the focus, and stay on a touch screen. Opacity rather than visibility, so Tab still
+   reaches a hidden button and brings the others in with it. */
+html.tt-docker-on .tt-mrow-act { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
+html.tt-docker-on .tt-card:is(:hover, :focus-within) .tt-mrow-act { opacity: 1; }
+@media (hover: none) { html.tt-docker-on .tt-mrow-act { opacity: 1; } }
+/* the actions column is as wide as its widest bar */
+.tt-enh thead tr:last-child th:nth-child(2) { width: 1%; }
 .tt-hgear-home { border: none !important; box-shadow: none !important; cursor: pointer; line-height: 1; align-self: center; }
 nav.tabs .tabs-container .tt-hgear-home { background: var(--tt-surface-3) !important; color: var(--tt-text-chip) !important; padding: 4px 12px !important; margin-left: 6px; font-size: var(--tt-text-body); }
 nav.tabs .tabs-container .tt-hgear-home:hover { background: var(--tt-hover-raised) !important; color: var(--tt-text) !important; }
-/* card view: the same action block the list rows carry, its three rows laid out as one */
-.tt-card-actbar .tt-actbar { flex-direction: row; flex-wrap: wrap; }
-.tt-card-actbar .tt-actrow { display: contents; }
 /* ShipLog's update-all pill says what Unraid's own Update-All button below the table says */
 :where(html.tt-docker-on) a.sl-updall { display: none !important; }
-.tt-actrow { display: flex; gap: var(--tt-badge-gap, 5px); }
 .tt-actbtn.tt-actoff, .tt-actbtn.tt-actoff:hover { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: default; }
 /* copyable IP badges react on hover like the plan chip */
 .tt-b-copy { cursor: pointer; transition: box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), transform var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring); }
@@ -173,6 +169,12 @@ nav.tabs .tabs-container .tt-hgear-home:hover { background: var(--tt-hover-raise
 .tt-act-flash .tt-actbtn { animation: tt-actflash .5s ease 3; }
 @keyframes tt-actflash { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 0 3px var(--tt-btn-accent, var(--tt-accent, #FCC419)); } }
 .tt-actbtn { width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--tt-text-subline); user-select: none; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
+/* The action carries its words, so it is as wide as they are. In the glyph mode, and in the reactive
+   mode at rest, the glyph stands alone in a square like every other icon badge. */
+.tt-actbtn.tt-actmain { width: auto; min-width: var(--tt-icon-badge, 26px); padding: 0 11px 0 9px; font-weight: 600; white-space: nowrap; }
+.tt-actbtn.tt-actmain .tt-lb-l { font-size: var(--tt-sm-fs); }
+html[data-tt-labels-buttons="glyph"] .tt-actbtn.tt-actmain,
+html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus-visible) { padding: 0; }
 
 /* the uptime column shows in the advanced view only */
 .tt-enh:not(.tt-adv) thead tr:last-child th:nth-child(11),
