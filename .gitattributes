@@ -3,3 +3,4 @@
 * text=auto eol=lf
 *.png binary
 *.txz binary
+*.woff2 binary

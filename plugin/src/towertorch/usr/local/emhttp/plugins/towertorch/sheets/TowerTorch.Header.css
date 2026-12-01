@@ -1090,16 +1090,15 @@ html.tt-popups-on .swal-modal .swal-button--cancel { background: #2e2e2e !import
 html.tt-popups-on .swal-modal .swal-button:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-popups-on .swal-modal .swal-button:focus { box-shadow: none !important; outline: none !important; }
 
-/* The neutral dark surfaces shared by every TowerTorch floating window and badge. The accent and rainbow
+/* The neutral dark surfaces shared by every TowerTorch floating window and badge, on the dark stone
+   ramp of Tokens.css. The window and its inset card come from there too. The accent and rainbow
    tones stay dynamic (header.js: --tt-accent, --tt-rbaccent, --tt-rb-c). */
 :root {
-  --tt-surface-window: #242424;   /* a card-based floating window / sheet surface (stands off the dimmed backdrop) */
-  --tt-surface-window-deep: #0f0f0f;  /* a streaming or log window frame, the darkest layer so the step cards
-                                         read as raised and no strip is lighter than the content */
-  --tt-surface-card:   #191919;   /* an inset card / list item / read-only field inside a window */
-  --tt-surface-chip:   #383838;   /* a neutral badge, chip or icon button at rest, clearly above the window */
-  --tt-ink:            #e8e8e8;   /* primary text on a dark surface */
-  --tt-ink-dim:        #c9c9c9;   /* secondary / neutral-chip text */
+  --tt-surface-window-deep: var(--tt-dark-base);  /* a streaming or log window frame, the darkest layer so the step
+                                                     cards read as raised and no strip is lighter than the content */
+  --tt-surface-chip:   var(--tt-dark-3);          /* a neutral badge, chip or icon button at rest, clearly above the window */
+  --tt-ink:            var(--tt-dark-text);       /* primary text on a dark surface */
+  --tt-ink-dim:        var(--tt-dark-text-chip);  /* secondary / neutral-chip text */
 }
 
 /* The notification centre (Connect bell) as a floating TowerTorch window. The bell opens a full-height
