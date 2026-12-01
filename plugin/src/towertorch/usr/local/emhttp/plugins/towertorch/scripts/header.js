@@ -447,6 +447,8 @@
       var acc = tok("--tt-hdr-accent", "#FCC419");
       var rCtl = tok("--tt-radius-control", "5px"), rPill = tok("--tt-radius-pill", "5px");
       var fsBody = tok("--tt-text-body", "14px"), fsMeta = tok("--tt-text-meta", "12px");
+      var deep = tok("--tt-surface-window-deep", "#161616"), step = tok("--tt-dark-1", "#1e1e1e"), raised = tok("--tt-dark-3", "#383838");
+      var ink = tok("--tt-dark-text", "#e6e6e6"), inkSub = tok("--tt-dark-text-chip", "#cfcfcf"), inkDim = tok("--tt-dark-text-dim", "#8a8a8a");
       var ifr = document.querySelectorAll(".ui-dialog iframe");
       for (var i = 0; i < ifr.length; i++) {
         (function (f) {
@@ -454,18 +456,22 @@
             try {
               var d = f.contentDocument;
               if (!d || !d.head || d.getElementById("tt-pop-inner")) return;
+              // The field wash differs between the dark and the light ramp, so it is read where
+              // the dialog stands rather than on the page.
+              var dlgCS = getComputedStyle(f.closest(".ui-dialog") || document.documentElement);
+              var field = (dlgCS.getPropertyValue("--tt-field-rest") || "").trim() || "rgba(255, 255, 255, .075)";
               var st = d.createElement("style"); st.id = "tt-pop-inner";
-              // The iframe cannot read the parent's CSS vars, so the radii and type sizes are read
-              // off the parent's tokens and written in as values; the 36px button height tracks
-              // --tt-lgb-h in Header.css, and the focus rules repeat the parent's. The inner surface
-              // is darkened so no lighter native band shows through, and the text inputs get the
-              // dark fill while radios stay native.
-              st.textContent = "html,body{background:#0f0f0f !important;color:#d6d6d6 !important} fieldset,table,tbody,thead,tr,td,th,.tabs,dl,dt,dd,form,center,p,section,article,div{background:transparent !important;border:none !important} legend{color:#9a9a9a !important} label,td,th{color:#d6d6d6 !important} input[type=text],input[type=password],input[type=email],input[type=search],input[type=number],input[type=url],textarea,select{background:#232323 !important;color:#eaeaea !important;border:none !important;border-radius:" + rCtl + " !important;outline:none !important;box-shadow:none !important} textarea{width:100% !important;box-sizing:border-box !important} a{color:" + acc + " !important} " +
-                "input[type=button],input[type=submit],button{height:36px !important;padding:0 24px !important;font-size:" + fsBody + " !important;border:0 !important;border-radius:" + rPill + " !important;box-shadow:none !important;background:" + acc + " !important;color:" + idealText(acc) + " !important;font-weight:600 !important;text-transform:uppercase !important;letter-spacing:.6px !important;cursor:pointer} center,.buttons{text-align:center !important} a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none !important;box-shadow:none !important;filter:brightness(1.18)} " +
+              // The iframe cannot read the parent's CSS vars, so the radii, type sizes and the dark
+              // ramp are read off the parent's tokens and written in as values; the 36px button
+              // height tracks --tt-lgb-h in Header.css, and the focus rules repeat the parent's. The
+              // inner surface is the deepest step so no lighter native band shows through, and the
+              // text inputs get the field wash while radios stay native.
+              st.textContent = "html,body{background:" + deep + " !important;color:" + ink + " !important} fieldset,table,tbody,thead,tr,td,th,.tabs,dl,dt,dd,form,center,p,section,article,div{background:transparent !important;border:none !important} legend{color:" + inkDim + " !important} label,td,th{color:" + ink + " !important} input[type=text],input[type=password],input[type=email],input[type=search],input[type=number],input[type=url],textarea,select{background:" + field + " !important;color:" + ink + " !important;border:none !important;border-radius:" + rCtl + " !important;outline:none !important;box-shadow:none !important} textarea{width:100% !important;box-sizing:border-box !important} a{color:" + acc + " !important} " +
+                "input[type=button],input[type=submit],button{height:36px !important;padding:0 24px !important;font-size:" + fsBody + " !important;border:0 !important;border-radius:" + rPill + " !important;box-shadow:none !important;background:" + acc + " !important;color:" + idealText(acc) + " !important;font-weight:600 !important;text-transform:none !important;letter-spacing:normal !important;cursor:pointer} center,.buttons{text-align:center !important} a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none !important;box-shadow:none !important;filter:brightness(1.18)} " +
                 // The template-update window is CreateDocker.php inside this iframe, with inline
                 // styles of its own. These selectors exist only in that window, so giving them the
                 // TowerTorch look here reaches nothing else.
-                "fieldset.docker{background:#191919 !important;border:none !important;border-radius:" + rCtl + " !important;margin:0 0 12px !important;padding:10px 12px !important;box-shadow:0 1px 4px rgba(0,0,0,.35) !important} fieldset.docker>legend{display:inline-block !important;background:" + acc + " !important;color:" + idealText(acc) + " !important;border:none !important;border-radius:" + rPill + " !important;padding:3px 12px !important;font-size:" + fsMeta + " !important;font-weight:600 !important;text-transform:uppercase !important;letter-spacing:.6px !important} span.system{background:transparent !important;color:#d6d6d6 !important;box-shadow:none !important} span.label{background:rgba(255,255,255,.08) !important;color:#e6e6e6 !important;border-radius:" + rPill + " !important;padding:3px 10px !important}";
+                "fieldset.docker{background:" + step + " !important;border:none !important;border-radius:" + rCtl + " !important;margin:0 0 12px !important;padding:10px 12px !important;box-shadow:none !important} fieldset.docker>legend{display:inline-block !important;background:" + acc + " !important;color:" + idealText(acc) + " !important;border:none !important;border-radius:" + rPill + " !important;padding:3px 12px !important;font-size:" + fsMeta + " !important;font-weight:600 !important;text-transform:uppercase !important;letter-spacing:.6px !important} span.system{background:transparent !important;color:" + inkSub + " !important;box-shadow:none !important} span.label{background:" + raised + " !important;color:" + ink + " !important;border-radius:" + rPill + " !important;padding:3px 10px !important}";
               d.head.appendChild(st);
             } catch (e2) {}
           }
@@ -1163,7 +1169,7 @@
       // thresholds as the dots; text that is not a number leaves an empty grey track.
       var un = parseInt(usage, 10);
       var uw = isNaN(un) ? 0 : Math.max(0, Math.min(100, un));
-      var uc = isNaN(un) ? "#8d8d8d" : un >= 95 ? "var(--tt-err, #ff8389)" : un >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
+      var uc = isNaN(un) ? "var(--tt-neutral-ink, #8d8d8d)" : un >= 95 ? "var(--tt-err, #ff8389)" : un >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
       // Each chip has its own tt.isl.<key> toggle, on by default, and the fixed render order below
       // keeps the layout the same from page to page.
       function iOn(k) { return g("tt.isl." + k, "1") !== "0"; }
@@ -1206,7 +1212,7 @@
       // the bars themselves look alike, and the tooltip carries the detail.
       function barChip(lead, pctText, tip, cls) {
         var n = parseInt(pctText, 10), w = isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
-        var col = isNaN(n) ? "#8d8d8d" : n >= 95 ? "var(--tt-err, #ff8389)" : n >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
+        var col = isNaN(n) ? "var(--tt-neutral-ink, #8d8d8d)" : n >= 95 ? "var(--tt-err, #ff8389)" : n >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
         var uch = document.createElement("span"); uch.className = "tt-isl-chip tt-isl-usage" + (cls ? " " + cls : "");
         if (lead) { var lb = document.createElement("span"); lb.className = "tt-isl-lead"; lb.textContent = lead; uch.appendChild(lb); }
         var ubar = document.createElement("span"); ubar.className = "tt-isl-bar tt-meter";
@@ -1226,12 +1232,12 @@
       }
       // the OS edition, with the running version in the bubble
       if (iOn("os")) {
-        chip(osLabel, "#8d8d8d", T("Version ", "Version ") + (verNum || "?"), "tt-isl-os");
+        chip(osLabel, "var(--tt-neutral-ink, #8d8d8d)", T("Version ", "Version ") + (verNum || "?"), "tt-isl-os");
       }
       // The sheet hides the native floating version chip, so its number joins the island and every
       // chip aligns in the same rows. It only displays; the OS update stays under Tools.
       if (iOn("version") && verNum) {
-        chip(verNum, "#8d8d8d", T("Unraid-Version ", "Unraid version ") + verNum, "tt-isl-ver");
+        chip(verNum, "var(--tt-neutral-ink, #8d8d8d)", T("Unraid-Version ", "Unraid version ") + verNum, "tt-isl-ver");
       }
       // the array state, with the parity progress in the bubble while a check runs
       if (iOn("array") && arrSeg) {
@@ -2080,7 +2086,7 @@
   // The coloured status word in a page title becomes a state dot, with the word as its tooltip,
   // like the disk state dots. Unraid names the colour in a class (span.status > span.green); the
   // Next plugins write .status-text > .status-value and colour it inline.
-  var TT_STCOLOR = { green: "var(--tt-ok, #6fdc8c)", orange: "var(--tt-warn, #ff832b)", darkorange: "var(--tt-warn, #ff832b)", red: "var(--tt-err, #ff8389)", grey: "#8d8d8d", gray: "#8d8d8d", blue: "#1D99F3" };
+  var TT_STCOLOR = { green: "var(--tt-ok, #6fdc8c)", orange: "var(--tt-warn, #ff832b)", darkorange: "var(--tt-warn, #ff832b)", red: "var(--tt-err, #ff8389)", grey: "var(--tt-neutral-ink, #8d8d8d)", gray: "var(--tt-neutral-ink, #8d8d8d)", blue: "#1D99F3" };
   function ttStatusDots() {
     var words = document.querySelectorAll("#displaybox div.title .status span[class]:not([data-tt-dot]), #displaybox div.title .status-text > .status-value:not([data-tt-dot])");
     for (var i = 0; i < words.length; i++) {

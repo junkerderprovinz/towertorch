@@ -108,14 +108,13 @@ console.log('\nChips on the header bar take the header ink, not the page ink');
 }
 
 // Tools.css paints fieldsets and the Unraid API cards with --tt-tl-surface and leaves their text
-// to the page, so the surface needs a light value on the light themes.
+// to the page, so the surface is the page ramp's card, which turns light with the page text.
 console.log('\nThe Tools card surface turns light with the page text');
 {
   const tools = fs.readFileSync(path.join(path.dirname(TOKENS), 'TowerTorch.Tools.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const light = (/html\.tt-tools-on\.Theme--white,\s*html\.tt-tools-on\.Theme--azure\s*\{([^}]*)\}/.exec(tools) || [])[1] || '';
-  ok('the light block for the Tools pages is found', light.length > 0);
-  ok('it gives --tt-tl-surface a light value', /--tt-tl-surface:\s*var\(--tt-surface-1\b/.test(light), light);
-  ok('it leaves the dark control fill --tt-tl-surface2 alone', !/--tt-tl-surface2/.test(light));
+  ok('--tt-tl-surface is the card of the page\'s ramp', /html\.tt-tools-on \{ --tt-tl-surface: var\(--tt-surface-1\); \}/.test(tools));
+  ok('so no light block of its own is needed', !/html\.tt-tools-on\.Theme--white,\s*html\.tt-tools-on\.Theme--azure\s*\{[^}]*--tt-tl-surface/.test(tools));
+  ok('and the control fill --tt-tl-surface2 is the field wash', /--tt-tl-surface2: var\(--tt-field-rest\);/.test(tools));
 }
 
 // The Docker action bar is Unraid's footer colour and the TowerTorch settings hero sits on Unraid's page,

@@ -181,9 +181,17 @@ console.log('\nThe shield is a badge of its own before the name');
   const base = rule('#displaybox .tt-sht-title > .tt-shield');
   ok('it is as tall as the name badge', /height: 28px;/.test(base) && /height: 28px;/.test(rule('#displaybox .tt-sht-nb')));
   ok('it takes the badge shape', /border-radius: var\(--tt-radius-pill\);/.test(base));
-  ok('protected fills it green and not fully protected orange, each with its own ink',
-    /background: var\(--tt-ok\); color: var\(--tt-ok-fg\);/.test(rule('#displaybox .tt-sht-title > .tt-shield-ok')) &&
-    /background: var\(--tt-warn\); color: var\(--tt-warn-fg\);/.test(rule('#displaybox .tt-sht-title > .tt-shield-warn')));
+  ok('protected washes it green and not fully protected orange, each under its own ink',
+    /background: var\(--tt-ok-wash\); color: var\(--tt-ok-ink\);/.test(rule('#displaybox .tt-sht-title > .tt-shield-ok')) &&
+    /background: var\(--tt-warn-wash\); color: var\(--tt-warn-ink\);/.test(rule('#displaybox .tt-sht-title > .tt-shield-warn')));
+  const { tokens, resolve } = require('./cascade');
+  const { contrast } = require('./colour');
+  // The glyph is a state mark, so it holds 3:1 on its wash over the tile on both ramps.
+  const marks = [[false, 'var(--tt-surface-4)'], [true, 'var(--tt-surface-1)']].every(([light, card]) => {
+    const t = tokens(light);
+    return ['ok', 'warn'].every((s) => contrast(resolve('var(--tt-' + s + '-ink)', t), resolve('var(--tt-' + s + '-wash)', t), resolve(card, t)) >= 3);
+  });
+  ok('and the glyph reads at 3:1 on its wash, dark and light', marks);
   ok('the folder carries no shield', !/\.tt-sht-pic > \.tt-shield/.test(css));
 }
 

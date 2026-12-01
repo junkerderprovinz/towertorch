@@ -187,7 +187,7 @@ console.log('\nThe user list');
   ok('adding a user floats in the bottom right corner', css.includes('form[action$="/UserAdd"] input[type="submit"] {\n  position: fixed; right: 24px; bottom: 24px;'));
   ok('one step taller, the key button', /form\[action\$="\/UserAdd"\] input\[type="submit"\] \{[^}]*height: 40px !important;/.test(css));
   ok('and the list keeps room below it', css.includes('html.tt-userlist #displaybox { padding-bottom: 96px; }'));
-  ok('Fertig rests grey as the secondary action', /form\[action\$="\/UserAdd"\] input\[type="button"\]:not\(:hover\) \{\s*background: rgba\(128, 128, 128, \.18\) !important;/.test(css));
+  ok('Fertig rests on the raised step as the secondary action', /form\[action\$="\/UserAdd"\] input\[type="button"\]:not\(:hover\) \{\s*background: var\(--tt-surface-3\) !important;/.test(css));
 }
 
 console.log('\nA settings tile without its badge');

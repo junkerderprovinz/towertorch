@@ -51,7 +51,7 @@ console.log('\nThe look');
 {
   ok('a selected row is tinted, never marked by a rail', !browse.some((r) => /inset 3px 0 0/.test(r.body)) && /color-mix\(in srgb, var\(--tt-shr-accent, #FCC419\) 22%, transparent\)/.test(rule('fa-check-square-o) > td')));
   ok('the listing is a card on the surface tokens', /background-color: var\(--tt-fm-list\)/.test(rule('.TableContainer')) && /border-radius: var\(--tt-radius-card\)/.test(rule('.TableContainer')));
-  ok('the head is the eyebrow of the other tables', /color: var\(--tt-text-dim\)/.test(rule('thead th')) && /text-transform: uppercase; letter-spacing: 1\.2px/.test(rule('thead th')));
+  ok('the head is the column head of the other tables, in ordinary case', /color: var\(--tt-text-dim\)/.test(rule('thead th')) && /text-transform: none; letter-spacing: normal/.test(rule('thead th')));
   ok('a name reads in the text ink, not as a blue link', /color: var\(--tt-text\); font-weight: 600; text-decoration: none/.test(rule('tbody td > a[href]')));
   ok('a row lights in the accent hover under the pointer', /background-color: var\(--tt-hover\)/.test(rule('tbody tr:hover > td')));
   ok('the row action is an icon badge with the three dots, shown with its row', /width: var\(--tt-icon-badge, 26px\); height: var\(--tt-icon-badge, 26px\)/.test(rule('i[id^="row_"]')) && /content: "\\f141"/.test(rule('i[id^="row_"]::before')) && /opacity: 1/.test(rule('tr:hover i[id^="row_"]')));

@@ -1,7 +1,7 @@
 // Every font size in TowerTorch reads one of six sizes, one per role (GlimStone,
 // "The type scale"): 22 status, 16 title, 15 for a group's title inside a card, 14 body,
-// 13 sub-line, 12 meta. The badge
-// stages name a role rather than a number, so a stage and the scale cannot drift apart.
+// 13 sub-line, 12 meta. The badge stages name a role rather than a number, so a stage
+// and the scale cannot drift apart.
 //
 // Picture sizes stay outside the scale on purpose: a logo or glyph tile sized with the
 // tile, an icon glyph larger than text, and the wordmarks. They are listed
