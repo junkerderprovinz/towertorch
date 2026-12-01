@@ -2690,6 +2690,12 @@
       var anim = g("tt.anim", "subtle"), level = motionLevel(anim);
       if (/^[012]$/.test(anim)) syncedSet("tt.anim", level);
       root.setAttribute("data-tt-motion", level);
+      // GlimStone's light, glyph style and layout, global the same way. An unknown value reads as
+      // the default.
+      var light = g("tt.light", "edge");
+      root.setAttribute("data-tt-light", /^(off|edge|glow|stone)$/.test(light) ? light : "edge");
+      root.setAttribute("data-tt-glyphs", g("tt.glyphs", "filled") === "line" ? "line" : "filled");
+      root.setAttribute("data-tt-layout", g("tt.layout", "cards") === "flat" ? "flat" : "cards");
       // The native jQuery-UI dialogs and the SweetAlert confirmations follow the TowerTorch look on every
       // page. Master-gated only, since it is chrome rather than an area of its own.
       root.classList.toggle("tt-popups-on", g("tt.theming", "1") !== "0");
