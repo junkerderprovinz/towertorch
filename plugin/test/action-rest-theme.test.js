@@ -94,9 +94,9 @@ for (const page of ['docker', 'every']) {
 }
 
 // A placeholder is a disabled control, so it is drawn by its wash and ink rather than dimmed. The
-// Docker folder tile keeps one for a WebUI that waits for its container.
+// Docker folder tile keeps one for a WebUI that waits for its container, a row's bar has none.
 console.log('\nA greyed placeholder in the sheets');
-for (const [page, ctx] of [['docker', { html: ['tt-docker-on'] }]]) {
+for (const [page, ctx] of [['docker', { html: ['tt-docker-on'], outside: ['.tt-actbar'] }]]) {
   const el = Object.assign({ tag: 'span', classes: ['tt-actbtn', 'tt-actoff'], attrs: { class: 'tt-actbtn tt-actoff' }, states: {} }, ctx);
   const last = (prop) => { const c = candidates(page, el, prop); return c.length ? c[c.length - 1].value : null; };
   ok(`${page} page: it is not see-through`, !candidates(page, el, 'opacity').some((c) => c.value.trim() !== '1'), candidates(page, el, 'opacity').map((c) => c.selector + ' => ' + c.value).join(' | '));

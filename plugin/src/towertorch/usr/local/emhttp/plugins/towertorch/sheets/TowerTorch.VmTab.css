@@ -209,9 +209,13 @@ html.tt-vms-on #kvm_list .switch-button-label { display: none !important; }
 html.tt-vms-on #kvm_table thead tr .tt-act-th { font-size: var(--tt-text-meta); width: 1%; }
 html.tt-vms-on #kvm_list td.tt-actcell { white-space: nowrap; vertical-align: middle; }
 html.tt-vms-on .tt-actbar { display: flex; align-items: center; gap: var(--tt-badge-gap, 5px); }
-html.tt-vms-on .tt-actbar .tt-actbtn:is(:hover, :focus-visible) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
+html.tt-vms-on :is(#kvm_list tr, .tt-vmc):is(:hover, :focus-within) .tt-actbar .tt-actbtn:not(:hover, :focus-visible) { background: var(--tt-hover-raised); }
+html.tt-vms-on .tt-actbar .tt-actbtn:is(:hover, :focus-visible) {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))));
+  color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+}
 html.tt-vms-on .tt-actbtn { width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); box-sizing: border-box; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-chip, #cfcfcf); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--tt-text-subline); user-select: none; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
-/* The action carries its words, so it is as wide as they are; in the glyph mode, and in the reactive
+/* The action carries its words, so it is as wide as they are. In the glyph mode, and in the reactive
    mode at rest, its glyph stands alone in a square. */
 html.tt-vms-on .tt-actbtn.tt-actmain { width: auto; min-width: var(--tt-icon-badge, 26px); padding: 0 11px 0 9px; font-weight: 600; white-space: nowrap; }
 html.tt-vms-on .tt-actbtn.tt-actmain .tt-lb-l { font-size: var(--tt-sm-fs); }

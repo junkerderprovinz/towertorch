@@ -149,8 +149,13 @@ console.log('\nQuiet at rest, the accent under the pointer');
   delete store['tt.actcolors'];
   const css = (ctx) => candidates('docker', Object.assign({ tag: 'span', classes: ['tt-actbtn', 'tt-actmain'], attrs: {}, html: ['tt-docker-on'], inside: ['.tt-actbar'] }, ctx), 'background');
   const rest = css({ states: {} }), hover = css({ states: { hover: true } }), focus = css({ states: { 'focus-visible': true } });
-  ok('the sheet rests the action on the quiet surface', rest[rest.length - 1].value === 'var(--tt-surface-3, #2e2e2e)', rest[rest.length - 1].selector);
-  ok('and fills it with the stamped colour under the pointer and the keyboard focus', [hover, focus].every((c) => /^var\(--tt-rb-c, var\(--tt-accent/.test(c[c.length - 1].value)), hover[hover.length - 1].selector);
+  const lit = rest.filter((c) => /:is\(:hover, :focus-within\)/.test(c.selector));
+  ok('the sheet rests the action on the quiet surface', rest.filter((c) => !lit.includes(c)).pop().value === 'var(--tt-surface-3, #2e2e2e)');
+  ok('on the lit row, card too, it steps up to the raised hover', lit.length === 1 && lit[0].value === 'var(--tt-hover-raised)' && /:is\(#docker_list tr, \.tt-card\)/.test(lit[0].selector) && /:not\(:hover, :focus-visible\)$/.test(lit[0].selector), lit.map((c) => c.selector).join(' | '));
+  const fill = 'var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))))';
+  ok('under the pointer and the keyboard focus it fills with its stamped colour, else the raised accent', [hover, focus].every((c) => c[c.length - 1].value === fill), hover[hover.length - 1].value);
+  const ink = candidates('docker', { tag: 'span', classes: ['tt-actbtn', 'tt-actmain'], attrs: {}, html: ['tt-docker-on'], inside: ['.tt-actbar'], states: { hover: true } }, 'color').pop();
+  ok('with the stamped ink', ink.value === 'var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)))', ink.value);
 }
 
 console.log('\nA start or stop redraws the bar');
