@@ -181,6 +181,41 @@ nav.tabs .tabs-container .tt-hgear-home:hover { background: var(--tt-hover-raise
 html[data-tt-labels-buttons="glyph"] .tt-actbtn.tt-actmain,
 html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus-visible) { padding: 0; }
 
+/* The head of the Docker and Plugins lists (GlimStone's StatusSummary): one sentence beside its mark,
+   and under it, in one card, only the counts that want something, each lit like a row with its
+   button at the end. With nothing waiting the sentence stands alone. */
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum { display: flex; flex-direction: column; gap: 16px; margin: 4px 0 18px; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-line { display: flex; align-items: center; gap: 12px; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--tt-radius-pill); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-mark .tt-glyph { width: 20px; height: 20px; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="ok"] .tt-sum-mark { background: var(--tt-ok-wash); color: var(--tt-ok-ink); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="warn"] .tt-sum-mark { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum[data-tone="fail"] .tt-sum-mark { background: var(--tt-err-wash); color: var(--tt-err-ink); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-title { margin: 0; font-size: var(--tt-text-title); font-weight: 600; line-height: 1.3; color: var(--tt-text); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-needs { display: grid; margin: 0; padding: 6px; list-style: none; background: var(--tt-surface-1); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); }
+html[data-tt-layout="flat"] :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-needs { padding: 0; background: transparent; box-shadow: none; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need {
+  display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; padding: 4px 6px 4px 12px; border-radius: var(--tt-radius-control);
+  color: var(--tt-text); font-size: var(--tt-text-body); cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
+}
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need:hover { background: var(--tt-hover); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-need:hover > .tt-sum-btn:not(:disabled, :hover, :focus-visible) { background: var(--tt-hover-raised); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count {
+  display: inline-grid; place-items: center; flex: none; min-width: 28px; height: 24px; padding: 0 8px; box-sizing: border-box; border-radius: var(--tt-radius-pill);
+  font-size: var(--tt-text-subline); font-weight: 600; font-variant-numeric: tabular-nums lining-nums;
+}
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count[data-tone="warn"] { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count[data-tone="fail"] { background: var(--tt-err-wash); color: var(--tt-err-ink); }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-label { flex: 1 1 auto; min-width: 0; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-btn.tt-sum-btn { display: inline-flex; align-items: center; flex: none; line-height: 1.2; white-space: nowrap; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-btn.tt-sum-btn:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419)))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+}
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-btn.tt-sum-btn:disabled { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: not-allowed; }
+@media (forced-colors: active) {
+  :where(html.tt-docker-on, html.tt-on-plugins) :is(.tt-sum-mark, .tt-sum-count) { border: 1px solid CanvasText; }
+}
+
 /* the uptime column shows in the advanced view only */
 .tt-enh:not(.tt-adv) thead tr:last-child th:nth-child(11),
 .tt-enh:not(.tt-adv) #docker_list tr:is(.sortable, .folder-element):where(:not(.folder)) > td:nth-child(11) { display: none !important; }
