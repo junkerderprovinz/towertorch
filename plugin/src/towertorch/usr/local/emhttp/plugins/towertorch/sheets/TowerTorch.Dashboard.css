@@ -13,7 +13,7 @@
 html.tt-dash-on table.dashboard { display: block; border: none; padding-top: 12px; }
 html.tt-dash-on table.dashboard > tbody {
   display: block; position: relative; box-sizing: border-box;
-  background: var(--tt-surface-2, #222222); border: none; border-radius: var(--tt-radius-card);
+  background: var(--tt-surface-1, #1e1e1e); border: none; border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-1); margin: 0 0 32px;
 }
 html.tt-dash-on table.dashboard > tbody > tr:not([style*="none"]) { display: block !important; }
@@ -71,7 +71,7 @@ html.tt-dash-on table.dashboard .tt-dash-btn {
   width: var(--tt-icon-badge, 26px); height: var(--tt-icon-badge, 26px); margin: 0; padding: 0; border: none;
   background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616));
   border-radius: var(--tt-radius-pill); font-size: var(--tt-text-subline) !important; line-height: 1; text-decoration: none; cursor: pointer;
-  transition: background var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dash-on table.dashboard .tt-dash-btn > i.fa,
 html.tt-dash-on table.dashboard .tt-dash-btn.fa::before {
@@ -79,7 +79,7 @@ html.tt-dash-on table.dashboard .tt-dash-btn.fa::before {
 }
 html.tt-dash-on table.dashboard .tt-dash-btn.tt-dash-gl > i.fa { display: none; }
 html.tt-dash-on table.dashboard .tt-dash-btn.tt-dash-gl::before { content: none; }
-html.tt-dash-on table.dashboard .tt-dash-btn.tt-actoff { background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text-dim, #8a8a8a); cursor: not-allowed; }
+html.tt-dash-on table.dashboard .tt-dash-btn.tt-actoff { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: not-allowed; }
 html.tt-dash-on.tt-header-rbneutral table.dashboard > tbody:not(:hover, :focus-within) .tt-dash-btn:not(.tt-actoff) {
   background: var(--tt-surface-3, #2e2e2e); color: var(--tt-text, #e6e6e6);
 }
@@ -93,7 +93,7 @@ html.tt-dash-on table.dashboard > tbody.system:not(:has(.openclose.fa-chevron-do
 }
 /* the server's description is dropped where it only repeats the name the badge carries */
 html.tt-dash-on table.dashboard .tt-dash-dup { display: none; }
-html.tt-dash-on table.dashboard .tile-header-right-controls { opacity: 0; transition: opacity var(--tt-motion-control-dur, 0s); }
+html.tt-dash-on table.dashboard .tile-header-right-controls { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
 html.tt-dash-on table.dashboard > tbody:is(:hover, :focus-within) .tile-header-right-controls { opacity: 1; }
 @media (hover: none) { html.tt-dash-on table.dashboard .tile-header-right-controls { opacity: 1; } }
 
@@ -118,7 +118,7 @@ html.tt-dash-on table.dashboard span.w26 > i.icon-disk { display: none; }
    the neutral tone, since stopped is waiting, not a fault. */
 html.tt-dash-on table.dashboard span.w18:has(> i.orb.green-orb) { visibility: hidden; }
 html.tt-dash-on table.dashboard span.w18 > i.orb.grey-orb { color: var(--tt-text-dim, #8a8a8a); }
-html.tt-dash-on table.dashboard span.w18:has(> .fa-thumbs-o-up.green-text) { opacity: 0; transition: opacity var(--tt-motion-control-dur, 0s); }
+html.tt-dash-on table.dashboard span.w18:has(> .fa-thumbs-o-up.green-text) { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
 html.tt-dash-on table.dashboard tr:is(:hover, :focus-within) span.w18:has(> .fa-thumbs-o-up.green-text) { opacity: 1; }
 @media (hover: none) { html.tt-dash-on table.dashboard span.w18:has(> .fa-thumbs-o-up.green-text) { opacity: 1; } }
 html.tt-dash-on table.dashboard span.w18 > span.green-text,
@@ -143,7 +143,7 @@ html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) > t
 html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer {
   position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-width: 0; min-height: 46px;
   float: none; margin: 0; padding: 6px 10px 6px 7px; background: var(--tt-chip); border-radius: var(--tt-radius-control);
-  transition: background var(--tt-motion-control-dur, 0s);
+  transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer:hover { background: var(--tt-hover); }
 html.tt-dash-on:not(.tt-dash-fv) table.dashboard :is(#docker_view, #vm_view) span.outer.started { order: -2; }
@@ -227,9 +227,9 @@ html.tt-dash-on table.dashboard .switch-button-background {
   border: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important;
   background: var(--tt-toggle-track-off, #3a3a3a) !important; width: 36px !important; height: 20px !important; vertical-align: middle;
 }
-html.tt-dash-on table.dashboard .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; }
+html.tt-dash-on table.dashboard .switch-button-background.checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo) !important; }
 html.tt-dash-on table.dashboard .switch-button-button {
-  border: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important;
+  border: none !important; box-shadow: var(--tt-toggle-knob-shadow) !important; border-radius: var(--tt-radius-pill) !important;
   background: var(--tt-toggle-knob, #fff) !important; width: 14px !important; height: 14px !important; top: 3px !important;
 }
 html.tt-dash-on table.dashboard .switch-button-background.checked .switch-button-button { background: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; }
@@ -248,7 +248,7 @@ html.tt-dash-on table.dashboard > tbody:is(:hover, :focus-within) #casing:has(> 
    stays a photo, grey at rest and in colour under the pointer. */
 html.tt-dash-on table.dashboard #casing {
   color: var(--tt-text-dim, #8a8a8a); opacity: 1;
-  transition: color var(--tt-motion-control-dur, 0s), opacity var(--tt-motion-control-dur, 0s), filter var(--tt-motion-control-dur, 0s);
+  transition: color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease), filter var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dash-on table.dashboard #casing:is(:hover, :focus-visible) {
   color: oklab(from var(--tt-rbaccent, var(--tt-accent, #FCC419)) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))));
@@ -257,18 +257,18 @@ html.tt-dash-on table.dashboard #casing > img[data-tt-case="cut"] {
   background: currentColor; object-position: -99999px 0;
   -webkit-mask: var(--tt-case-src) center / contain no-repeat; mask: var(--tt-case-src) center / contain no-repeat;
 }
-html.tt-dash-on table.dashboard #casing > img:not([data-tt-case="cut"]) { filter: grayscale(1); opacity: .7; transition: filter var(--tt-motion-control-dur, 0s), opacity var(--tt-motion-control-dur, 0s); }
+html.tt-dash-on table.dashboard #casing > img:not([data-tt-case="cut"]) { filter: grayscale(1); opacity: .7; transition: filter var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }
 html.tt-dash-on table.dashboard #casing:is(:hover, :focus-visible) > img:not([data-tt-case="cut"]) { filter: none; opacity: 1; }
 
 /* The context menus a disk, a container or a VM opens are TowerTorch menus, dark on every theme like the
    row menu (Tokens.css .tt-rowmenu), instead of a white list. */
 html.tt-dash-on ul.dropdown-menu.dropdown-context {
-  background: #1a1a1a !important; color: #e6e6e6; border: none !important; border-radius: var(--tt-radius-card) !important;
-  box-shadow: var(--tt-elev-3) !important; padding: 6px !important; min-width: 180px;
+  background: var(--tt-dark-window) !important; color: var(--tt-dark-text); border: none !important; border-radius: var(--tt-radius-card) !important;
+  box-shadow: var(--tt-dark-elev-3) !important; padding: 6px !important; min-width: 180px;
 }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a,
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > span {
-  display: flex; align-items: center; gap: 4px; color: #e6e6e6 !important; background: none;
+  display: flex; align-items: center; gap: 4px; color: var(--tt-dark-text) !important; background: none;
   border-radius: var(--tt-radius-control) !important; padding: 7px 10px !important; font-size: var(--tt-text-subline); white-space: nowrap;
 }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-visible) {
@@ -276,7 +276,7 @@ html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-vis
 }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a i { color: inherit !important; }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li.divider { height: 0; margin: 2px 0 !important; background: none !important; border: none !important; }
-html.tt-dash-on ul.dropdown-menu.dropdown-context > li.dropdown-header { color: #8a8a8a !important; font-size: var(--tt-text-meta); padding: 6px 10px; }
+html.tt-dash-on ul.dropdown-menu.dropdown-context > li.dropdown-header { color: var(--tt-dark-text-dim) !important; font-size: var(--tt-text-meta); padding: 6px 10px; }
 
 /* At phone width the three columns stack, every tile takes the full width, the memory pies
    wrap instead of running out of the card, and the core grid halves to two columns. */

@@ -25,7 +25,7 @@ html.tt-favorites-on #displaybox .Panel > a > span {
   margin: 0 auto !important; padding: 0 !important;
   border-radius: var(--tt-radius-control) !important;
   background: var(--tt-iconbg-color, var(--tt-accent, #FCC419)) !important;
-  transition: filter .12s;
+  transition: box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-favorites-on #displaybox .Panel > a:hover > span { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
 html.tt-favorites-on #displaybox .Panel > a > span > i.PanelIcon {
@@ -43,4 +43,4 @@ html.tt-favorites-on #displaybox .Panel > a > span > i.favo {
 }
 html.tt-favorites-on #displaybox .Panel .PanelText { margin-top: 4px; }
 /* empty state (MyFavorites.page #nofavs h3) */
-html.tt-favorites-on #displaybox #nofavs { color: var(--tt-accent-ink, #FCC419); }
+html.tt-favorites-on #displaybox #nofavs { color: var(--tt-text-dim); }

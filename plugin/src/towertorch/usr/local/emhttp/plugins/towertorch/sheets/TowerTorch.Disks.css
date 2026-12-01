@@ -1,12 +1,12 @@
 /* The disk tiles on /Main (scripts/disks.js). Every rule waits for html.tt-dk-on, which disks.js
    sets only while the Start area styles /Main. A card takes its colour from --tt-dk-c, stamped per
    card in the rainbow and flag modes, and otherwise the Start accent. In section view each section
-   is a card, and its disk cards, the summary strip and the notices sit on it one step up the
-   surface ramp. */
+   is a card, and its disk cards, the summary strip and the notices are filled groups on it, a step
+   up the surface ramp, since a card never holds a card. */
 html.tt-dk-on {
-  --tt-dk-sec: var(--tt-surface-4);
-  --tt-dk-card: var(--tt-surface-3);
-  --tt-dk-card-hover: color-mix(in srgb, var(--tt-surface-3) 88%, var(--tt-text));
+  --tt-dk-sec: var(--tt-surface-1);
+  --tt-dk-card: var(--tt-surface-2);
+  --tt-dk-card-hover: var(--tt-hover);
   --tt-dk-inset: var(--tt-surface-base);
   --tt-dk-metal-a: #5c5c5c; --tt-dk-metal-b: #2c2c2c; --tt-dk-well: #1e1e1e; --tt-dk-plat-a: #c4c4c4; --tt-dk-plat-b: #3a3a3a; --tt-dk-hub: #8e8e8e;
   --tt-dk-pcb: #1a1a1a; --tt-dk-nand: #0b0b0b; --tt-dk-gold: #c9a24a; --tt-dk-plastic: #2b2b2b; --tt-dk-plastic-b: #1c1c1c;
@@ -14,9 +14,6 @@ html.tt-dk-on {
   --tt-dk-rest: #4a4a4a; --tt-dk-rest-ink: #e6e6e6; --tt-dk-bar-off: #333;
 }
 html.tt-dk-on:is(.Theme--white, .Theme--azure) {
-  --tt-dk-sec: var(--tt-surface-1);
-  --tt-dk-card: var(--tt-surface-2);
-  --tt-dk-card-hover: var(--tt-surface-3);
   --tt-dk-inset: var(--tt-surface-4);
   --tt-dk-metal-a: #d9d9d9; --tt-dk-metal-b: #a9a9a9; --tt-dk-well: #bdbdbd; --tt-dk-plat-a: #f4f4f4; --tt-dk-plat-b: #9c9c9c; --tt-dk-hub: #7a7a7a;
   --tt-dk-pcb: #2a2a2a; --tt-dk-nand: #151515; --tt-dk-gold: #c79b34; --tt-dk-plastic: #3a3a3a; --tt-dk-plastic-b: #262626;
@@ -28,7 +25,7 @@ html.tt-dk-on #displaybox .tt-dk-hidden { display: none !important; }
    the content edge, as the Dashboard tiles and the settings cards carry theirs (GlimStone rules 11
    and 20). The badge reaches half its height above the card, so the cards keep 40px between them. */
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section[role="tabpanel"].tt-dk-box {
-  position: relative; box-sizing: border-box; margin-bottom: 40px; padding: 24px 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card);
+  position: relative; box-sizing: border-box; margin-bottom: 40px; padding: 24px 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
 }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box > .tt-card-head {
   position: absolute; top: 0; left: 16px; z-index: 1; transform: translateY(-50%); max-width: calc(100% - 32px); margin: 0;
@@ -36,9 +33,9 @@ html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box > .tt-ca
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox nav.tabs > .tt-dk-vsw { margin-bottom: 28px; }
 /* The array card is as wide as its row of disks. The section keeps the whole row, so no pool moves
    up beside it, and the card is drawn on the tile host inside it instead. */
-html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box:has(> .tt-dk-host[data-tt-dk="array"]) { padding: 0; background: none; }
+html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box:has(> .tt-dk-host[data-tt-dk="array"]) { padding: 0; background: none; box-shadow: none; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-host[data-tt-dk="array"] {
-  box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0; padding: 24px 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card);
+  box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0; padding: 24px 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
 }
 /* While the mover runs, a strip under the pools shows its picture: the pools as badges, a line
    from each to the array's vessel, packets on the lines. */
@@ -57,7 +54,7 @@ html.tt-dk-on #displaybox .tt-dk-movedest { display: flex; flex-direction: colum
 /* Unassigned Devices' disks, network shares and past devices are three cards of their own, each
    under its own badge, and its controls are a fourth, so the section itself draws no card and its
    head goes with the badge it would show. */
-html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box:has(> .tt-dk-udrow) { padding: 0; background: none; }
+html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box:has(> .tt-dk-udrow) { padding: 0; background: none; box-shadow: none; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox section.tt-dk-box:has(> .tt-dk-udrow) > .tt-card-head { display: none; }
 /* In section view the pools and the boot device stand side by side while the page has room, each
    section under its own badge, as wide as its cards and as tall as the row; every other section
@@ -80,7 +77,7 @@ html.tt-dk-on #displaybox .tt-dk-udrow > * { flex: 1 1 auto; min-width: 0; }
    px, and the line breaks UD puts between its parts would only push them out of line. */
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-box .tt-dk-udrow { gap: 40px 24px; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-box .tt-dk-udrow > * {
-  box-sizing: border-box; padding: 0 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card);
+  box-sizing: border-box; padding: 0 16px 16px; background: var(--tt-dk-sec); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
 }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-box .tt-dk-udrow > .show-disks:not(:has(> .show-historical)) { flex: 1 1 292px; max-width: max-content; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-box .tt-dk-udrow > :is(.show-shares, .show-disks:has(> .show-historical)) { flex: none; max-width: 100%; }
@@ -121,17 +118,17 @@ html.tt-dk-on #displaybox .tt-dk-box .tt-dk-udrow :is(table.tt-udt-remotes, tabl
    check card follows in the flow instead of standing beside the table. */
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 24px; margin-top: 16px; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills { position: static; flex: none; gap: 8px; padding-top: 49px; }   /* the first chip level with the first button row */
-/* The array state and the parity state are chips like a disk's SMART chip, filled in the state's
-   colour with its ink: green while all is well, orange for a check that runs or a warning, red for
-   the rest. The fill carries the state, so the dot Shares.css sets before a green one stays off. */
+/* The array state and the parity state are chips like a disk's SMART chip, in the state's wash
+   under its ink: green while all is well, orange for a check that runs or a warning, red for the
+   rest. The wash carries the state, so the dot Shares.css sets before a green one stays off. */
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-b.tt-aop-status {
   gap: 6px; height: 22px; min-height: 0; padding: 0 9px !important; border-radius: var(--tt-radius-pill);
-  background: var(--tt-err); color: var(--tt-err-fg); font-size: var(--tt-text-meta); font-weight: 400; line-height: 1;
+  background: var(--tt-err-wash); color: var(--tt-err-ink); font-size: var(--tt-text-meta); font-weight: 400; line-height: 1;
 }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status strong { font-weight: inherit; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status::before { content: none; }
-html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status.tt-aop-ok { background: var(--tt-ok); color: var(--tt-ok-fg); }
-html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status.tt-aop-warn { background: var(--tt-warn); color: var(--tt-warn-fg); }
+html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status.tt-aop-ok { background: var(--tt-ok-wash); color: var(--tt-ok-ink); }
+html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-aop-status.tt-aop-warn { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aop > .tt-aop-pills > .tt-b.tt-aop-status.tt-aop-ringed { height: auto; gap: 8px; padding: 4px 12px 4px 4px !important; }
 html.tt-dk-on.tt-on-main.tt-sections-main #displaybox .tt-dk-aopg {
   position: relative; flex: 1 1 300px; min-width: min(100%, 300px); box-sizing: border-box; padding: 24px 16px 12px !important;   /* Shares.css strips the left padding of anything holding an array_status table */
@@ -166,11 +163,12 @@ html.tt-dk-on #displaybox .tt-dk-seg { display: inline-flex; gap: 3px; padding: 
 html.tt-dk-on #displaybox .tt-dk-seg .tt-seg-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border: 0; border-radius: var(--tt-radius-pill);
   background: transparent; color: var(--tt-text-hint); font-size: var(--tt-text-subline); line-height: 1; box-shadow: none; cursor: pointer; user-select: none;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dk-on #displaybox .tt-dk-seg .tt-seg-btn .tt-glyph { width: 1em; height: 1em; flex: none; }
 html.tt-dk-on #displaybox .tt-dk-seg .tt-seg-btn:hover { background: var(--tt-hover); color: var(--tt-text); }
 html.tt-dk-on #displaybox .tt-dk-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); color: var(--tt-dk-ct, var(--tt-shr-accent-text, #161616)); }
+html.tt-dk-on:not(.tt-shares-rbneutral) #displaybox .tt-dk-seg .tt-seg-btn[aria-pressed="true"]:not(:focus-visible) { background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
 html.tt-dk-on.tt-shares-rbneutral #displaybox .tt-dk-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-surface-3); color: var(--tt-text); }
 html.tt-dk-on.tt-shares-rbneutral #displaybox .tt-dk-vsw:hover .tt-dk-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); color: var(--tt-dk-ct, var(--tt-shr-accent-text, #161616)); }
 
@@ -213,7 +211,7 @@ html.tt-dk-on #displaybox .tt-dk-card {
   position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 12px;
   background: var(--tt-dk-card); color: var(--tt-text); border-radius: var(--tt-radius-card); cursor: pointer;
   font-size: var(--tt-text-body); line-height: 1.4; text-align: left;
-  transition: background-color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dk-on #displaybox .tt-dk-card:hover,
 html.tt-dk-on #displaybox .tt-dk-card:focus-within { background: var(--tt-dk-card-hover); }
@@ -243,7 +241,7 @@ html.tt-dk-on.tt-shares-rbneutral #displaybox .tt-dk-total:not(:hover):not(:focu
 html.tt-dk-on #displaybox .tt-dk-acts {
   position: absolute; top: 5px; right: 5px; display: flex; gap: 5px; padding: 3px;
   border-radius: var(--tt-radius-pill); background: var(--tt-dk-inset); opacity: 0;
-  transition: opacity var(--tt-motion-fade-dur, 0s);
+  transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-dk-on #displaybox .tt-dk-acts:empty { display: none; }
 html.tt-dk-on #displaybox .tt-dk-card:hover .tt-dk-acts,
@@ -259,7 +257,7 @@ html.tt-dk-on #displaybox .tt-dk-ib {
 html.tt-dk-on #displaybox .tt-dk-ib .tt-glyph { width: 1em; height: 1em; }
 html.tt-dk-on #displaybox .tt-dk-ib:hover { box-shadow: inset 0 0 0 99px var(--tt-hover-wash); }
 html.tt-dk-on #displaybox .tt-dk-ib:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); }
-html.tt-dk-on #displaybox .tt-dk-wait .tt-dk-ib[data-act="spin"] { opacity: .5; pointer-events: none; }
+html.tt-dk-on #displaybox .tt-dk-wait .tt-dk-ib[data-act="spin"] { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   html.tt-dk-on #displaybox .tt-dk-ib:active { scale: var(--tt-motion-press-scale, 1); }
 }
@@ -269,7 +267,7 @@ html.tt-dk-on #displaybox .tt-dk-nb {
   display: inline-flex; align-items: center; height: 28px; padding: 0 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   border-radius: var(--tt-radius-pill); background: var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); color: var(--tt-dk-ct, var(--tt-shr-accent-text, #161616));
   font-size: var(--tt-text-body); font-weight: 700;
-  transition: background-color var(--tt-motion-control-dur, 0s), color var(--tt-motion-control-dur, 0s);
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 /* The whole capacity of the disk, beside its name. */
 html.tt-dk-on #displaybox .tt-dk-cap {
@@ -305,8 +303,8 @@ html.tt-dk-on #displaybox .tt-dk-chip {
   display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; white-space: nowrap;
   border-radius: var(--tt-radius-pill); background: var(--tt-chip); color: var(--tt-text-chip); font-size: var(--tt-text-meta);
 }
-html.tt-dk-on #displaybox .tt-dk-chip.tt-dk-warn { background: var(--tt-warn); color: var(--tt-warn-fg); }
-html.tt-dk-on #displaybox .tt-dk-chip.tt-dk-err { background: var(--tt-err); color: var(--tt-err-fg); }
+html.tt-dk-on #displaybox .tt-dk-chip.tt-dk-warn { background: var(--tt-warn-wash); color: var(--tt-warn-ink); }
+html.tt-dk-on #displaybox .tt-dk-chip.tt-dk-err { background: var(--tt-err-wash); color: var(--tt-err-ink); }
 html.tt-dk-on #displaybox .tt-dk-chip:is(.tt-dk-warn, .tt-dk-err) .tt-dk-dot { background: currentColor; }
 
 html.tt-dk-on #displaybox .tt-dk-io { display: grid; grid-template-columns: .8fr 1fr 1fr; gap: 8px; font-size: var(--tt-text-meta); color: var(--tt-text-dim); font-variant-numeric: tabular-nums; }
@@ -328,7 +326,7 @@ html.tt-dk-on #displaybox .tt-dk-empty {
   display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; text-align: center;
   background: var(--tt-dk-card); border-radius: var(--tt-radius-card); color: var(--tt-text-dim); font-size: var(--tt-text-subline);
 }
-html.tt-dk-on #displaybox .tt-dk-empty b { color: var(--tt-text-hint); font-weight: 600; }
+html.tt-dk-on #displaybox .tt-dk-empty b { color: var(--tt-text-dim); font-weight: 600; }
 
 /* The drawings. The sticker carries the card colour, the LED and the label lines light up in it
    while the disk reads or writes. */

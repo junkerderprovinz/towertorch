@@ -229,17 +229,23 @@
   // area off.
   var CHARTS = ["cpuchart", "netchart"];
   function alpha(hex, a) { var m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return "transparent"; var n = parseInt(m[1], 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+  // The text tokens are colour expressions on the stone, which a canvas cannot read, so an element
+  // that wears one hands back the colour it computes to.
+  function tokenColour(name) {
+    var p = document.createElement("span"); p.style.color = "var(" + name + ")";
+    document.body.appendChild(p);
+    var c = getComputedStyle(p).color;
+    p.remove();
+    return c;
+  }
   function paintCharts(on) {
+    var charts = CHARTS.map(function (name) { return window[name]; }).filter(function (c) { return c && c.options && c.seriesSet; });
+    if (!charts.length) return;
     var acc = "";
     try { acc = getComputedStyle(document.documentElement).getPropertyValue("--tt-accent").trim(); } catch (e) {}
     if (!/^#[0-9a-f]{6}$/i.test(acc)) acc = "#FCC419";
-    var text = "", ink = "";
-    try { text = getComputedStyle(document.documentElement).getPropertyValue("--tt-text-dim").trim(); } catch (e) {}
-    try { ink = getComputedStyle(document.documentElement).getPropertyValue("--tt-text").trim(); } catch (e) {}
-    if (!/^#[0-9a-f]{6}$/i.test(ink)) ink = "#e6e6e6";
-    CHARTS.forEach(function (name) {
-      var c = window[name];
-      if (!c || !c.options || !c.seriesSet) return;
+    var text = tokenColour("--tt-text-dim"), ink = tokenColour("--tt-text");
+    charts.forEach(function (c) {
       // a restored run shares its twin's options, so it follows them
       var set = c.seriesSet.filter(function (s) { return !s.ttPast; });
       if (!c.__ttOrig) c.__ttOrig = { grid: JSON.parse(JSON.stringify(c.options.grid)), label: c.options.labels.fillStyle, series: set.map(function (s) { return { stroke: s.options.strokeStyle, fill: s.options.fillStyle, width: s.options.lineWidth }; }) };

@@ -53,7 +53,7 @@ console.log('\nVM icon logo badge: a configured icon colour wins over the rainbo
   ok('non-reactive: --tt-iconbg-color comes before --tt-rb-c', /background:\s*var\(--tt-iconbg-color,\s*var\(--tt-rb-c,/.test(nrBody || ''), nrBody);
   ok('reactive hover rule exists', rhBody != null);
   ok('reactive hover: --tt-iconbg-color comes before --tt-rb-c', /background:\s*var\(--tt-iconbg-color,\s*var\(--tt-rb-c,/.test(rhBody || ''), rhBody);
-  ok('the reactive rest state takes the grey wash of the Docker tile, which reads on light themes too', /background:\s*rgba\(128, 128, 128, \.18\)/.test(rrBody || ''), rrBody);
+  ok('the reactive rest state takes the grey wash of the Docker tile, which reads on light themes too', /background:\s*var\(--tt-chip\)/.test(rrBody || ''), rrBody);
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

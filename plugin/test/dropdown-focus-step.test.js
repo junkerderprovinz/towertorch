@@ -1,6 +1,6 @@
-// A dropdown trigger is a field, so keyboard focus fills it one step up the ramp, the step the text
-// fields beside it take, rather than a ring or the page's brightness step (GlimStone rule 14). The
-// focus wins over the hover, so a focused trigger under the pointer still shows it has the keys.
+// A dropdown trigger is a field, so keyboard focus fills it one step up, the step the text fields
+// beside it take, rather than a ring or the page's brightness step (GlimStone rule 14). The focus
+// wins over the hover, so a focused trigger under the pointer still shows it has the keys.
 const fs = require('fs');
 const path = require('path');
 const { candidates, DIR } = require('./cascade');
@@ -14,24 +14,25 @@ const ring = (v) => /var\(--tt-accent-ink/.test(v);
 
 const TRIGGERS = [
   { name: 'the settings dropdown', page: 'settings', cls: 'tt-dsel-trigger', html: ['tt-popups-on'], inside: ['#tt-settings'], outside: ['.tt-pop', '#tt-vmlim'],
-    fill: /^var\(--tt-surface-chip-hi, color-mix\(in srgb, var\(--tt-surface-chip, #383838\) 82%, #ffffff\)\)$/, prop: 'background-color' },
+    fill: /^var\(--tt-field-focus\)$/, prop: 'background-color' },
   { name: 'the add-container form dropdown', page: 'docker', cls: 'tt-dsel-trigger', html: ['tt-popups-on', 'tt-docker-on', 'tt-on-addct'], outside: ['.tt-pop', '#tt-settings', '#tt-vmlim'],
-    fill: /^rgba\(255, 255, 255, \.11\)$/, prop: 'background' },
+    fill: /^var\(--tt-field-focus\)$/, prop: 'background' },
   { name: 'the same dropdown on the white theme', page: 'docker', cls: 'tt-dsel-trigger', html: ['tt-popups-on', 'tt-docker-on', 'tt-on-addct', 'Theme--white'], outside: ['.tt-pop', '#tt-settings', '#tt-vmlim'],
-    fill: /^rgba\(0, 0, 0, \.1\)$/, prop: 'background' },
+    fill: /^var\(--tt-field-focus\)$/, prop: 'background' },
   { name: 'the plan editor dropdown', page: 'docker', cls: 'tt-dsel-trigger', html: ['tt-popups-on', 'tt-docker-on'], inside: ['.tt-pop'], outside: ['#tt-settings', '#tt-vmlim'],
-    fill: /^#383838$/, prop: 'background' },
+    fill: /^var\(--tt-field-focus\)$/, prop: 'background' },
   { name: 'the page dropdown header.js wraps', page: 'docker', cls: 'tt-tsel-trigger', html: ['tt-popups-on', 'tt-docker-on'], inside: ['#displaybox'],
     fill: /^color-mix\(in srgb, var\(--tt-tl-surface2\) 85%, var\(--tt-text, #e6e6e6\)\)$/, prop: 'background' },
   { name: 'the share settings dropdown', page: 'every', cls: 'tt-sel-trigger', html: ['tt-popups-on', 'tt-shares-on', 'tt-on-share-detail'], inside: ['#displaybox'],
     fill: /^color-mix\(in srgb, var\(--tt-surface-3, #2e2e2e\) 85%, var\(--tt-text, #e6e6e6\)\)$/, prop: 'background' },
   { name: 'the VM limits dropdown', page: 'every', cls: 'tt-dsel-trigger', html: ['tt-popups-on', 'tt-vms-on'], inside: ['#tt-vmlim'], outside: ['#tt-settings', '.tt-pop'],
-    fill: /^color-mix\(in srgb, var\(--tt-surface-3, #2e2e2e\) 85%, var\(--tt-text, #e6e6e6\)\)$/, prop: 'background-color' },
+    fill: /^var\(--tt-field-focus\)$/, prop: 'background-color' },
 ];
 
 for (const t of TRIGGERS) {
   console.log('\n' + t.name);
-  const el = { tag: 'span', classes: [t.cls], attrs: { tabindex: '0' }, html: t.html, inside: t.inside, outside: t.outside };
+  // A trigger of a disabled dropdown takes no focus, so its rule is no context here.
+  const el = { tag: 'span', classes: [t.cls], attrs: { tabindex: '0' }, html: t.html, inside: t.inside, outside: (t.outside || []).concat(['.tt-dsel-disabled']) };
   const bg = win(t.page, focused(el), t.prop);
   ok('focus fills it one step up', t.fill.test(bg), bg);
   const under = win(t.page, focused(el, true), t.prop);
