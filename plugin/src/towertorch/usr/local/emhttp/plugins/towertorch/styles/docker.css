@@ -735,17 +735,21 @@ html .tt-btn-primary:not(:focus-visible) { box-shadow: var(--tt-elev-accent), va
 html .tt-btn-primary:hover { background-color: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)); }
 .tt-seg { display: inline-flex; border: none; border-radius: var(--tt-radius-pill); overflow: hidden; }
 html .tt-seg-btn { background: var(--tt-bg2); color: var(--tt-dim); border: none; padding: 5px 14px; font-size: var(--tt-text-meta); cursor: pointer; }
-html .tt-seg-btn:hover { color: var(--tt-txt); }
+/* the chosen segment keeps its fill's ink under the pointer */
+html .tt-seg-btn:not(.tt-seg-on):hover { color: var(--tt-txt); }
 .tt-seg-btn.tt-seg-on { background: var(--tt-rb-c, var(--tt-accent)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); font-weight: 600; }
 /* what is chosen catches the light under glow */
 .tt-seg-btn.tt-seg-on:not(:focus-visible) { background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
 /* The view selector in the gear menu is the settings page's horizontal selector: one width for
    every segment, in its groove, and only the chosen one filled. The groove is surface 3, a step off
-   the menu, and an idle segment in it hovers to the raised hover. */
+   the menu, and an idle segment in it hovers to the raised hover. Its segments are buttons, which
+   Unraid's sidebar themes style again and light on hover with !important, so the fills here are
+   forced. */
 .tt-menu .tt-seg.tt-set-mode { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--tt-surface-3); }
-html .tt-menu .tt-set-mode .tt-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: var(--tt-radius-pill); white-space: nowrap; font-size: var(--tt-text-subline); }
+html .tt-menu .tt-set-mode .tt-seg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: var(--tt-radius-pill); white-space: nowrap; font-size: var(--tt-text-subline); }
 html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on) { background: transparent; color: var(--tt-text-chip, #cfcfcf); }
-html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover { background: var(--tt-hover-raised); color: var(--tt-text, #e6e6e6); }
+html .tt-menu .tt-set-mode .tt-seg-btn:not(.tt-seg-on):hover { background-color: var(--tt-hover-raised) !important; color: var(--tt-text, #e6e6e6); }
+html .tt-menu .tt-set-mode .tt-seg-btn.tt-seg-on { background-color: var(--tt-rb-c, var(--tt-accent)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
 
 .tt-menu { position: absolute; z-index: 99999; min-width: 190px; background: var(--tt-surface-window); border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-2); padding: 6px; font-size: var(--tt-text-subline); line-height: 1.5; font-family: inherit; color: var(--tt-text); }
 .tt-menu-wide { min-width: 240px; max-width: calc(100vw - 2 * var(--tt-edge)); }
