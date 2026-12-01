@@ -902,6 +902,23 @@ html { --tt-focus-ring-width: 2px; }
   outline: none !important; border-radius: 50%; opacity: 1 !important;
   box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important;
 }
+/* The tooltip and the info bubble part (GlimStone, "The tooltip and info bubble"). header.js puts
+   both on the one #tt-tipfloat and marks which it shows; Header.css places it and fades it in. A
+   tooltip names a control, so it is small and inverted, the text's colour under the ground's, with
+   a contact shadow and no arrow. An info bubble explains, so it floats on the window's surface with
+   room to read. */
+html.tt-popups-on #tt-tipfloat.tt-tip-name {
+  max-width: 15rem; padding: 4px 8px;
+  background: var(--tt-text); color: var(--tt-surface-base); box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+  font-weight: 500; line-height: 16px;
+}
+html.tt-popups-on #tt-tipfloat.tt-tip-name::before { display: none; }
+html.tt-popups-on #tt-tipfloat.tt-tip-info {
+  max-width: 18rem; padding: 10px 12px; background: var(--tt-surface-window); color: var(--tt-text);
+  box-shadow: var(--tt-elev-2); font-size: var(--tt-text-subline); line-height: 20px;
+}
+html.tt-popups-on #tt-tipfloat.tt-tip-info::before { border-bottom-color: var(--tt-surface-window); }
+html.tt-popups-on #tt-tipfloat.tt-tip-info.tt-tip-above::before { border-top-color: var(--tt-surface-window); border-bottom-color: transparent; }
 /* the copied pill pulses in place rather than opening a toast in the corner */
 @keyframes tt-copyflash { 0% { filter: brightness(1); transform: scale(1); } 35% { filter: brightness(1.4); transform: scale(1.06); } 100% { filter: brightness(1); transform: scale(1); } }
 .tt-copied { animation: tt-copyflash .55s ease; }
