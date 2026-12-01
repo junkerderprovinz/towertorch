@@ -65,13 +65,13 @@ console.log('\nNo dot beside it');
 ok('the separate readiness dot is gone', !/depStateDot/.test(docker));
 ok('the plan badge and the window\'s refresh draw the state the same way', /showPlanState\(chip, name\);/.test(grabFn('planBadge')) && /showPlanState\(chip, name\)/.test(grabFn('refreshChip')));
 
-console.log('\nThe state colour holds in every colour mode');
+console.log('\nThe state wash and its ink hold in every colour mode');
 {
-  for (const [state, fill, ink] of [['ready', '--tt-ok', '--tt-ok-fg'], ['pending', '--tt-warn', '--tt-warn-fg'], ['failed', '--tt-err', '--tt-err-fg']]) {
+  for (const [state, fill, ink] of [['ready', '--tt-ok-wash', '--tt-ok-ink'], ['pending', '--tt-warn-wash', '--tt-warn-ink'], ['failed', '--tt-err-wash', '--tt-err-ink']]) {
     for (const html of [['tt-docker-on'], ['tt-docker-on', 'tt-shares-rbneutral'], ['tt-docker-on', 'tt-rb-on']]) {
       const e = { tag: 'a', classes: ['tt-b', 'tt-plan', 'tt-plan-on', 'tt-plan-' + state], attrs: { class: 'tt-b tt-plan', href: '#' }, states: {}, html, inside: ['.tt-enh.tt-rainbow', '#docker_list', '.tt-grid-holder.tt-rainbow'], outside: ['.appname', '.ct-name'] };
       const bg = candidates('docker', e, 'background').pop(), fg = candidates('docker', e, 'color').pop();
-      ok(state + ' under ' + html.join(' ') + ': the state colour and its ink win', bg && bg.value.indexOf('var(' + fill + ',') === 0 && fg && fg.value.indexOf('var(' + ink + ',') === 0, (bg && bg.selector + ' ' + bg.value) + ' || ' + (fg && fg.selector + ' ' + fg.value));
+      ok(state + ' under ' + html.join(' ') + ': the state wash and its ink win', bg && bg.value === 'var(' + fill + ')' && fg && fg.value === 'var(' + ink + ')', (bg && bg.selector + ' ' + bg.value) + ' || ' + (fg && fg.selector + ' ' + fg.value));
     }
   }
 }

@@ -593,18 +593,18 @@
     lab.appendChild(tgt); lab.appendChild(cur);
     if (!known) { row.appendChild(lab); return row; }   // source missing -> no size to grow from; label only
     var inp = el("input"); inp.type = "number"; inp.min = String(curG); inp.step = "1"; inp.value = String(Math.max(1, Math.ceil(curG)));
-    inp.style.cssText = "width:84px;background:var(--tt-surface-3,#2e2e2e);color:var(--tt-text,#e6e6e6);border:none;border-radius:var(--tt-radius-control);padding:6px 8px;font-size:var(--tt-text-subline);outline:none";
+    inp.style.cssText = "width:84px;background:var(--tt-field-rest);box-shadow:var(--tt-field-sink);color:var(--tt-text,#e6e6e6);border:none;border-radius:var(--tt-radius-control);padding:6px 8px;font-size:var(--tt-text-subline);outline:none";
     var unit = el("span", null, "GiB"); unit.style.cssText = "font-size:var(--tt-text-meta);color:var(--tt-text-dim,#8a8a8a)";
     var btn = el("button", "tt-vm-grow", VMDE ? "Vergrößern" : "Grow");
     ttLabelled(btn, "Expand", VMDE ? "Vergrößern" : "Grow");
-    btn.style.cssText ="background:var(--tt-accent,#FCC419);color:var(--tt-accent-text, #161616);border:none;border-radius:var(--tt-radius-pill);padding:6px 12px;font-size:var(--tt-text-meta);font-weight:600;cursor:pointer";
+    btn.style.cssText = "background:var(--tt-accent,#FCC419);background-image:var(--tt-light-sheen);box-shadow:var(--tt-elev-accent),var(--tt-light-halo);color:var(--tt-accent-text, #161616);border:none;border-radius:var(--tt-radius-pill);padding:6px 12px;font-size:var(--tt-text-meta);font-weight:600;cursor:pointer";
     btn.onclick = function () {
       var g = parseFloat(String(inp.value).replace(",", "."));
       if (isNaN(g) || g <= curG) { statusEl.textContent = ""; ttvFail(btn, (VMDE ? "Nur vergrößern, auf mehr als " : "Grow only, to more than ") + curG + " GiB"); return; }
       function doResize() {
         btn.disabled = true; statusEl.style.color = "var(--tt-text-dim,#8a8a8a)"; statusEl.textContent = VMDE ? "Vergrößern läuft…" : "resizing…";
         vmApi("POST", "vmdiskresize", { name: name, target: d.target, size_gib: g }).then(function () {
-          btn.disabled = false; statusEl.style.color = "var(--tt-ok, #6fdc8c)"; statusEl.textContent = (VMDE ? "vergrößert auf " : "grown to ") + g + " GiB" + (VMDE ? " · Gast muss Partition/FS erweitern" : " · guest must extend partition/FS");
+          btn.disabled = false; statusEl.style.color = "var(--tt-ok-ink, #6fdc8c)"; statusEl.textContent = (VMDE ? "vergrößert auf " : "grown to ") + g + " GiB" + (VMDE ? " · Gast muss Partition/FS erweitern" : " · guest must extend partition/FS");
           curG = g; cur.textContent = "  " + g + " GiB"; d.capacityBytes = g * 1073741824; inp.min = String(g);
         }).catch(function (e) { btn.disabled = false; statusEl.textContent = ""; ttvFail(btn, String(e.message || e)); });
       }
@@ -758,9 +758,9 @@
     var pal = vmPalActive();
     var off = ls("tt.rainbowrot") === "0" ? 0 : RB_OFFSET;
     Array.prototype.slice.call(bar.querySelectorAll(".tt-actbtn")).forEach(function (b2, i2) {
-      var bg = "var(--tt-surface-3, #2e2e2e)", tx = "var(--tt-text-dim, #8a8a8a)";
+      var bg = "var(--tt-disabled-wash)", tx = "var(--tt-disabled-ink)";
       if (!b2.classList.contains("tt-actoff")) {
-        tx = "var(--tt-text, #e6e6e6)";
+        bg = "var(--tt-surface-3, #2e2e2e)"; tx = "var(--tt-text, #e6e6e6)";
         if (colorsOn) { bg = !rb ? ttAccent() : pal[(i2 + off) % pal.length]; tx = ttIdeal(bg); }
       }
       if (neutral && colorsOn && !b2.classList.contains("tt-actoff")) {

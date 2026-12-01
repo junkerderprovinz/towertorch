@@ -56,7 +56,7 @@ ok('a picked hover reads the ramp\'s own first', decl(dark, '--tt-accent-hover')
   const fav = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Favorites.css'), 'utf8');
   const tools = fs.readFileSync(path.join(DIR, 'sheets', 'TowerTorch.Tools.css'), 'utf8');
   const docker = fs.readFileSync(path.join(DIR, 'styles', 'docker.css'), 'utf8');
-  ok('the empty-favourites line is accent text, so it reads the ink', /#nofavs \{ color: var\(--tt-accent-ink,/.test(fav));
+  ok('the empty-favourites line takes the muted text, as every empty state does', /#nofavs \{ color: var\(--tt-text-dim\)/.test(fav));
   ok('links on the Tools pages read the ink', /#displaybox a:not\(\.button\) \{ color: var\(--tt-accent-ink,/.test(tools));
   ok('the Tools (i) hover reads the ink', /\.tt-toolsinfo:hover \{ color: var\(--tt-accent-ink,/.test(tools));
   ok('the Docker gear reads the ink', /\.tt-hgear:hover \{ color: var\(--tt-accent-ink,/.test(docker) && /\.tt-hgear-bar \{[^}]*color: var\(--tt-accent-ink,/.test(docker));

@@ -220,7 +220,7 @@ ok(!/accentColor = rbc\[/.test(src), 'the six-colour accentColor list for the ch
 const css = fs.readFileSync(path.join(path.dirname(DOCKER), '..', 'styles', 'docker.css'), 'utf8');
 ok(!/\.tt-pop\.tt-rainbow \.tt-day-on \{ background: #8b5cf6/.test(css), 'the hard-coded violet for a selected day chip is gone from docker.css');
 ok(/\.tt-day-on \{ background: var\(--tt-rb-c/.test(css), 'a selected day chip reads the --tt-rb-c chain instead');
-ok(/\.tt-pop\.tt-rainbow \.tt-set-toggle-on \{ background: var\(--tt-rb-c/.test(css), 'the activation toggle reads --tt-rb-c before the shared --tt-rbaccent');
+ok(/\.tt-pop\.tt-rainbow \.tt-set-toggle-on \{ background(-color)?: var\(--tt-rb-c/.test(css), 'the activation toggle reads --tt-rb-c before the shared --tt-rbaccent');
 ok(/\.tt-btn-primary \{ font-weight: 600; background: var\(--tt-rb-c/.test(css), 'the Save button reads --tt-rb-c before the shared accent');
 
 // GlimStone's "Icon glyphs" section asks for filled glyphs and names the (i) as its exception,
@@ -241,9 +241,9 @@ ok(RING.test(theme), 'tt-theme.js draws the 16x16 fill="none" ring');
 ok(/<circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1\.3"/.test(theme), 'ring: r=7, stroke-width 1.3, currentColor (GlimStone reference values)');
 ok(/<circle cx="8" cy="4\.6" r="0\.9" fill="currentColor"/.test(theme), 'the dot of the "i": r=0.9 at cy=4.6');
 ok(/<path d="M8 7v4\.4" stroke="currentColor" stroke-width="1\.3" stroke-linecap="round"/.test(theme), 'the stem is a <path> with round caps, where a <rect> would round its ends differently');
-// Stroke and fill both resolve through currentColor to .tt-info's var(--txt), so
+// Stroke and fill both resolve through currentColor to .tt-info's var(--tt-text), so
 // the glyph stays neutral rather than taking the accent (rule 8).
-ok(/\.tt-info \{[^}]*color: var\(--txt/.test(css), '.tt-info resolves currentColor to the neutral text colour');
+ok(/\.tt-info \{[^}]*color: var\(--tt-text\)/.test(css), '.tt-info resolves currentColor to the neutral text colour');
 ok(/\.tt-info \{[^}]*background: none/.test(css), '.tt-info keeps background:none, which is what stops an inherited chip fill painting a disc behind the ring');
 
 console.log('\nPart 7: the schedule row fits on one line and its delete control is a badge');

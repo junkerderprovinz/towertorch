@@ -164,7 +164,7 @@
   // Reactive rainbow (tt.rbmode "active"): the row chrome rests grey and takes the row's palette
   // colour on hover, so the whole row reacts.
   function reactive() { return ls("tt.rbmode") === "active"; }
-  function restBg(i) { return reactive() ? "#2e2e2e" : colorFor(i); }
+  function restBg(i) { return reactive() ? "var(--tt-surface-3, #2e2e2e)" : colorFor(i); }
   // Asks before a per-row plugin uninstall, in a TowerTorch window in place of Unraid's
   // separate confirm checkbox.
   function ttPluginConfirm(name, run, opener) {
@@ -335,7 +335,7 @@
     var b = el("span", "tt-b tt-b-info"); b.setAttribute(MARK, "1");
     var bg = restBg(i);
     b.style.setProperty("background", bg, "important");
-    b.style.setProperty("color", idealText(bg), "important");
+    b.style.setProperty("color", reactive() ? "var(--tt-text-chip, #cfcfcf)" : idealText(bg), "important");
     if (label) b.appendChild(el("span", "tt-b-k", label));
     b.appendChild(el("span", "tt-b-v", value));
     return b;
@@ -513,8 +513,8 @@
       var nb0 = el("span", "tt-b tt-plugnew"); nb0.setAttribute(MARK, "1");
       nb0.appendChild(el("span", "tt-b-k", "Neu"));
       nb0.appendChild(el("span", "tt-b-v", redV.textContent.trim()));
-      nb0.style.setProperty("background", "var(--tt-warn, #ff832b)", "important");
-      nb0.style.setProperty("color", "var(--tt-warn-fg, #161616)", "important");
+      nb0.style.setProperty("background", "var(--tt-warn-wash)", "important");
+      nb0.style.setProperty("color", "var(--tt-warn-ink)", "important");
       col.insertBefore(nb0, col.firstChild);
     }
     if (!col.querySelector(".tt-verb")) {
@@ -541,7 +541,7 @@
     var palT = (pRs.getPropertyValue("--tt-rbaccent-text") || "").trim() || (pRs.getPropertyValue("--tt-accent-text") || "").trim() || "#161616";
     var upA = sid.querySelector("a:not([data-ttp]), input[type=button]:not([data-ttp])");
     if (upA && /update|aktualis/i.test(upA.textContent || upA.value || "")) {
-      upA.setAttribute(MARK, "1"); pill(upA, stNative ? "var(--tt-warn, #ff832b)" : palC, stNative ? "var(--tt-warn-fg, #161616)" : palT);
+      upA.setAttribute(MARK, "1"); pill(upA, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT);
       upA.style.setProperty("cursor", "pointer", "important");
       upA.style.setProperty("font-weight", "600", "important");
     }
@@ -551,8 +551,8 @@
     }
     if (stEl && !stEl.getAttribute(MARK)) {
       var t2 = sid.textContent.toLowerCase();
-      if (/up.to.date|aktuell|neue?sten stand|current/.test(t2)) { pill(stEl, stNative ? "var(--tt-ok, #6fdc8c)" : palC, stNative ? "var(--tt-ok-fg, #161616)" : palT); stEl.setAttribute(MARK, "1"); }
-      else if (/update|aktualis|install/.test(t2) && !/checking|prüf/.test(t2)) { pill(stEl, stNative ? "var(--tt-warn, #ff832b)" : palC, stNative ? "var(--tt-warn-fg, #161616)" : palT); stEl.setAttribute(MARK, "1"); }
+      if (/up.to.date|aktuell|neue?sten stand|current/.test(t2)) { pill(stEl, stNative ? "var(--tt-ok-wash)" : palC, stNative ? "var(--tt-ok-ink)" : palT); stEl.setAttribute(MARK, "1"); }
+      else if (/update|aktualis|install/.test(t2) && !/checking|prüf/.test(t2)) { pill(stEl, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT); stEl.setAttribute(MARK, "1"); }
     }
     var lnk = sid.querySelector("a"); if (lnk) lnk.style.setProperty("color", "inherit", "important");
     // Column 6: the remove control, the same delete control as on the Shares detail page. The
@@ -722,16 +722,17 @@
       if (pbox) { if (secOn) cardPanels(pbox); else flattenTeardown(); }
       colorTabs();
       if (!window.__ttTabClick) { window.__ttTabClick = 1; document.addEventListener("click", function (e) { try { if (e.target.closest && e.target.closest("nav.tabs, div.tab, .tabbed")) setTimeout(colorTabs, 30); } catch (x) {} }, true); }
-      // Install-Plugin tab: clean dark input + accent pill button + accent checkbox
+      // Install-Plugin tab: a field on the field washes, an accent pill button and an accent checkbox
       Array.prototype.slice.call(document.querySelectorAll("form[name=plugin_install]")).forEach(function (fm) {
         var ti = fm.querySelector("input[type=text]");
         if (ti && !ti.getAttribute(MARK)) {
           ti.setAttribute(MARK, "1");
-          ti.style.setProperty("background", "#1c1c1c", "important");
-          ti.style.setProperty("border", "1px solid #333", "important");
+          ti.style.setProperty("background", "var(--tt-field-rest)", "important");
+          ti.style.setProperty("box-shadow", "var(--tt-field-sink)", "important");
+          ti.style.setProperty("border", "none", "important");
           ti.style.setProperty("border-radius", "var(--tt-radius-control)", "important");
           ti.style.setProperty("padding", "7px 12px", "important");
-          ti.style.setProperty("color", "#e6e6e6", "important");
+          ti.style.setProperty("color", "var(--tt-text)", "important");
         }
         var sub = fm.querySelector("input[type=submit]");
         if (sub && !sub.getAttribute(MARK)) { sub.setAttribute(MARK, "1"); pill(sub, accent()); sub.style.setProperty("cursor", "pointer", "important"); }
@@ -744,7 +745,7 @@
       // a remove is never painted red
       Array.prototype.slice.call(document.querySelectorAll("table.tt-plug-lite tbody tr")).forEach(function (tr5) {
         var st5 = tr5.querySelector("span.orange-text, span.red-text");
-        if (st5 && !st5.getAttribute(MARK)) { st5.setAttribute(MARK, "1"); pill(st5, "var(--tt-warn, #ff832b)", "var(--tt-warn-fg, #161616)"); }
+        if (st5 && !st5.getAttribute(MARK)) { st5.setAttribute(MARK, "1"); pill(st5, "var(--tt-warn-wash)", "var(--tt-warn-ink)"); }
         var ac5 = tr5.querySelector("a, input[type=button]");
         if (ac5 && !ac5.getAttribute(MARK)) { ac5.setAttribute(MARK, "1"); pill(ac5, accent(), idealText(accent())); ac5.style.setProperty("cursor", "pointer", "important"); }
       });

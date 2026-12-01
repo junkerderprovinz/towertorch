@@ -62,7 +62,8 @@ html[data-tt-labels-buttons="glyph"] [data-tt-lbl] { --tt-lbl-bs: calc(var(--tt-
   html[data-tt-labels-buttons="reactive"] [data-tt-lbl]:not([data-tt-lbl-off], [data-tt-lbl-still]) {
     transition: padding var(--tt-motion-label-dur) var(--tt-motion-label-ease),
       background-position var(--tt-motion-label-dur) var(--tt-motion-label-ease), -webkit-text-fill-color calc(var(--tt-motion-label-dur) * .6) ease-out,
-      background-color .12s, color .12s, filter .12s !important;
+      background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease),
+      box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease) !important;
   }
   html[data-tt-labels-buttons] [data-tt-lbl-still] { transition: none !important; }
 }

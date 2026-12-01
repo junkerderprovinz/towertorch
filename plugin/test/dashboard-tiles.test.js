@@ -82,12 +82,18 @@ function run(store, dom = {}) {
     window: win, location: { pathname: '/Dashboard' },
     localStorage: { getItem: (k) => (k in store ? store[k] : null) },
     setTimeout: () => 0, clearTimeout: () => {},
-    getComputedStyle: () => ({ getPropertyValue: (p) => (p === '--tt-accent' ? ' #1f9d55' : p === '--tt-text-dim' ? '#8a8a8a' : p === '--tt-text' ? '#e6e6e6' : '') }),
+    // The text tokens compute to stone colours, which the page hands back as written, not as hex.
+    getComputedStyle: (el) => ({
+      getPropertyValue: (p) => (p === '--tt-accent' ? ' #1f9d55' : ''),
+      color: el && el.style ? ({ 'var(--tt-text)': 'oklch(0.95 0.005 85)', 'var(--tt-text-dim)': 'oklch(0.67 0.011 85)' })[el.style.color] || '' : '',
+    }),
     document: {
       readyState: 'complete',
       documentElement: { lang: 'de', classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
       querySelectorAll: dom.querySelectorAll || (() => []),
       querySelector: dom.querySelector || (() => null),
+      createElement: () => ({ style: {}, remove() {} }),
+      body: { appendChild() {} },
       getElementById: () => null,
       addEventListener: () => {},
     },
@@ -114,7 +120,8 @@ console.log('\nThe charts follow the area');
   const cpu = r.win.cpuchart, net = r.win.netchart;
   ok('the CPU line is the accent', cpu.seriesSet[0].options.strokeStyle === '#1f9d55', cpu.seriesSet[0].options.strokeStyle);
   ok('the grid is gone', cpu.options.grid.strokeStyle === 'transparent' && cpu.options.grid.verticalSections === 0 && cpu.options.grid.borderVisible === false);
-  ok('inbound takes the accent and outbound the text colour, unfilled', net.seriesSet[0].options.strokeStyle === '#1f9d55' && net.seriesSet[1].options.strokeStyle === '#e6e6e6' && net.seriesSet[1].options.fillStyle === undefined, net.seriesSet[1].options.strokeStyle);
+  ok('inbound takes the accent and outbound the text colour, unfilled', net.seriesSet[0].options.strokeStyle === '#1f9d55' && net.seriesSet[1].options.strokeStyle === 'oklch(0.95 0.005 85)' && net.seriesSet[1].options.fillStyle === undefined, net.seriesSet[1].options.strokeStyle);
+  ok('the scale is written in the muted text colour the stone computes to', cpu.options.labels.fillStyle === 'oklch(0.67 0.011 85)', cpu.options.labels.fillStyle);
   store['tt.enable.header'] = '0';
   r.fire();
   ok('switched off, the area class goes', !r.classes.has('tt-dash-on'));

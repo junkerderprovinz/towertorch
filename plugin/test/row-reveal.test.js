@@ -20,11 +20,11 @@ const docker = flat(read('styles/docker.css')), vm = flat(read('sheets/TowerTorc
 
 console.log('\nThe buttons come in on hover and on focus');
 {
-  ok('Docker: the bar and the single action rest invisible, by opacity', docker.includes('html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s); }'));
+  ok('Docker: the bar and the single action rest invisible, by opacity', docker.includes('html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }'));
   ok('Docker: a list row, a card or a tile brings them in on hover or focus',
     docker.includes('html.tt-docker-on :is(#docker_list tr, .tt-card):is(:hover, :focus-within) :is(.tt-actbar, .tt-mrow-act), html.tt-docker-on .tt-actbar.tt-act-flash { opacity: 1; }'));
   ok('Docker: a touch screen keeps them', docker.includes('@media (hover: none) { html.tt-docker-on :is(.tt-actbar, .tt-mrow-act) { opacity: 1; } }'));
-  ok('VMs: the bar rests invisible, by opacity', vm.includes('html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s); }'));
+  ok('VMs: the bar rests invisible, by opacity', vm.includes('html.tt-vms-on .tt-actbar { opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease); }'));
   ok('VMs: a row brings it in on hover or focus', vm.includes('html.tt-vms-on #kvm_list tr:is(:hover, :focus-within) .tt-actbar, html.tt-vms-on .tt-actbar.tt-act-flash { opacity: 1; }'));
   ok('VMs: a touch screen keeps it', vm.includes('@media (hover: none) { html.tt-vms-on .tt-actbar { opacity: 1; } }'));
   // Every rule that can reach the bar's opacity or visibility is one of the above, so nothing

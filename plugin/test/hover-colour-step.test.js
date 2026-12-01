@@ -59,8 +59,8 @@ console.log('\nThe step follows the fill it sits on');
 {
   const docker = clean(read('styles/docker.css'));
   ok('the force-update link steps the accent', /td\.updatecolumn a\.exec:hover \{ background: var\(--tt-accent-hover\); \}/.test(docker));
-  ok('the apply-update link steps the warning fill', /a\.exec:has\(span\.orange-text\):hover \{ background: var\(--tt-warn-hover\); \}/.test(docker));
-  ok('the primary button steps its own colour chain', /\.tt-btn-primary:hover \{ background: color-mix\(in srgb, var\(--tt-rb-c, var\(--tt-rbaccent, var\(--tt-accent,/.test(docker));
+  ok('the apply-update link steps the warning wash', /a\.exec:has\(span\.orange-text\):hover \{ background: var\(--tt-warn-wash-hover\); \}/.test(docker));
+  ok('the primary button steps its own colour chain', /\.tt-btn-primary:hover \{ background-color: color-mix\(in srgb, var\(--tt-rb-c, var\(--tt-rbaccent, var\(--tt-accent,/.test(docker));
   ok('a hover on a dropdown entry is the hover colour, not a filter', /\.tt-pop \.tt-dsel-opt:hover, \.tt-pop \.tt-dsel-opt:focus-visible \{ background: var\(--tt-hover-dark\); \}/.test(docker));
   ok('the plan chip, whose fill differs per mode, takes the wash', /\.tt-plan:hover \{ box-shadow: inset 0 0 0 100vmax var\(--tt-hover-wash\); \}/.test(docker));
   const shares = clean(read('sheets/TowerTorch.Shares.css'));
