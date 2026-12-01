@@ -251,7 +251,7 @@ ok(/el\("span", "tt-sched-x"\); rm\.innerHTML = TT_TRASH_SVG/.test(src), 'the de
 ok(!/el\("span", "tt-sched-x", "✕"\)/.test(src), 'the bare ✕ character is gone from docker.js');
 ok(/TT_TRASH_SVG = \(window\.TTTheme && window\.TTTheme\.TT_TRASH_SVG\)/.test(src), 'docker.js takes the glyph from tt-theme.js, as it does the (i)');
 const TRASH = 'M5.76256 2.01256C6.09075 1.68437';                       // GlimStone's Trash, Streamline recycle-bin-2
-ok(/var TT_TRASH_SVG = '<svg viewBox="' \+ GLYPHS\.Trash\[0\] \+ [^;]*GLYPHS\.Trash\[1\]/.test(theme) && theme.indexOf(TRASH) >= 0, 'tt-theme.js builds the can from GlimStone\'s filled Trash, so the menus and the badges wear one drawing');
+ok(/var TT_TRASH_SVG = glyph\("Trash"\)\.replace\('class="tt-glyph"', 'width="15" height="15"'\);/.test(theme) && theme.indexOf(TRASH) >= 0, 'tt-theme.js builds the can from GlimStone\'s Trash through glyph(), so the menus and the badges wear one drawing in either glyph style');
 ok(theme.indexOf('M20 6a1 1 0 0 1 .117 1.993') < 0, 'and the second can, tabler\'s, is gone from tt-theme.js');
 ok(/function delIcon\([^)]*\) \{[^}]*b\.innerHTML = TT_TRASH_SVG/.test(theme), 'the Plugins-page delete badge, TTTheme.delIcon, carries the same can, so there is one trash design');
 ok(/window\.TTTheme\.delIcon\(/.test(fs.readFileSync(path.join(SCRIPTS, 'plugins.js'), 'utf8')), 'and plugins.js builds its delete badge with it');

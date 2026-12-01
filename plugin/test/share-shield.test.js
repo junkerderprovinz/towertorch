@@ -31,7 +31,7 @@ const theme = read('scripts/tt-theme.js'), tiles = read('scripts/sharetiles.js')
 const gs = theme.indexOf('var GLYPHS = {'), ge = theme.indexOf('\n  };', gs);
 const GLYPHS = new Function('return ' + theme.slice(gs + 'var GLYPHS = '.length, ge + 4) + ';')();
 const glyph = new Function('GLYPHS', grabFn(theme, 'glyph') + '\nreturn glyph;')(GLYPHS);
-const glyphOf = (html) => { const vb = /viewBox="([^"]+)"/.exec(html || ''); return Object.keys(GLYPHS).find((n) => vb && GLYPHS[n][0] === vb[1] && html.includes('>' + GLYPHS[n][1] + '</svg>')) || ''; };
+const glyphOf = (html) => Object.keys(GLYPHS).find((n) => (html || '').includes('>' + GLYPHS[n][1] + '</g>') && html.includes('>' + GLYPHS[n][2] + '</g>')) || '';
 
 // The tile's shield, built from sharetiles.js in the page language.
 function tileShield(lang, sh) {

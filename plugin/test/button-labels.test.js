@@ -105,7 +105,17 @@ console.log('\nThe button stays Unraid\'s control');
 {
   ok('no element is added beside or inside a button: the glyph is its background layer', !/insertBefore|appendChild|insertAdjacent|\.innerHTML\s*=/.test(js) && /"background-image": "var\(--tt-lbl-img\)"/.test(js));
   ok('the accessible name is the caption: no aria-label is written and the value is never set', !/aria-label/.test(js) && !/\.value\s*=[^=]/.test(js.replace(/VALUE\.set\.call\(this, v\)/, '')));
-  ok('the glyph is drawn in the button\'s own ink', /var ink = getComputedStyle\(el\)\.color;/.test(js) && /fill="' \+ ink \+ '"/.test(js));
+  const drawn = new Function('GLYPHS', grab(theme, 'function glyph(') + '\nreturn glyph;')(SET);
+  const image = (style) => {
+    const root = { getAttribute: (a) => (a === 'data-tt-glyphs' ? style : null) }, props = {};
+    const el = { getAttribute: () => 'Trash', style: { setProperty: (k, v) => { props[k] = v; } } };
+    new Function('root', 'window', 'getComputedStyle', grab(js, 'function paint(') + '\nreturn paint;')(root, { TTTheme: { glyph: drawn } }, () => ({ color: 'rgb(1, 2, 3)' }))(el);
+    return decodeURIComponent((/data:image\/svg\+xml,([^"]*)"/.exec(props['--tt-lbl-img'] || '') || [])[1] || '');
+  };
+  const filledImg = image(null), lineImg = image('line');
+  ok('the glyph is drawn in the button\'s own ink', /fill="rgb\(1, 2, 3\)"/.test(filledImg) && /stroke="rgb\(1, 2, 3\)"/.test(lineImg) && !/currentColor/.test(filledImg + lineImg), filledImg.slice(0, 120));
+  ok('as the one drawing the glyph style asks for, since an image never meets Glyphs.css', filledImg.includes(SET.Trash[1]) && !/tt-glyph-line/.test(filledImg) && /class="tt-glyph-line"/.test(lineImg) && !lineImg.includes(SET.Trash[1]));
+  ok('a change of the glyph style draws it again', /mo\.observe\(root, \{ attributes: true, attributeFilter: \["class", "data-tt-page", "data-tt-glyphs"\] \}\)/.test(js));
   ok('padding another script set inline is kept and given back', /el\.ttLblPad = sh \?/.test(js) && /\(el\.ttLblPad \|\| \[\]\)\.forEach\(function \(d\) \{ el\.style\.setProperty\(d\[0\], d\[1\], d\[2\]\); \}\);/.test(js));
 }
 
