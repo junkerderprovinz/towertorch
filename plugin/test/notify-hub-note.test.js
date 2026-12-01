@@ -1,5 +1,5 @@
 // While a TollRoll of the fortress sends TowerTorch's alerts, the Notifications card says so
-// above the switches it stands in for. What can quietly break it:
+// above the channels it stands in for. What can quietly break it:
 //   · the proxy not forwarding the engine's answer, so the note never shows
 //   · the note showing while TollRoll does not take the alerts, or the other way round
 //   · a render of the page dropping what the engine said
@@ -64,8 +64,8 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
   const en = page('en', () => Promise.resolve({ hub: true })).hubNote();
   const de = page('de', () => Promise.resolve({ hub: true })).hubNote();
   ok('it is marked as a note', en.tag === 'p' && en.attrs.role === 'note');
-  ok('in English it names TollRoll and what takes over again', /TollRoll/.test(words(en)) && /Unraid/.test(words(en)) && /webhook/.test(words(en)), words(en));
-  ok('in German too, in its own words', /TollRoll/.test(words(de)) && /Webhook/.test(words(de)) && words(de) !== words(en), words(de));
+  ok('in English it names TollRoll and what takes over again', /TollRoll/.test(words(en)) && /channels below/.test(words(en)), words(en));
+  ok('in German too, in its own words', /TollRoll/.test(words(de)) && /Kanäle unten/.test(words(de)) && words(de) !== words(en), words(de));
   ok('it stands first in the Notifications card', /var c5 = card\(T\("Benachrichtigungen", "Notifications"\)[^\n]*\n\s*c5\.appendChild\(hubNote\(\)\);/.test(settings));
   ok('the page asks the engine when it loads', /\n  loadNotifyHub\(\);/.test(settings));
 

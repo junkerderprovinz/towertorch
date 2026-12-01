@@ -104,7 +104,7 @@ console.log('\nsettings.js and vms.js');
 {
   const settings = read('scripts/settings.js');
   ok('settings.js routes through TTTheme.fail', /function failed\(ctl, msg\) \{ if \(window\.TTTheme\) window\.TTTheme\.fail\(ctl, msg\); \}/.test(settings));
-  for (const fn of ['saveNotify', 'saveShape']) {
+  for (const fn of ['saveShape']) {
     const src = grabFn(settings, fn);
     ok(fn + ' shakes its control and toasts on failure', /\.catch\(function \(e?\) \{[^}]*failed\(ctl, /.test(src));
     ok(fn + ' leaves no failure sentence on the page', !/textContent/.test(src));
