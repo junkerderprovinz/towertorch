@@ -119,7 +119,7 @@ console.log('\nFolderView Plus keeps its folder rows');
 {
   // A folder row as FolderView Plus 2026.11.26.06 draws it (docker.js createFolder), with one member
   // stored in its .folder-storage, and a plain container row TowerTorch has enhanced.
-  const member = () => h('tr', { class: 'sortable', id: 'ct-alpha' }, [h('td', { class: 'ct-name' }, [h('span', { class: 'outer' }, [h('span', { class: 'hand' }, [h('img', { class: 'img' })]), h('span', { class: 'tt-pick' })])]), h('td', { class: 'tt-actcell' }, [h('div', { class: 'tt-actbar' })])]);
+  const member = () => h('tr', { class: 'sortable', id: 'ct-alpha' }, [h('td', { class: 'ct-name' }, [h('span', { class: 'outer' }, [h('span', { class: 'hand' }, [h('img', { class: 'img' })]), h('span', { class: 'tt-pick' }), h('span', { class: 'appname' })])]), h('td', { class: 'tt-actcell' }, [h('div', { class: 'tt-actbar' })])]);
   const folderHand = h('span', { id: 'f1', class: 'hand folder-hand' }, [h('img', { class: 'img folder-img' })]);
   const folder = h('tr', { class: 'sortable folder-id-f1 folder', 'data-fv-folder-id': 'f1' }, [
     h('td', { class: 'ct-name folder-name' }, [h('div', { class: 'folder-name-sub' }, [h('span', { class: 'outer folder-outer' }, [folderHand])])]),
@@ -133,7 +133,8 @@ console.log('\nFolderView Plus keeps its folder rows');
   if (flashSrc) {
     const flash = new Function(flashSrc + '\nreturn ttFlashBarFor;')();
     ok('a click on a folder\'s icon is left to FolderView Plus', flash({ target: folderHand }) === null);
-    ok('a click on a plain container\'s icon still flashes its own actions', flash({ target: plain.querySelector('span.hand') }) === plain.querySelector('.tt-actbar'));
+    ok('a click on a plain container\'s icon is left to Unraid\'s own menu', flash({ target: plain.querySelector('span.hand') }) === null);
+    ok('a click on its name still points at its actions', flash({ target: plain.querySelector('span.appname') }) === plain.querySelector('.tt-actbar'));
   }
   const bulkSrc = tryFn(docker, 'ttBulkRowFor');
   const bulk = new Function('mode', 'BULK_SKIP', bulkSrc + '\nreturn ttBulkRowFor;')('list', 'a[href], button');

@@ -745,31 +745,31 @@
     if (window.TTTheme && window.TTTheme.pressable) window.TTTheme.pressable(b);
     return b;
   }
-  function actBtnOff(icon, tip) { var b = el("span", "tt-actbtn tt-actoff"); b.title = tip; b.setAttribute("aria-disabled", "true"); b.innerHTML = ttGlyph(icon); return b; }
+  // The one action a row keeps in view, with its words beside the glyph as the label mode shows them.
+  function actMain(icon, label, fn) {
+    var b = ttLabelled(el("span", "tt-actbtn tt-actmain"), icon, label);
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); try { fn(); } catch (_) {} });
+    if (window.TTTheme && window.TTTheme.pressable) window.TTTheme.pressable(b);
+    return b;
+  }
   function vmDisp(action, uuid) { if (typeof window.ajaxVMDispatch === "function") window.ajaxVMDispatch({ action: action, uuid: uuid }, "loadlist"); }
-  // As docker.js tintAct: an accent or rainbow colour per button, grey for tt-actoff.
+  // As docker.js tintAct on a row's bar: each button carries its accent or rainbow colour, which
+  // the sheet fills in under the pointer, or rests grey for good with the action colours off.
   function tintAct(bar) {
     var colorsOn = ls("tt.actcolors") !== "0";
     var rb = ls("tt.theming") !== "0" && ls("tt.rainbow") === "1";
-    // In the reactive sub-mode buttons rest grey and take their colour on row hover, so only
-    // --tt-rb-c/--tt-rb-ct are stamped; an inline !important background would beat the sheet.
-    var neutral = rb && ls("tt.rbmode") === "active";
     // flag mode keeps its own palette in tt.flagpal
     var pal = vmPalActive();
     var off = ls("tt.rainbowrot") === "0" ? 0 : RB_OFFSET;
     Array.prototype.slice.call(bar.querySelectorAll(".tt-actbtn")).forEach(function (b2, i2) {
-      var bg = "var(--tt-disabled-wash)", tx = "var(--tt-disabled-ink)";
-      if (!b2.classList.contains("tt-actoff")) {
-        bg = "var(--tt-surface-3, #2e2e2e)"; tx = "var(--tt-text, #e6e6e6)";
-        if (colorsOn) { bg = !rb ? ttAccent() : pal[(i2 + off) % pal.length]; tx = ttIdeal(bg); }
-      }
-      if (neutral && colorsOn && !b2.classList.contains("tt-actoff")) {
-        b2.style.setProperty("--tt-rb-c", bg); b2.style.setProperty("--tt-rb-ct", tx);
+      if (colorsOn) {
+        var bg = !rb ? ttAccent() : pal[(i2 + off) % pal.length];
+        b2.style.setProperty("--tt-rb-c", bg); b2.style.setProperty("--tt-rb-ct", ttIdeal(bg));
         b2.style.removeProperty("background"); b2.style.removeProperty("color");
       } else {
         b2.style.removeProperty("--tt-rb-c"); b2.style.removeProperty("--tt-rb-ct");
-        b2.style.setProperty("background", bg, "important");
-        b2.style.setProperty("color", tx, "important");
+        b2.style.setProperty("background", "var(--tt-surface-3, #2e2e2e)", "important");
+        b2.style.setProperty("color", "var(--tt-text, #e6e6e6)", "important");
       }
     });
   }
@@ -804,43 +804,43 @@
       ok: de ? "Entfernen" : "Remove", cancel: de ? "Abbrechen" : "Cancel", danger: true, onOk: run
     });
   }
-  // As docker.js actionBars(): console, log and edit, then restart, pause or resume, stop or start
-  // and More, whose menu holds the console, hibernate, force stop, snapshot, clone and remove.
+  // As docker.js actionBars(): one action in view and More with the rest. Start for a VM that is
+  // off and Resume for a paused one; a running one opens its console, the first thing Unraid's own
+  // menu offers too, or its log, or stops where it has neither.
   function vmActionBars(tr) {
     var de = LANG === "de";
     var cx = vmCtxFor(tr), uuid = cx.uuid, name = cx.name, st = cx.state;
     var running = st === "running", paused = st === "paused" || st === "pmsuspended", shutoff = !running && !paused;
     var path = location.pathname; var xi = path.indexOf("?"); if (xi !== -1) path = path.substring(0, xi);
+    var logs = !!cx.log && typeof window.openTerminal === "function";
     var bar = el("div", "tt-actbar");
-    var r1 = el("div", "tt-actrow");
-    var vnc = (de ? "VNC-Konsole" : "VNC Console") + (cx.proto ? " (" + cx.proto + ")" : "");
-    // the VNC console takes the place of Docker's WebUI
-    r1.appendChild((cx.vmrcurl && running) ? actBtn("VM", vnc, function () { window.open(cx.vmrcurl, "_blank", "scrollbars=yes,resizable=yes"); }) : actBtnOff("VM", de ? "keine Konsole" : "no console"));
-    r1.appendChild((cx.log && typeof window.openTerminal === "function") ? actBtn("Log", "Log", function () { window.openTerminal("log", name, cx.log); }) : actBtnOff("Log", "Log"));
-    r1.appendChild(actBtn("Pencil", de ? "Bearbeiten" : "Edit", function () { location.href = path + "/UpdateVM?uuid=" + uuid; }));
-    var r2 = el("div", "tt-actrow");
-    r2.appendChild(running ? actBtn("Retry", de ? "Neustart" : "Restart", function () { vmDisp("domain-restart", uuid); }) : actBtnOff("Retry", de ? "Neustart" : "Restart"));
-    r2.appendChild(paused ? actBtn("Resume", de ? "Fortsetzen" : "Resume", function () { vmDisp(st === "pmsuspended" ? "domain-pmwakeup" : "domain-resume", uuid); })
-      : (running ? actBtn("Pause", "Pause", function () { vmDisp("domain-pause", uuid); }) : actBtnOff("Pause", "Pause")));
-    r2.appendChild((running || paused) ? actBtn("Stop", de ? "Stoppen" : "Stop", function () { vmDisp("domain-stop", uuid); })
-      : actBtn("Play", de ? "Starten" : "Start", function () { vmDisp("domain-start", uuid); }));
-    var extras = [];
-    if (cx.vmrcurl && running) extras.push({ glyph: "VM", label: (de ? "VM-Konsole" : "VM Console") + (cx.proto ? " (" + cx.proto + ")" : ""), run: function () { window.open(cx.vmrcurl, "_blank", "scrollbars=yes,resizable=yes"); } });
-    if (running) extras.push({ glyph: "Sleep", label: de ? "Ruhezustand" : "Hibernate", run: function () { vmDisp("domain-pmsuspend", uuid); } });
-    if (running || paused) extras.push({ glyph: "Power", label: de ? "Stopp erzwingen" : "Force Stop", run: function () { vmDisp("domain-destroy", uuid); } });
-    if ((running || shutoff) && typeof window.selectsnapshot === "function") extras.push({ glyph: "BackupNow", label: de ? "Snapshot erstellen" : "Create Snapshot", run: function () { window.selectsnapshot(uuid, name, "--generate", "create", false, st, cx.fstype); } });
-    if (shutoff && typeof window.VMClone === "function") extras.push({ glyph: "Copy", label: de ? "Klonen" : "Clone", run: function () { window.VMClone(uuid, name); } });
+    var acts = [];
+    function add(key, on, glyph, label, run) { if (on) acts.push({ key: key, glyph: glyph, label: label, run: run }); }
+    add("console", cx.vmrcurl && running, "VM", de ? "Konsole" : "Console", function () { window.open(cx.vmrcurl, "_blank", "scrollbars=yes,resizable=yes"); });
+    add("log", logs, "Log", "Log", function () { window.openTerminal("log", name, cx.log); });
+    add("restart", running, "Retry", de ? "Neustart" : "Restart", function () { vmDisp("domain-restart", uuid); });
+    add("pause", running, "Pause", "Pause", function () { vmDisp("domain-pause", uuid); });
+    add("resume", paused, "Resume", de ? "Fortsetzen" : "Resume", function () { vmDisp(st === "pmsuspended" ? "domain-pmwakeup" : "domain-resume", uuid); });
+    add("stop", running || paused, "Stop", de ? "Stoppen" : "Stop", function () { vmDisp("domain-stop", uuid); });
+    add("start", shutoff, "Play", de ? "Starten" : "Start", function () { vmDisp("domain-start", uuid); });
+    add("hibernate", running, "Sleep", de ? "Ruhezustand" : "Hibernate", function () { vmDisp("domain-pmsuspend", uuid); });
+    add("destroy", running || paused, "Power", de ? "Stopp erzwingen" : "Force Stop", function () { vmDisp("domain-destroy", uuid); });
+    add("edit", true, "Pencil", de ? "Bearbeiten" : "Edit", function () { location.href = path + "/UpdateVM?uuid=" + uuid; });
+    add("snapshot", (running || shutoff) && typeof window.selectsnapshot === "function", "BackupNow", de ? "Snapshot erstellen" : "Create Snapshot", function () { window.selectsnapshot(uuid, name, "--generate", "create", false, st, cx.fstype); });
+    add("clone", shutoff && typeof window.VMClone === "function", "Copy", de ? "Klonen" : "Clone", function () { window.VMClone(uuid, name); });
+    var lead = paused ? "resume" : shutoff ? "start" : cx.vmrcurl ? "console" : logs ? "log" : "stop";
+    var main = acts.filter(function (a) { return a.key === lead; })[0];
+    bar.appendChild(actMain(main.glyph, main.label, main.run));
+    var extras = acts.filter(function (a) { return a !== main; });
     if (shutoff) {
       extras.push({ glyph: "Trash", label: de ? "VM entfernen" : "Remove VM", del: true, run: function () { vmRemove(uuid, name, false); } });
       extras.push({ glyph: "TrashFiles", label: de ? "VM + Disks entfernen" : "Remove VM & Disks", del: true, run: function () { vmRemove(uuid, name, true); } });
     }
-    if (extras.length && window.TTTheme && window.TTTheme.menu) {
-      var moreBtn = actBtn("More", de ? "Mehr" : "More", function () { window.TTTheme.menu(moreBtn, extras); });
-      r2.appendChild(moreBtn);
-    } else {
-      r2.appendChild(actBtnOff("More", de ? "keine weiteren Aktionen" : "no more actions"));
-    }
-    bar.appendChild(r1); bar.appendChild(r2);
+    var moreBtn = actBtn("More", de ? "Mehr" : "More", function () {
+      if (window.TTTheme && window.TTTheme.menu) window.TTTheme.menu(moreBtn, extras);
+    });
+    moreBtn.setAttribute("aria-haspopup", "menu");
+    bar.appendChild(moreBtn);
     tintAct(bar);
     return { bar: bar, sig: st + "|" + cx.webui + "|" + cx.vmrcurl + "|" + cx.log + "|" + uuid };
   }
@@ -1370,25 +1370,6 @@
     loadVmHost();
     try {
       arm();
-      // A click on a VM icon flashes the action bar instead of opening the native menu, as on the
-      // Docker tab. Without a TowerTorch action bar the native menu opens.
-      if (!window.__ttVmLogoFlash) {
-        window.__ttVmLogoFlash = true;
-        document.addEventListener("click", function (e) {
-          try {
-            if (dead) return;
-            if (location.pathname.replace(/\/+$/, "") !== "/VMs") return;
-            var hand = e.target && e.target.closest ? e.target.closest("#kvm_list td.vm-name span.hand") : null;
-            if (!hand) return;
-            // FolderView Plus answers the clicks on its folder rows, whose stored members are no cells of theirs.
-            var row2 = hand.closest("tr"), bar2 = row2 && !row2.classList.contains("folder") && row2.querySelector(":scope > td .tt-actbar");
-            if (!bar2) return;
-            e.preventDefault(); e.stopPropagation();
-            bar2.classList.add("tt-act-flash");
-            setTimeout(function () { bar2.classList.remove("tt-act-flash"); }, 1600);
-          } catch (e2) {}
-        }, true);
-      }
       // tt.* and the VM tab's own ttv.* keys; tt.stateCache is skipped because docker.js rewrites
       // it every 9s.
       window.addEventListener("storage", function (e) { try { if (!dead && e && e.key && e.key !== "tt.stateCache" && /^ttv?\./.test(e.key)) apply(); } catch (e2) {} });
