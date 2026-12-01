@@ -121,9 +121,34 @@
     var hover = function (text) { return ratio(ink, mix(fill, rgbOf(text), 0.15).map(Math.round)) >= 4.5 ? "" : hex6(mix(fill, away, 0.15)); };
     return { light: hover("#1c1c1c"), dark: hover("#e6e6e6") };
   }
+  // A quiet button that rests on the raised hover step (--tt-hover-raised), such as a list row's
+  // action on the lit row, fills with the accent under the pointer. A light accent can stand
+  // within a hair of that step on the light ramp, and a deep one on the dark ramps. There the fill
+  // moves in OKLab just far enough the way the ramp goes to stand 1.08:1 off it, keeping its hue
+  // and its ink, as GlimStone's accentRaised() does.
+  function accentRaised(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || "")) return { light: "", dark: "" };
+    var lin = function (c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    var lum = function (h) { var n = parseInt(h.slice(1), 16); return 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255); };
+    var ratio = function (a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    var c = oklabOf(hex);
+    var raised = function (l) { return srgbOf([l, c[1] * 0.22, c[2] * 0.22]); };
+    var step = function (grounds, to, end) {
+      var clears = function (l) { return grounds.every(function (g) { return ratio(to(l), g) >= 1.08; }); };
+      if (clears(c[0])) return "";
+      var near = c[0], far = end;
+      for (var i = 0; i < 16; i++) { var mid = (near + far) / 2; if (clears(mid)) far = mid; else near = mid; }
+      return to(far);
+    };
+    return {
+      light: step([raised(0.86)], function (l) { return darkenTo(hex, l); }, 0),
+      dark: step([raised(0.41), raised(0.405)], function (l) { return lightenTo(hex, l); }, 1)
+    };
+  }
   function paintAccentInks(style, hex) {
-    var k = accentInks(hex), h = accentHovers(hex);
-    [["--tt-accent-ink-light", k.light], ["--tt-accent-ink-dark", k.dark], ["--tt-accent-hover-light", h.light], ["--tt-accent-hover-dark", h.dark]].forEach(function (p) {
+    var k = accentInks(hex), h = accentHovers(hex), r = accentRaised(hex);
+    [["--tt-accent-ink-light", k.light], ["--tt-accent-ink-dark", k.dark], ["--tt-accent-hover-light", h.light], ["--tt-accent-hover-dark", h.dark],
+      ["--tt-accent-raised-light", r.light], ["--tt-accent-raised-dark", r.dark]].forEach(function (p) {
       if (p[1]) style.setProperty(p[0], p[1]); else style.removeProperty(p[0]);
     });
   }
@@ -1550,7 +1575,7 @@
 
   window.TTTheme = {
     backupWithCurrentKeys: backupWithCurrentKeys, pageAreaOn: pageAreaOn, stampUdTables: stampUdTables,
-    RB: RB, idealText: idealText, accentInks: accentInks, accentHovers: accentHovers, darkenTo: darkenTo, lightenTo: lightenTo, paintAccentInks: paintAccentInks, motionLevel: motionLevel, shapeName: shapeName, rbSeed: rbSeed, palette: palette, rbColor: rbColor, paintSelects: paintSelects,
+    RB: RB, idealText: idealText, accentInks: accentInks, accentHovers: accentHovers, accentRaised: accentRaised, darkenTo: darkenTo, lightenTo: lightenTo, paintAccentInks: paintAccentInks, motionLevel: motionLevel, shapeName: shapeName, rbSeed: rbSeed, palette: palette, rbColor: rbColor, paintSelects: paintSelects,
     registerSelectSync: registerSelectSync, nextSelIndex: nextSelIndex, wheelStepSelect: wheelStepSelect,
     gfonts: GFONTS, loadGFonts: loadGFonts, primaryFamily: primaryFamily,
     TT_INFO_SVG: TT_INFO_SVG, infoIcon: infoIcon, TT_TRASH_SVG: TT_TRASH_SVG, delIcon: delIcon,
