@@ -2169,7 +2169,7 @@ html.tt-popups-on .changelog {
   border-radius: var(--tt-radius-control) !important; padding: 14px 16px !important; margin: 14px 0 !important;
   box-sizing: border-box !important;
 }
-html.tt-popups-on .additionalRequirements { border-left: none !important; box-shadow: inset 3px 0 0 var(--tt-warn, #ff832b) !important; }
+html.tt-popups-on .additionalRequirements { border-left: none !important; box-shadow: inset 3px 0 0 var(--tt-warn, #fb9d59) !important; }
 /* section labels: Details / Maintainer / Change Log are the titles of a group, not bare bold text */
 html.tt-popups-on .rightTitle,
 html.tt-popups-on .popupAuthorTitle,
@@ -2277,7 +2277,7 @@ html.tt-popups-on #sidenavContent .tt-ic-legend {
    stripe. Warn is a semantic status colour, not a rotating accent, so it stays orange in every
    colour mode. */
 html.tt-popups-on #sidenavContent .tt-ic-legend.tt-ic-warn {
-  background: var(--tt-warn, #ff832b) !important; color: var(--tt-warn-fg, #161616) !important;
+  background: var(--tt-warn, #fb9d59) !important; color: var(--tt-warn-fg, #161616) !important;
 }
 /* The section content sits inside .tt-ic-card, which supplies the background, padding and spacing,
    so each piece's own card styling goes rather than boxing twice. */

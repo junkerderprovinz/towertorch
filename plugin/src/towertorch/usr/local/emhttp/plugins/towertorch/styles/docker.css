@@ -35,9 +35,9 @@ html .tt-hgear-bar { margin-right: 10px; font-size: var(--tt-text-title); color:
 .tt-hgear-th { float: right; }
 .tt-hgear-float { display: none !important; } /* fallback gear caused the load flash */
 /* daemon unreachable → a permanent red gear (CPU/RAM/BW can't work without the daemon) */
-.tt-hgear-down { color: var(--tt-err-ink, #ff8389) !important; }
-.tt-ok-text { color: var(--tt-ok-ink, #6fdc8c); }
-.tt-bad-text { color: var(--tt-err-ink, #ff8389); }
+.tt-hgear-down { color: var(--tt-err-ink, #fb9795) !important; }
+.tt-ok-text { color: var(--tt-ok-ink, #78d694); }
+.tt-bad-text { color: var(--tt-err-ink, #fb9795); }
 .tt-hidden { display: none !important; }
 
 /* The name cell (column 1): a larger logo with the name centred beside it in a narrower column,
@@ -378,7 +378,7 @@ html.tt-tools-on .tt-b-del.tt-b-delicon:focus-visible { box-shadow: 0 0 0 var(--
 .tt-b-delicon svg { width: 15px; height: 15px; display: block; pointer-events: none; }
 /* the dot on a badge: filled green when a value is configured, hollow at the default */
 .tt-cfg { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 6px; vertical-align: middle; box-sizing: border-box; }
-.tt-cfg-on { background: var(--tt-ok, #6fdc8c); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
+.tt-cfg-on { background: var(--tt-ok, #78d694); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
 .tt-cfg-off { background: transparent; border: 1px solid currentColor; opacity: .5; }
 .tt-enh.tt-c-res #docker_list tr:is(.sortable, .folder-element):where(:not(.folder)) td.advanced span[class^='cpu-']::before { content: "CPU"; opacity: .72; font-weight: 500; margin-right: 4px; }
 .tt-enh.tt-c-res #docker_list tr:is(.sortable, .folder-element):where(:not(.folder)) td.advanced span[class^='mem-']::before { content: "RAM"; opacity: .72; font-weight: 500; margin-right: 4px; }
@@ -638,8 +638,8 @@ html .tt-card-movebtn:hover { background: var(--tt-hover) !important; color: var
 .tt-stat-lbl { color: var(--tt-dim); width: 30px; flex: none; }
 .tt-stat-val { color: var(--tt-dim); margin-left: auto; white-space: nowrap; }
 .tt-gauge { flex: 1; height: 6px; background: var(--tt-bg3); border-radius: var(--tt-radius-pill); overflow: hidden; }
-.tt-gauge-fill { height: 100%; background: var(--tt-ok, #6fdc8c); border-radius: var(--tt-radius-pill); transition: width var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring); }
-.tt-gauge-fill.tt-hot { background: var(--tt-err, #ff8389); }
+.tt-gauge-fill { height: 100%; background: var(--tt-ok, #78d694); border-radius: var(--tt-radius-pill); transition: width var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring); }
+.tt-gauge-fill.tt-hot { background: var(--tt-err, #f68482); }
 .tt-dim { color: var(--tt-dim); }
 /* the limit gears on a grid card, as one full-width group at the bottom of the card */
 .tt-card-res { display: flex !important; width: 100%; }
@@ -651,7 +651,7 @@ html .tt-card-movebtn:hover { background: var(--tt-hover) !important; color: var
 .tt-life { display: inline-flex; gap: 6px; }
 html .tt-abtn { background: var(--tt-bg3); color: var(--tt-txt); border: none; border-radius: var(--tt-radius-pill); padding: 4px 10px; font-size: var(--tt-text-meta); cursor: pointer; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 html .tt-abtn:hover { background: var(--tt-hover); }
-html .tt-abtn-primary { color: var(--tt-ok-ink, #6fdc8c); }
+html .tt-abtn-primary { color: var(--tt-ok-ink, #78d694); }
 /* the tile's action group; the actions themselves are the ordinary .tt-actbtn */
 .tt-mrow-act { flex: none; display: flex; gap: var(--tt-badge-gap, 5px); }
 
@@ -866,8 +866,8 @@ html.tt-scrolllock body { padding-right: var(--tt-sbw, 0px); }   /* the width th
    like the info bubbles */
 .tt-statdot { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: var(--tt-radius-pill); flex: none; font-size: var(--tt-text-meta); font-weight: 700; cursor: help; }   /* not .tt-stat, which is the grid card's stat row above */
 .tt-stat-slot { visibility: hidden; }   /* the slot is reserved, so a field does not shrink when the result lands */
-.tt-stat-ok { background: var(--tt-ok, #6fdc8c); color: var(--tt-ok-fg); }
-.tt-stat-bad { background: var(--tt-err, #ff8389); color: var(--tt-err-fg); }
+.tt-stat-ok { background: var(--tt-ok, #78d694); color: var(--tt-ok-fg); }
+.tt-stat-bad { background: var(--tt-err, #f68482); color: var(--tt-err-fg); }
 /* the stat windows are wide enough for field, unit and dot without squeezing */
 .tt-pop.tt-pop-stat { width: 372px; }
 .tt-pop.tt-pop-wide.tt-pop-stat { width: 462px; }
@@ -916,12 +916,12 @@ html.tt-scrolllock body { padding-right: var(--tt-sbw, 0px); }   /* the width th
 .tt-plan-scene-small .tt-sn-name { display: none; }
 .tt-plan-scene-small .tt-sn .tt-card-icobox { width: 28px; height: 28px; }
 .tt-plan-scene-alone { color: var(--tt-dim, #8a8a8a); font-size: var(--tt-text-meta); text-align: center; }
-.tt-plan-scene-stuck { color: var(--tt-err-ink, #ff8389); font-size: var(--tt-text-meta); }
+.tt-plan-scene-stuck { color: var(--tt-err-ink, #fb9795); font-size: var(--tt-text-meta); }
 .tt-sn:not(.tt-sn-on) .tt-card-icobox { filter: grayscale(1); opacity: .4; }
 .tt-sn-focus .tt-card-icobox { box-shadow: 0 0 0 2px var(--tt-surface-2, #222222), 0 0 0 4px var(--tt-pic-c); }
 .tt-plan-scene.tt-docker-iconbg .tt-card-icobox { background: var(--tt-iconbg-color, var(--tt-accent, #FCC419)); }
 .tt-plan-scene.tt-docker-iconbg.tt-rainbow .tt-card-icobox { background: var(--tt-iconbg-color, var(--tt-rb-c, var(--tt-accent, #FCC419))); }
-.tt-sn-ok { position: absolute; right: -5px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--tt-surface-2, #222222); color: var(--tt-ok-ink, #6fdc8c); }
+.tt-sn-ok { position: absolute; right: -5px; bottom: -5px; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--tt-surface-2, #222222); color: var(--tt-ok-ink, #78d694); }
 .tt-sn-ok > .tt-check { width: 11px; height: 11px; }
 .tt-plan-scene-small .tt-sn-ok { right: -4px; bottom: -4px; width: 12px; height: 12px; }
 .tt-plan-scene-small .tt-sn-ok > .tt-check { width: 8px; height: 8px; }
@@ -931,7 +931,7 @@ html.tt-scrolllock body { padding-right: var(--tt-sbw, 0px); }   /* the width th
 .tt-plan-scene-edge:not(.tt-plan-scene-live) .tt-flow-packets { display: none; }
 /* The check a finished action draws where its progress showed: in the success colour beside a
    state badge, in the ink of a button or status badge it stands in. */
-.tt-done-check { display: inline-flex; align-items: center; flex: none; color: var(--tt-ok-ink, #6fdc8c); font-size: var(--tt-text-body); line-height: 1; }
+.tt-done-check { display: inline-flex; align-items: center; flex: none; color: var(--tt-ok-ink, #78d694); font-size: var(--tt-text-body); line-height: 1; }
 :is(.tt-btn, #tt-ctout-status) > .tt-done-check { color: inherit; font-size: inherit; }
 .tt-btn > .tt-done-check { margin-inline-end: 5px; }
 /* every editor field in the same box: no border, the field wash with its sunk shade */
@@ -1092,7 +1092,7 @@ html .tt-btn-sm { margin: 4px 10px 6px; padding: 3px 10px; font-size: var(--tt-t
 .tt-corebox { display: inline-flex; flex-direction: column; gap: 3px; padding: 4px; background: var(--tt-surface-card); border: none; border-radius: var(--tt-radius-control); align-items: stretch; }
 .tt-corebox-tag { text-align: center; font-size: var(--tt-text-meta); line-height: 1; color: var(--tt-text-dim); user-select: none; }
 .tt-corebox-p .tt-corebox-tag { color: var(--tt-accent-ink, #FCC419); }   /* the tag carries the colour, not a border line */
-.tt-corebox-e .tt-corebox-tag { color: var(--tt-warn-ink, #ff832b); }
+.tt-corebox-e .tt-corebox-tag { color: var(--tt-warn-ink, #fb9d59); }
 .tt-core { width: 34px; height: 24px; display: inline-flex; align-items: center; justify-content: center; background: var(--tt-surface-3); color: var(--tt-text-chip); border: none; border-radius: var(--tt-radius-pill); font-size: var(--tt-text-meta); cursor: pointer; user-select: none; box-sizing: border-box; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 .tt-core:hover { background: var(--tt-hover-raised); color: var(--tt-text); }
 .tt-core-on { background: var(--tt-accent, #FCC419); color: var(--tt-accent-text, #161616); }
@@ -2304,7 +2304,7 @@ html.tt-ctout-on #displaybox .content center > #tt-ctout-status,
 html.tt-ctout-on #displaybox .content > div:has(> button) > #tt-ctout-status {
   position: static !important; flex: none !important; margin: 0 !important;
 }
-html.tt-ctout-on #tt-ctout-status.tt-ctout-done { background: var(--tt-ok, #6fdc8c); color: var(--tt-ok-fg, #161616); }   /* done: a green badge with its check in the state ink */
+html.tt-ctout-on #tt-ctout-status.tt-ctout-done { background: var(--tt-ok, #78d694); color: var(--tt-ok-fg, #161616); }   /* done: a green badge with its check in the state ink */
 html.tt-ctout-on #tt-ctout-status .tt-glyph { font-size: var(--tt-text-body); }
 /* Once the drawn check has left, the finished badge goes with it. */
 html.tt-ctout-on #tt-ctout-status.tt-ctout-done:not(:has(.tt-done-check)) { visibility: hidden; }

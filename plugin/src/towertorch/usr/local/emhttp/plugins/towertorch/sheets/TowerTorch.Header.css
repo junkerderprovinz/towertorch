@@ -373,8 +373,8 @@ html.tt-header-on [data-tt-trig] svg { width: 16px !important; height: 16px !imp
    dark theme's inks on the light ones too. */
 html.tt-header-on [data-tt-trig="bell"] { position: relative; --tt-ink-min: 0.74; --tt-ink-max: 1; --tt-warn-ink: oklch(0.78 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); }
 html.tt-header-on [data-tt-trig="bell"] [class*="absolute"] { display: none !important; }
-html.tt-header-on [data-tt-trig="bell"][data-tt-bell="alert"] { --tt-bell-c: var(--tt-err-ink, #ff8389); }
-html.tt-header-on [data-tt-trig="bell"][data-tt-bell="warning"] { --tt-bell-c: var(--tt-warn-ink, #ff832b); }
+html.tt-header-on [data-tt-trig="bell"][data-tt-bell="alert"] { --tt-bell-c: var(--tt-err-ink, #fb9795); }
+html.tt-header-on [data-tt-trig="bell"][data-tt-bell="warning"] { --tt-bell-c: var(--tt-warn-ink, #fb9d59); }
 html.tt-header-on [data-tt-trig="bell"][data-tt-bell="notice"] { --tt-bell-c: oklab(from var(--tt-rb-c, var(--tt-hdr-accent, #FCC419)) clamp(var(--tt-ink-min, 0), l, var(--tt-ink-max, 1)) calc(a * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l))) calc(b * min(1, var(--tt-ink-max, 1) / l, (1 - var(--tt-ink-min, 0)) / (1 - l)))); }
 /* A notice in the accent would vanish on a box filled with the accent, so it is coloured only on
    the grey box. While the pointer fills the grey box, every level gives way to the box's ink, as
@@ -833,7 +833,7 @@ html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader .tt-nchan-fa {
 /* when done, the loader turns into a green circle with a check that draws itself in */
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader.tt-nchan-check { gap: 0; }
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg { width: 26px; height: 26px; overflow: visible; display: block; }
-html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg .tt-ck-c { fill: var(--tt-ok, #6fdc8c); stroke: none; opacity: 1; }   /* a filled green badge rather than an outline ring */
+html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg .tt-ck-c { fill: var(--tt-ok, #78d694); stroke: none; opacity: 1; }   /* a filled green badge rather than an outline ring */
 html.tt-popups-on .sweet-alert.nchan .tt-nchan-loader svg .tt-ck-p {
   fill: none; stroke: var(--tt-ok-fg, #161616); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 22; stroke-dashoffset: 22; animation: tt-ck-draw .34s ease .04s forwards;
@@ -1380,8 +1380,8 @@ html.tt-docker-on .tt-badge[onclick]:hover { box-shadow: inset 0 0 0 100vmax var
   .tt-toast { width: auto; max-width: none; }
   #tt-toasts > .tt-toast:nth-last-child(n + 3) { display: none; }
 }
-html .tt-toast.tt-toast-err { color: var(--tt-err-ink, #ff8389); }   /* above the light themes' toast ink */
-html .tt-toast.tt-toast-ok { color: var(--tt-ok-ink, #6fdc8c); }
+html .tt-toast.tt-toast-err { color: var(--tt-err-ink, #fb9795); }   /* above the light themes' toast ink */
+html .tt-toast.tt-toast-ok { color: var(--tt-ok-ink, #78d694); }
 .tt-toast.tt-toast-out { animation: tt-fade-out 160ms ease both; }
 @keyframes tt-toast-in { from { translate: calc(var(--tt-motion-toast-slide, 12px) * var(--tt-dir-sign, 1)) 0; } to { translate: none; } }
 @media (prefers-reduced-motion: no-preference) {

@@ -1169,7 +1169,7 @@
       // thresholds as the dots; text that is not a number leaves an empty grey track.
       var un = parseInt(usage, 10);
       var uw = isNaN(un) ? 0 : Math.max(0, Math.min(100, un));
-      var uc = isNaN(un) ? "var(--tt-neutral-ink, #8d8d8d)" : un >= 95 ? "var(--tt-err, #ff8389)" : un >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
+      var uc = isNaN(un) ? "var(--tt-neutral-ink, #8d8d8d)" : un >= 95 ? "var(--tt-err, #f68482)" : un >= 80 ? "var(--tt-warn, #fb9d59)" : "var(--tt-ok, #78d694)";
       // Each chip has its own tt.isl.<key> toggle, on by default, and the fixed render order below
       // keeps the layout the same from page to page.
       function iOn(k) { return g("tt.isl." + k, "1") !== "0"; }
@@ -1212,7 +1212,7 @@
       // the bars themselves look alike, and the tooltip carries the detail.
       function barChip(lead, pctText, tip, cls) {
         var n = parseInt(pctText, 10), w = isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
-        var col = isNaN(n) ? "var(--tt-neutral-ink, #8d8d8d)" : n >= 95 ? "var(--tt-err, #ff8389)" : n >= 80 ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)";
+        var col = isNaN(n) ? "var(--tt-neutral-ink, #8d8d8d)" : n >= 95 ? "var(--tt-err, #f68482)" : n >= 80 ? "var(--tt-warn, #fb9d59)" : "var(--tt-ok, #78d694)";
         var uch = document.createElement("span"); uch.className = "tt-isl-chip tt-isl-usage" + (cls ? " " + cls : "");
         if (lead) { var lb = document.createElement("span"); lb.className = "tt-isl-lead"; lb.textContent = lead; uch.appendChild(lb); }
         var ubar = document.createElement("span"); ubar.className = "tt-isl-bar tt-meter";
@@ -1228,7 +1228,7 @@
       // uptime, with the boot timestamp in the bubble
       if (iOn("uptime") && upTxt) {
         var upClean = upTxt.replace(/^(Betriebszeit|Uptime)\s*/i, "");
-        chip(upClean, "var(--tt-ok, #6fdc8c)", upTitle || (T("Läuft seit ", "Up since ") + upClean), "tt-isl-up");
+        chip(upClean, "var(--tt-ok, #78d694)", upTitle || (T("Läuft seit ", "Up since ") + upClean), "tt-isl-up");
       }
       // the OS edition, with the running version in the bubble
       if (iOn("os")) {
@@ -1241,9 +1241,9 @@
       }
       // the array state, with the parity progress in the bubble while a check runs
       if (iOn("array") && arrSeg) {
-        var low = arrSeg.toLowerCase(), dc = "var(--tt-warn, #ff832b)";
-        if (low.indexOf("gestartet") !== -1 || low.indexOf("started") !== -1) dc = "var(--tt-ok, #6fdc8c)";
-        else if (low.indexOf("gestoppt") !== -1 || low.indexOf("stopped") !== -1) dc = "var(--tt-err, #ff8389)";
+        var low = arrSeg.toLowerCase(), dc = "var(--tt-warn, #fb9d59)";
+        if (low.indexOf("gestartet") !== -1 || low.indexOf("started") !== -1) dc = "var(--tt-ok, #78d694)";
+        else if (low.indexOf("gestoppt") !== -1 || low.indexOf("stopped") !== -1) dc = "var(--tt-err, #f68482)";
         chip(arrSeg, dc, par ? arrSeg + ", " + par[0].replace(/\s+/g, " ") : arrSeg, "tt-isl-array");
       }
       // The fill chip shows a placeholder while its source is empty, so an enabled toggle always
@@ -1252,7 +1252,7 @@
       if (iOn("fill")) barChip(T("Array", "Array"), usage || "--", usage ? T("Array zu " + usage + " belegt", "Array " + usage + " used") : T("Array-Füllstand, auf der Startseite messbar", "Array fill, measured on the Main page"), "tt-isl-array-fill");
       if (iOn("ram") && ttLiveRam) barChip("RAM", ttLiveRam, T("RAM zu " + ttLiveRam + " belegt" + (ttLiveRamUsed ? " (" + ttLiveRamUsed + ")" : ""), "RAM " + ttLiveRam + " used" + (ttLiveRamUsed ? " (" + ttLiveRamUsed + ")" : "")), "tt-isl-ram");
       if (iOn("cpu")) barChip("CPU", ttLiveCpu || "--", ttLiveCpu ? T("CPU-Last " + ttLiveCpu, "CPU load " + ttLiveCpu) : T("CPU-Last derzeit nicht verfügbar", "CPU load currently unavailable"), "tt-isl-cpu");
-      if (iOn("containers") && (ttLiveDocker || dockTot)) chip((ttLiveDocker || "0") + (dockTot ? " / " + dockStop : ""), "var(--tt-ok, #6fdc8c)", T(dockRun + " laufend" + (dockTot ? ", " + dockStop + " gestoppt (von " + dockTot + ")" : ""), dockRun + " running" + (dockTot ? ", " + dockStop + " stopped (of " + dockTot + ")" : "")), "tt-isl-docker");
+      if (iOn("containers") && (ttLiveDocker || dockTot)) chip((ttLiveDocker || "0") + (dockTot ? " / " + dockStop : ""), "var(--tt-ok, #78d694)", T(dockRun + " laufend" + (dockTot ? ", " + dockStop + " gestoppt (von " + dockTot + ")" : ""), dockRun + " running" + (dockTot ? ", " + dockStop + " stopped (of " + dockTot + ")" : "")), "tt-isl-docker");
       // One chip with a receive and a send segment, fed by ttStartNet(). A click flips the unit
       // between bit and byte, handled in the island's click delegate.
       if (iOn("net")) {
@@ -1274,7 +1274,7 @@
       if (iOn("temps")) {
         for (var i = 0; i < temps.length; i++) {
           var tlab = i === 0 ? T("CPU-Temperatur", "CPU temperature") : i === 1 ? T("Mainboard-Temperatur", "Motherboard temperature") : T("Temperatur", "Temperature");
-          chip(Math.round(temps[i]) + " °C", temps[i] >= warn + 15 ? "var(--tt-err, #ff8389)" : temps[i] >= warn ? "var(--tt-warn, #ff832b)" : "var(--tt-ok, #6fdc8c)", tlab + ": " + temps[i] + " °C", "tt-isl-temp" + i);
+          chip(Math.round(temps[i]) + " °C", temps[i] >= warn + 15 ? "var(--tt-err, #f68482)" : temps[i] >= warn ? "var(--tt-warn, #fb9d59)" : "var(--tt-ok, #78d694)", tlab + ": " + temps[i] + " °C", "tt-isl-temp" + i);
         }
       }
       // The per-service segments stay in the hidden native footer rather than on a chip.
@@ -2086,7 +2086,7 @@
   // The coloured status word in a page title becomes a state dot, with the word as its tooltip,
   // like the disk state dots. Unraid names the colour in a class (span.status > span.green); the
   // Next plugins write .status-text > .status-value and colour it inline.
-  var TT_STCOLOR = { green: "var(--tt-ok, #6fdc8c)", orange: "var(--tt-warn, #ff832b)", darkorange: "var(--tt-warn, #ff832b)", red: "var(--tt-err, #ff8389)", grey: "var(--tt-neutral-ink, #8d8d8d)", gray: "var(--tt-neutral-ink, #8d8d8d)", blue: "#1D99F3" };
+  var TT_STCOLOR = { green: "var(--tt-ok, #78d694)", orange: "var(--tt-warn, #fb9d59)", darkorange: "var(--tt-warn, #fb9d59)", red: "var(--tt-err, #f68482)", grey: "var(--tt-neutral-ink, #8d8d8d)", gray: "var(--tt-neutral-ink, #8d8d8d)", blue: "#1D99F3" };
   function ttStatusDots() {
     var words = document.querySelectorAll("#displaybox div.title .status span[class]:not([data-tt-dot]), #displaybox div.title .status-text > .status-value:not([data-tt-dot])");
     for (var i = 0; i < words.length; i++) {

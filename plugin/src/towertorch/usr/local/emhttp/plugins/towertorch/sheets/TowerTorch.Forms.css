@@ -128,7 +128,7 @@ html.tt-forms-on #displaybox .tt-fm-card dd > .tt-colpick { width: 30px !importa
 html.tt-forms-on #displaybox .tt-fm-card dd > .tt-colpick::-webkit-color-swatch { border-radius: 0; }
 html.tt-forms-on #displaybox .tt-fm-card dd > input[type="text"][data-tt-colpick] { width: 120px !important; font-family: ui-monospace, "Cascadia Code", Menlo, monospace; }
 /* A sentence with a warning sign stays on the page in the warning ink. */
-html.tt-forms-on #displaybox .tt-fm-card dd .orange-text:has(.fa-warning, .fa-exclamation-triangle) { color: var(--tt-warn-ink, #ff832b) !important; text-align: left; font-size: var(--tt-text-subline); }
+html.tt-forms-on #displaybox .tt-fm-card dd .orange-text:has(.fa-warning, .fa-exclamation-triangle) { color: var(--tt-warn-ink, #fb9d59) !important; text-align: left; font-size: var(--tt-text-subline); }
 
 /* The section's buttons close the card in Unraid's places: a reset such as Standard in the label
    column, the rest at the start of the value column with the forward action last. */

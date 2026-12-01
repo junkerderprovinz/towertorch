@@ -604,7 +604,7 @@
       function doResize() {
         btn.disabled = true; statusEl.style.color = "var(--tt-text-dim,#8a8a8a)"; statusEl.textContent = VMDE ? "Vergrößern läuft…" : "resizing…";
         vmApi("POST", "vmdiskresize", { name: name, target: d.target, size_gib: g }).then(function () {
-          btn.disabled = false; statusEl.style.color = "var(--tt-ok-ink, #6fdc8c)"; statusEl.textContent = (VMDE ? "vergrößert auf " : "grown to ") + g + " GiB" + (VMDE ? " · Gast muss Partition/FS erweitern" : " · guest must extend partition/FS");
+          btn.disabled = false; statusEl.style.color = "var(--tt-ok-ink, #78d694)"; statusEl.textContent = (VMDE ? "vergrößert auf " : "grown to ") + g + " GiB" + (VMDE ? " · Gast muss Partition/FS erweitern" : " · guest must extend partition/FS");
           curG = g; cur.textContent = "  " + g + " GiB"; d.capacityBytes = g * 1073741824; inp.min = String(g);
         }).catch(function (e) { btn.disabled = false; statusEl.textContent = ""; ttvFail(btn, String(e.message || e)); });
       }
