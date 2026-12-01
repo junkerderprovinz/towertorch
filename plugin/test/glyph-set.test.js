@@ -1,14 +1,17 @@
 // Every glyph TowerTorch puts on a control of its own is a drawing from GlimStone's set
-// (reference/glyphs.json, the "Icon glyphs" section), rendered as inline SVG by TTTheme.glyph.
-// Unraid's and CA's own icons keep their Font Awesome, and so does the spinner in the process
-// window, which matches the one Unraid shows over a busy container. What can quietly break it:
+// (glyphs.json and glyphs-line.json, the "Icon glyphs" section), rendered as inline SVG by
+// TTTheme.glyph in both styles, and Glyphs.css shows the one data-tt-glyphs asks for. Unraid's and
+// CA's own icons keep their Font Awesome, and so does the spinner in the process window, which
+// matches the one Unraid shows over a busy container. What can quietly break it:
 //   · a name asked for that the set does not hold, which renders an empty button
 //   · a stroked drawing slipping in among the filled ones
 //   · a viewBox that is not square, so one glyph reads smaller than its neighbours
+//   · a glyph without a line drawing, which stays filled among the lines
+//   · both drawings showing at once, or neither
 //   · a script building a Font Awesome <i> of its own again
 const fs = require('fs');
 const path = require('path');
-const { DIR } = require('./cascade');
+const { DIR, parseRules, matchSubject } = require('./cascade');
 const read = (rel) => fs.readFileSync(path.join(DIR, rel), 'utf8');
 
 let pass = 0, fail = 0;
@@ -17,7 +20,8 @@ const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + nam
 const theme = read('scripts/tt-theme.js');
 const start = theme.indexOf('var GLYPHS = {'), end = theme.indexOf('\n  };', start);
 const GLYPHS = new Function('return ' + theme.slice(start + 'var GLYPHS = '.length, end + 4) + ';')();
-const glyph = new Function('GLYPHS', /function glyph\(name\) \{[\s\S]*?\n  \}/.exec(theme)[0] + '\nreturn glyph;')(GLYPHS);
+const glyph = new Function('GLYPHS', /function glyph\(name, style\) \{[\s\S]*?\n  \}/.exec(theme)[0] + '\nreturn glyph;')(GLYPHS);
+const BRANDS = ['Github'];
 
 console.log('\nThe set');
 {
@@ -28,14 +32,66 @@ console.log('\nThe set');
     const p = vb.split(/\s+/).map(Number);
     ok(n + ': a square viewBox cropped to the drawing', p.length === 4 && p.every((x) => !isNaN(x)) && Math.abs(p[2] - p[3]) < 1e-9, vb);
     ok(n + ': filled, never stroked', !/stroke/.test(svg) && !/fill="none"/.test(svg) && /^<(path|rect|circle)\b/.test(svg), svg.slice(0, 60));
+    const line = GLYPHS[n][2];
+    if (BRANDS.includes(n)) ok(n + ': a brand mark, filled in both styles', line === undefined);
+    else ok(n + ': a line drawing in strokes the group sets', typeof line === 'string' && /^<(path|circle|rect|line|polyline|polygon|ellipse)\b/.test(line) && !/stroke|fill="(?!currentColor")/.test(line), (line || '').slice(0, 60));
   }
   const out = glyph('Play');
-  ok('glyph() draws in currentColor, so a glyph takes its control\'s ink', /^<svg class="tt-glyph" viewBox="0\.01 0\.019 13\.981 13\.981" fill="currentColor"/.test(out), out.slice(0, 90));
+  ok('glyph() draws in currentColor, so a glyph takes its control\'s ink', /^<svg class="tt-glyph" viewBox="0 0 24 24" fill="currentColor"/.test(out), out.slice(0, 90));
   ok('and hides it from a screen reader, which reads the control\'s own name', /aria-hidden="true"/.test(out) && /focusable="false"/.test(out));
   ok('an unknown name draws nothing rather than a broken image', glyph('Nope') === '');
   ok('glyph() is published for the area scripts', /glyph: glyph,/.test(theme));
   const tokens = read('sheets/TowerTorch.Tokens.css');
   ok('a glyph is as tall as the text of what holds it', /\.tt-glyph \{[^}]*width: 1em; height: 1em;[^}]*fill: currentColor;/.test(tokens));
+}
+
+console.log('\nEvery glyph carries both drawings');
+{
+  const out = glyph('Play');
+  ok('glyph() carries the filled drawing and the line one, so a change of style needs no redraw',
+    out.includes('<g class="tt-glyph-filled" transform="matrix(') && out.includes('>' + GLYPHS.Play[1] + '</g>') && out.includes(GLYPHS.Play[2] + '</g></svg>'));
+  ok('the line group draws in strokes of the control\'s ink, as GlimStone\'s glyphArt() does',
+    out.includes('<g class="tt-glyph-line" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + GLYPHS.Play[2] + '</g>'));
+  // The matrix carries the corners of the filled drawing's own viewBox onto the 24-unit grid.
+  const off = [];
+  for (const n of Object.keys(GLYPHS).filter((k) => GLYPHS[k][2])) {
+    const m = /matrix\(([^)]+)\)/.exec(glyph(n)), [a, b, c, d, e, f] = m[1].split(' ').map(Number), [x, y, w] = GLYPHS[n][0].split(' ').map(Number);
+    const near = (u, v) => Math.abs(u - v) < 1e-3;
+    if (!(b === 0 && c === 0 && near(a, d) && near(a * x + e, 0) && near(d * y + f, 0) && near(a * (x + w) + e, 24))) off.push(n);
+  }
+  ok('the filled drawing is scaled from its own viewBox onto the line set\'s grid', off.length === 0, off.join(' '));
+  ok('a brand mark draws its filled drawing alone, in its own viewBox', glyph('Github') === '<svg class="tt-glyph" viewBox="' + GLYPHS.Github[0] + '" fill="currentColor" aria-hidden="true" focusable="false">' + GLYPHS.Github[1] + '</svg>');
+  const filled = glyph('Play', 'filled'), line = glyph('Play', 'line');
+  ok('a picture outside the page\'s sheets names a style and gets that drawing alone',
+    filled === '<svg class="tt-glyph" viewBox="' + GLYPHS.Play[0] + '" fill="currentColor" aria-hidden="true" focusable="false">' + GLYPHS.Play[1] + '</svg>' &&
+    /class="tt-glyph-line"/.test(line) && !/tt-glyph-filled/.test(line) && !line.includes(GLYPHS.Play[1]));
+  const trash = new Function('glyph', /var TT_TRASH_SVG = [^\n]*/.exec(theme)[0] + '\nreturn TT_TRASH_SVG;')(glyph);
+  ok('the trash can of the icon-only delete controls carries both drawings too, at its own 15px',
+    /^<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"/.test(trash) && /tt-glyph-filled/.test(trash) && /tt-glyph-line/.test(trash) && !/class="tt-glyph"/.test(trash), trash.slice(0, 90));
+}
+
+console.log('\nThe root picks the drawing');
+{
+  const css = read('sheets/TowerTorch.Glyphs.css');
+  const rules = parseRules(css, 'TowerTorch.Glyphs.css');
+  // Whether a group of the given class is hidden under the given data-tt-glyphs.
+  const hidden = (style, cls) => rules.some((r) => r.decls.some((d) => d.prop === 'display' && d.value === 'none') && r.selector.split(',').some((sel) => {
+    const [root, subject] = sel.trim().split(/\s+/);
+    return matchSubject(subject, { tag: 'g', classes: [cls], attrs: {}, states: {} }) === true &&
+      matchSubject(root, { tag: 'html', classes: [], attrs: style ? { 'data-tt-glyphs': style } : {}, states: {} }) === true;
+  }));
+  ok('without a setting the filled drawing shows and the line one hides', !hidden(null, 'tt-glyph-filled') && hidden(null, 'tt-glyph-line'));
+  ok('filled shows the filled drawing alone', !hidden('filled', 'tt-glyph-filled') && hidden('filled', 'tt-glyph-line'));
+  ok('line shows the line drawing alone', hidden('line', 'tt-glyph-filled') && !hidden('line', 'tt-glyph-line'));
+  ok('the rules hold with theming off, since TowerTorch\'s own controls wear their glyphs either way', !/tt-[a-z]+-on/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')));
+  const others = fs.readdirSync(path.join(DIR, 'sheets')).filter((f) => f !== 'TowerTorch.Glyphs.css' && /tt-glyph-(filled|line)/.test(read('sheets/' + f)))
+    .concat(fs.readdirSync(path.join(DIR, 'styles')).filter((f) => /tt-glyph-(filled|line)/.test(read('styles/' + f))));
+  ok('no other sheet shows or hides a drawing', others.length === 0, others.join(' '));
+  const page = read('TowerTorch.Glyphs.page'), at = /^Menu="Buttons:(\d+)"/m.exec(page);
+  ok('the page is a Buttons hook, so its sheet loads on every page, ahead of the user\'s own files', !!at && +at[1] < +/^Menu="Buttons:(\d+)"/m.exec(read('TowerTorch.Custom.page'))[1]);
+  const licence = path.join(DIR, 'scripts', 'LICENSE-lucide.txt');
+  ok('Lucide\'s licence ships beside the drawings', fs.existsSync(licence) && /^ISC License/.test(fs.readFileSync(licence, 'utf8')) && /Lucide Icons and Contributors/.test(fs.readFileSync(licence, 'utf8')));
+  ok('and the set names Lucide and its licence', /Lucide's \(ISC, LICENSE-lucide\.txt/.test(theme) && /from Lucide \(ISC\)/.test(read('scripts/settings.js')));
 }
 
 console.log('\nEvery name the scripts ask for is in the set');

@@ -180,13 +180,14 @@
   }
 
   // The glyph is drawn in the button's ink, which changes with hover, focus, the disabled state and
-  // the colour mode, so it is redrawn every frame while such a change may be under way.
+  // the colour mode, so it is redrawn every frame while such a change may be under way. An image
+  // never meets Glyphs.css, so it takes the one drawing the glyph style asks for.
   function paint(el) {
     var name = el.getAttribute("data-tt-lbl"); if (!name) return;
-    var ink = getComputedStyle(el).color;
-    if (el.ttLblInk === ink + name) return;
-    el.ttLblInk = ink + name;
-    var svg = window.TTTheme.glyph(name).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace('fill="currentColor"', 'fill="' + ink + '"');
+    var ink = getComputedStyle(el).color, style = root.getAttribute("data-tt-glyphs") === "line" ? "line" : "filled";
+    if (el.ttLblInk === ink + name + style) return;
+    el.ttLblInk = ink + name + style;
+    var svg = window.TTTheme.glyph(name, style).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g, ink);
     el.style.setProperty("--tt-lbl-img", 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
   }
   function follow(el) {
@@ -356,7 +357,7 @@
       }
       if (run) try { sweep(); } catch (e) {}
     });
-    mo.observe(root, { attributes: true, attributeFilter: ["class", "data-tt-page"] });
+    mo.observe(root, { attributes: true, attributeFilter: ["class", "data-tt-page", "data-tt-glyphs"] });
     mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["value", "class", "style", "disabled", "hidden", "title"] });
     ["pointerover", "pointerout", "focusin", "focusout", "transitionrun", "transitionend"].forEach(function (ev) {
       document.addEventListener(ev, function (e) { if (e.target && e.target.nodeType === 1) follow(e.target); }, true);

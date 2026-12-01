@@ -1,0 +1,11 @@
+Menu="Buttons:95"
+Title="TowerTorch"
+Icon="towertorch.png"
+Link="tt-glyphs-hook"
+---
+<?php
+/* Loads sheets/TowerTorch.Glyphs.css into the <head> of every page through basename
+   auto-injection: the glyph engine, which shows the filled or the line drawing of every glyph
+   TowerTorch draws, after data-tt-glyphs on <html>. Link="tt-glyphs-hook" renders a bare <div>
+   instead of a visible icon. */
+?>

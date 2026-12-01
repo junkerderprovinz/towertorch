@@ -1,7 +1,8 @@
 // Every choice of a selector on the settings page carries a small glyph before its label, as the
-// settings of the other apps in the family do: GlimStone's drawing for that choice, named as in
-// its glyphs.json. The temperature threshold and the server name size offer a value of their own
-// beside their presets.
+// settings of the other apps in the family do: GlimStone's drawings for that choice, named as in
+// its glyphs.json, filled and as a line drawing, and Glyphs.css shows the style data-tt-glyphs asks
+// for. The temperature threshold and the server name size offer a value of their own beside their
+// presets.
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
@@ -25,7 +26,11 @@ function listAt(from) {
 
 const table = settings.slice(settings.indexOf('var SEG_GLYPHS = {'), settings.indexOf('\n  };', settings.indexOf('var SEG_GLYPHS = {')));
 const glyphs = {};
-for (const m of table.matchAll(/^\s+(Icon[A-Za-z]+): \["([^"]+)", '([^']+)'\]/gm)) glyphs[m[1]] = { box: m[2], svg: m[3] };
+for (const m of table.matchAll(/^\s+(Icon[A-Za-z]+): \["([^"]+)", '([^']+)'(?:, '([^']+)')?\]/gm)) glyphs[m[1]] = { box: m[2], svg: m[3], line: m[4] };
+// A glyph built by the page's own helper, on a document that only records what it is given.
+const doc = { createElementNS: (ns, tag) => { const attrs = {}; return { tag, attrs, innerHTML: '', setAttribute: (k, v) => { attrs[k] = v; } }; } };
+const glyphSvg = new Function('document', grabFn('glyphSvg') + '\nreturn glyphSvg;')(doc);
+const segGlyph = new Function('glyphSvg', 'SEG_GLYPHS', grabFn('segGlyph') + '\nreturn segGlyph;')(glyphSvg, Object.fromEntries(Object.entries(glyphs).map(([k, g]) => [k, [g.box, g.svg, g.line]])));
 
 console.log('\nThe glyph set');
 ok('it has glyphs', Object.keys(glyphs).length >= 30, Object.keys(glyphs).length);
@@ -33,8 +38,33 @@ const stroked = Object.keys(glyphs).filter((k) => /stroke|fill="none"/.test(glyp
 ok('every glyph is a filled shape', stroked.length === 0, stroked.join(' '));
 const unsquare = Object.keys(glyphs).filter((k) => { const b = glyphs[k].box.split(' ').map(Number); return b.length !== 4 || b[2] !== b[3]; });
 ok('every glyph keeps the square viewBox GlimStone crops to its ink', unsquare.length === 0, unsquare.join(' '));
-ok('a glyph draws in its own viewBox on currentColor, hidden from a screen reader', /"viewBox", g\[0\]/.test(grabFn('segGlyph')) && /"fill", "currentColor"/.test(grabFn('segGlyph')) && /"aria-hidden", "true"/.test(grabFn('segGlyph')));
 ok('motion and shape wear the Look settings glyphs the family shares', ['IconMotionOff', 'IconMotionSubtle', 'IconMotionWild', 'IconCornerRound', 'IconCornerSoft', 'IconCornerSquare'].every((n) => glyphs[n]));
+ok('so do light, glyph style and layout', ['IconLightOff', 'IconLightEdge', 'IconLightGlow', 'IconLightStone', 'IconGlyphsFilled', 'IconGlyphsLine', 'IconLayoutCards', 'IconLayoutFlat'].every((n) => glyphs[n]));
+
+console.log('\nEvery glyph comes in both styles');
+{
+  const bare = Object.keys(glyphs).filter((k) => k !== 'IconGlyphsFilled' && !glyphs[k].line);
+  ok('every glyph has a line drawing', bare.length === 0, bare.join(' '));
+  const odd = Object.keys(glyphs).filter((k) => glyphs[k].line && (!/^<(path|circle|rect|line|polyline|polygon|ellipse|g)\b/.test(glyphs[k].line) || /stroke=|fill="(?!currentColor")/.test(glyphs[k].line)));
+  ok('drawn in strokes the group sets', odd.length === 0, odd.join(' '));
+  ok('but Filled keeps its solid drop under the line style, or the two tiles of the glyph style would look alike', !glyphs.IconGlyphsFilled.line && !!glyphs.IconGlyphsLine.line);
+  const widths = ['Thin', 'Regular', 'Medium', 'Semibold', 'Bold'].map((w) => +(/stroke-width="([\d.]+)"/.exec(glyphs['IconWeight' + w].line || '') || [])[1]);
+  ok('the five weights step up in the line style too', widths.every((w, i) => w > 0 && (!i || w > widths[i - 1])), widths.join(' '));
+  const s = segGlyph('IconMotionOff');
+  ok('a glyph is an <svg> on currentColor, hidden from a screen reader', s.tag === 'svg' && s.attrs.class === 'tt-seg-ico' && s.attrs.fill === 'currentColor' && s.attrs['aria-hidden'] === 'true');
+  ok('it carries both drawings on the line set\'s grid, so a change of style needs no redraw', s.attrs.viewBox === '0 0 24 24' &&
+    s.innerHTML === '<g class="tt-glyph-filled" transform="matrix(1.7143 0 0 1.7143 0 0)">' + glyphs.IconMotionOff.svg + '</g>' +
+      '<g class="tt-glyph-line" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + glyphs.IconMotionOff.line + '</g>', s.innerHTML.slice(0, 120));
+  const off = [];
+  for (const k of Object.keys(glyphs).filter((n) => glyphs[n].line)) {
+    const m = /matrix\(([^)]+)\)/.exec(segGlyph(k).innerHTML), [a, , , d, e, f] = m[1].split(' ').map(Number), [x, y, w] = glyphs[k].box.split(' ').map(Number);
+    const near = (u, v) => Math.abs(u - v) < 1e-3;
+    if (!(near(a, d) && near(a * x + e, 0) && near(d * y + f, 0) && near(a * (x + w) + e, 24))) off.push(k);
+  }
+  ok('each filled drawing is scaled from its own viewBox onto that grid', off.length === 0, off.join(' '));
+  const solid = segGlyph('IconGlyphsFilled');
+  ok('a glyph without a line drawing keeps its own viewBox and its filled drawing alone', solid.attrs.viewBox === glyphs.IconGlyphsFilled.box && solid.innerHTML === glyphs.IconGlyphsFilled.svg);
+}
 
 console.log('\nEvery selector on the page names a glyph for each choice');
 {
@@ -52,6 +82,9 @@ console.log('\nEvery selector on the page names a glyph for each choice');
   const bare = [];
   selectors.forEach((l) => tuples(l.text).forEach((t) => { if (!t[2] || !glyphs[t[2]]) bare.push(l.name + ' ' + t[1]); }));
   ok('every choice names a glyph the set has', bare.length === 0, bare.join(', '));
+  const alike = [];
+  selectors.forEach((l) => { const lines = tuples(l.text).map((t) => t[2] && glyphs[t[2]] && glyphs[t[2]].line).filter(Boolean); if (new Set(lines).size !== lines.length) alike.push(l.name); });
+  ok('the choices of one selector never share a line drawing', alike.length === 0, alike.join(' | '));
   const long = lists.filter((l) => tuples(l.text).length > 6);
   ok('a long list stays a dropdown without glyphs', long.every((l) => tuples(l.text).every((t) => !t[2])), long.map((l) => l.name).join(' '));
 }

@@ -110,7 +110,7 @@ console.log('\nThe menu and its items');
   ok('a menu opens on the page', !!m && m.getAttribute('role') === 'menu');
   ok('one item per action, each a menuitem', its().length === 3 && its().every((n) => n.getAttribute('role') === 'menuitem'));
   ok('an item carries its glyph from the set and its words', its()[1].innerHTML === TTTheme.glyph('Trash') && its()[1].textContent === 'Remove', its()[1].innerHTML.slice(0, 40));
-  ok('the glyph is GlimStone\'s filled drawing, sized by the item\'s text', /^<svg class="tt-glyph" viewBox="0 0 14 14" fill="currentColor"/.test(its()[1].innerHTML));
+  ok('the glyph is GlimStone\'s drawing in both styles, sized by the item\'s text', /^<svg class="tt-glyph" viewBox="0 0 24 24" fill="currentColor"/.test(its()[1].innerHTML) && /class="tt-glyph-filled"/.test(its()[1].innerHTML) && /class="tt-glyph-line"/.test(its()[1].innerHTML));
   ok('More says it has a menu and that it is open', a.getAttribute('aria-haspopup') === 'menu' && a.getAttribute('aria-expanded') === 'true');
   ok('the focus moves to the first item', active === its()[0]);
   ok('it stands under More, flush with its right edge', m.style.left === '426px' && m.style.top === '332px', m.style.left + ' ' + m.style.top);

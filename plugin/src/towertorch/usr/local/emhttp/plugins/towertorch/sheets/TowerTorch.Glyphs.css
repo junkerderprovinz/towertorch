@@ -1,0 +1,6 @@
+/* TowerTorch: GlimStone's glyph engine. A glyph that has a line drawing carries it beside the
+ * filled one (glyph() in scripts/tt-theme.js), and data-tt-glyphs on <html> picks which shows.
+ * Filled is the look without a setting; a brand mark has no line drawing and stays filled in both.
+ * It holds whether theming is on or not, since TowerTorch's own controls wear the glyphs either way. */
+html:not([data-tt-glyphs="line"]) .tt-glyph-line,
+html[data-tt-glyphs="line"] .tt-glyph-filled { display: none; }

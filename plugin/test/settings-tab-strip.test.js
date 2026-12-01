@@ -32,20 +32,22 @@ function grabFn(src, name) {
 const settings = read('scripts/settings.js');
 const css = rules(read('styles/docker.css'));
 
-console.log('\nEvery tab has a glyph, and every glyph is filled');
+console.log('\nEvery tab has a glyph, filled and as a line drawing');
 {
   const table = settings.slice(settings.indexOf('var TAB_GLYPHS = {'), settings.indexOf('\n  };', settings.indexOf('var TAB_GLYPHS = {')));
   const glyphs = {};
-  for (const m of table.matchAll(/^\s+(\w+): \["([^"]+)", '([^']+)'\]/gm)) glyphs[m[1]] = { vb: m[2], svg: m[3] };
+  for (const m of table.matchAll(/^\s+(\w+): \["([^"]+)", '([^']+)'(?:, '([^']+)')?\]/gm)) glyphs[m[1]] = { vb: m[2], svg: m[3], line: m[4] };
   const ids = [...settings.matchAll(/\{ id: "(\w+)", t: T\(/g)].map((m) => m[1]);
   ok('the strip has its sections', ids.length >= 10, ids.join(' '));
   const missing = ids.filter((id) => !glyphs[id]);
   ok('every section id has a glyph', missing.length === 0, missing.join(' '));
   const stroked = Object.keys(glyphs).filter((k) => /stroke=|fill="none"/.test(glyphs[k].svg));
-  ok('no glyph is a stroked outline', stroked.length === 0, stroked.join(' '));
+  ok('no filled drawing is a stroked outline', stroked.length === 0, stroked.join(' '));
+  const bare = Object.keys(glyphs).filter((k) => !glyphs[k].line || /stroke=/.test(glyphs[k].line));
+  ok('every tab has a line drawing in strokes, so the line style reaches the strip', bare.length === 0, bare.join(' '));
   ok('every glyph names a four-number viewBox', Object.values(glyphs).every((g) => g.vb.split(' ').length === 4));
   ok('each tab is built with its glyph and its label', /b\.appendChild\(tabGlyph\(sc\.id\)\); b\.appendChild\(el\("span", "tt-set-tablbl", sc\.t\)\);/.test(settings));
-  ok('the glyph inks on currentColor and hides from screen readers', /svg\.setAttribute\("aria-hidden", "true"\);/.test(grabFn(settings, 'tabGlyph')) && /"fill", "currentColor"/.test(grabFn(settings, 'tabGlyph')));
+  ok('the glyph inks on currentColor and hides from screen readers', /return glyphSvg\(TAB_GLYPHS\[id\], "tt-set-tabico"\);/.test(grabFn(settings, 'tabGlyph')) && /svg\.setAttribute\("aria-hidden", "true"\);/.test(grabFn(settings, 'glyphSvg')) && /svg\.setAttribute\("fill", "currentColor"\);/.test(grabFn(settings, 'glyphSvg')));
 }
 
 console.log('\nThe tabs stand as vertical tiles beside the cards');
