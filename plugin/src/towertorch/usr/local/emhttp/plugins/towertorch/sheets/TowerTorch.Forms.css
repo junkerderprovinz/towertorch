@@ -14,8 +14,8 @@
  * at the end instead. The sheet loads after Tools.css and Shares.css, so a rule here wins a tie
  * with theirs. */
 
-html.tt-forms-on { --tt-fm-card: #222222; --tt-fm-btn: #353535; }
-html.tt-forms-on:is(.Theme--white, .Theme--azure) { --tt-fm-card: #ffffff; --tt-fm-btn: #e0e0e0; }
+/* A form card is a card of the page's ramp and a quiet button rests on its raised step. */
+html.tt-forms-on { --tt-fm-card: var(--tt-surface-1); --tt-fm-btn: var(--tt-surface-3); }
 
 html.tt-forms-on #displaybox .tt-fm-card {
   position: relative; box-sizing: border-box; max-width: 920px; width: auto; float: none;
@@ -156,7 +156,7 @@ html.tt-forms-on #displaybox :is(input[type="button"], input[type="submit"], inp
   text-transform: none !important; letter-spacing: normal !important; text-decoration: none !important; white-space: nowrap;
   background: var(--tt-fm-btn) !important; color: var(--tt-text, #e6e6e6) !important;
   border: none !important; outline: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: none !important;
-  cursor: pointer; transition: background-color .12s, color .12s; filter: none !important;
+  cursor: pointer; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease); filter: none !important;
 }
 html.tt-forms-on #displaybox :is(input[type="button"], input[type="submit"], input[type="reset"], button:not([role="tab"]), a.button):is(:not([class*="tt-"]), .tt-fm-primary):where(:not(.unapi *, .main-content *)):hover:not(:disabled) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
@@ -165,16 +165,19 @@ html.tt-forms-on #displaybox :is(input[type="button"], input[type="submit"], inp
 html.tt-forms-on #displaybox :is(input, button, a).tt-fm-primary:where(:not(.unapi *, .main-content *)):not(:disabled) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-forms-on #displaybox :is(input, button, a).tt-fm-primary:where(:not(.unapi *, .main-content *)):hover:not(:disabled) {
   background: color-mix(in srgb, var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) 85%, var(--tt-text, #e6e6e6)) !important;
+  background-image: var(--tt-light-sheen) !important;
 }
 html.tt-forms-on.tt-tools-rbneutral #displaybox :is(input, button, a).tt-fm-primary:where(:not(.unapi *, .main-content *)):not(:disabled):not(:hover) {
-  background: var(--tt-fm-btn) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-fm-btn) !important; color: var(--tt-text, #e6e6e6) !important; box-shadow: none !important;
 }
-/* Apply stays disabled until something changes: then it is a plain grey badge, not a dim accent. */
+/* Apply stays disabled until something changes: then it keeps a faint wash with its words at 38%,
+   never a dim accent. */
 html.tt-forms-on #displaybox :is(input[type="button"], input[type="submit"], input[type="reset"], button:not([role="tab"]), a.button):is(:not([class*="tt-"]), .tt-fm-primary):where(:not(.unapi *, .main-content *)):disabled {
-  background: var(--tt-fm-btn) !important; color: var(--tt-text-dim, #8a8a8a) !important; opacity: 1 !important; cursor: not-allowed;
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
 }
 html.tt-forms-on #displaybox :is(input[type="button"], input[type="submit"], input[type="reset"], button:not([role="tab"]), a.button):is(:not([class*="tt-"]), .tt-fm-primary):where(:not(.unapi *, .main-content *)):focus-visible {
   box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; outline: none !important;
@@ -219,13 +222,14 @@ html.tt-forms-on #displaybox .tt-fm-seg { display: inline-flex; flex-wrap: wrap;
 html.tt-forms-on #displaybox .tt-fm-segbtn {
   display: inline-flex; align-items: center; height: var(--tt-md-h, 30px); box-sizing: border-box; padding: var(--tt-md-btnpad, 0 14px);
   border-radius: var(--tt-radius-pill); background: var(--tt-fm-btn); color: var(--tt-text, #e6e6e6);
-  font-size: var(--tt-md-fs); font-weight: 600; cursor: pointer; user-select: none; transition: background-color .12s, color .12s;
+  font-size: var(--tt-md-fs); font-weight: 600; cursor: pointer; user-select: none; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
-html.tt-forms-on #displaybox .tt-fm-segbtn:hover { background: color-mix(in srgb, var(--tt-fm-btn) 85%, var(--tt-text, #e6e6e6)); }
+html.tt-forms-on #displaybox .tt-fm-segbtn:hover { background: var(--tt-hover-raised); }
 html.tt-forms-on #displaybox .tt-fm-segbtn.tt-fm-segon {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+  background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo);
 }
-html.tt-forms-on #displaybox .tt-fm-segbtn.tt-fm-segoff { opacity: .45; cursor: not-allowed; }
+html.tt-forms-on #displaybox .tt-fm-segbtn.tt-fm-segoff { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: not-allowed; }
 html.tt-forms-on #displaybox .tt-fm-segbtn:focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
 
 /* unbalanced (/Settings/unbalanced) brings a label and field grid of its own; it takes the same

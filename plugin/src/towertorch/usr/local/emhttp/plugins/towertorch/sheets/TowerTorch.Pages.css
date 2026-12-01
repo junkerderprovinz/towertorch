@@ -27,7 +27,7 @@ html[data-tt-page="vmform"] #displaybox div.title {
 }
 html[data-tt-page="vmform"] #displaybox div.title i { color: inherit !important; }
 html[data-tt-page="vmform"] #displaybox .domain {
-  background: var(--tt-surface-2, #222222); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: 14px 18px;
+  background: var(--tt-surface-1); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: 14px 18px;
 }
 /* The labels keep Unraid's own arrangement, right-aligned in the first column beside their
    fields; they only take the secondary text colour. */
@@ -60,12 +60,13 @@ html[data-tt-page="vmform"] #vmform span.label {
   text-align: end; margin-inline: 16px 8px; color: var(--tt-text-chip, #cfcfcf);
 }
 html[data-tt-page="vmform"] #vmform :is(input[type="text"], input[type="url"], input[type="number"], input[type="password"], input:not([type]), textarea:not(.xml)) {
-  background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text, #e6e6e6) !important;
-  border: none !important; outline: none !important; box-shadow: none !important; border-radius: var(--tt-radius-control) !important;
+  background: var(--tt-field-rest) !important; color: var(--tt-text, #e6e6e6) !important;
+  border: none !important; outline: none !important; box-shadow: var(--tt-field-sink) !important; border-radius: var(--tt-radius-control) !important;
   padding: 0 10px; min-height: var(--tt-md-h); box-sizing: border-box;
 }
 html[data-tt-page="vmform"] #vmform textarea:not(.xml) { padding: 8px 10px; }
-html[data-tt-page="vmform"] #vmform :is(input, textarea):focus { background: color-mix(in srgb, var(--tt-surface-3, #2e2e2e) 85%, var(--tt-text, #e6e6e6)) !important; }
+html[data-tt-page="vmform"] #vmform :is(input, textarea):hover { background: var(--tt-field-hover) !important; }
+html[data-tt-page="vmform"] #vmform :is(input, textarea):focus { background: var(--tt-field-focus) !important; }
 html[data-tt-page="vmform"] #vmform input::placeholder { color: var(--tt-field-placeholder, #c6c6c6); }
 /* The CPU pinning grid: filled tiles without frames, and the pick a round selection mark that
    fills with the colour mode. */
@@ -85,14 +86,19 @@ html[data-tt-page="vmform"] #displaybox :is(input[type="button"], input[type="su
   border: none !important; outline: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important;
   height: var(--tt-md-h); padding: var(--tt-md-btnpad) !important; min-width: 0 !important; margin: 0 8px 0 0 !important;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
-  background-image: none !important; cursor: pointer; transition: background-color .12s, color .12s;
+  background-image: none !important; cursor: pointer; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html[data-tt-page="vmform"] #displaybox :is(input[type="button"], input[type="submit"]):hover:not(:disabled),
 html[data-tt-page="vmform"] #displaybox #btnSubmit:not(:disabled) {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
 }
+html[data-tt-page="vmform"] #displaybox #btnSubmit:not(:disabled) { background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important; }
 html[data-tt-page="vmform"] #displaybox #btnSubmit:hover:not(:disabled) {
   background: color-mix(in srgb, var(--tt-rbaccent, var(--tt-accent, #FCC419)) 85%, var(--tt-text, #e6e6e6)) !important;
+  background-image: var(--tt-light-sheen) !important;
+}
+html[data-tt-page="vmform"] #displaybox :is(input[type="button"], input[type="submit"]):disabled {
+  background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; opacity: 1 !important; cursor: not-allowed;
 }
 html[data-tt-page="vmform"] #displaybox :is(input[type="button"], input[type="submit"]):focus-visible { box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; }
 /* Unraid's tiny switch track becomes the TowerTorch toggle. */
@@ -100,12 +106,12 @@ html[data-tt-page="vmform"] #displaybox .switch-button-background {
   width: 36px !important; height: 20px !important; border: none !important; box-shadow: none !important;
   background: var(--tt-toggle-track-off, #3a3a3a) !important; border-radius: var(--tt-radius-pill) !important; vertical-align: middle;
 }
-html[data-tt-page="vmform"] #displaybox .switch-button-background.checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; }
+html[data-tt-page="vmform"] #displaybox .switch-button-background.checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo) !important; }
 html[data-tt-page="vmform"] #displaybox .switch-button-button {
-  width: 14px !important; height: 14px !important; top: 3px !important; border: none !important; box-shadow: none !important;
+  width: 14px !important; height: 14px !important; top: 3px !important; left: 3px !important; border: none !important; box-shadow: var(--tt-toggle-knob-shadow) !important;
   background: var(--tt-toggle-knob, #fff) !important; border-radius: var(--tt-radius-pill) !important;
 }
-html[data-tt-page="vmform"] #displaybox .switch-button-background.checked .switch-button-button { background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
+html[data-tt-page="vmform"] #displaybox .switch-button-background.checked .switch-button-button { left: 19px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
 html[data-tt-page="vmform"] #displaybox .switch-button-label { text-transform: none !important; letter-spacing: normal !important; font-size: var(--tt-text-subline); }
 /* The native checkboxes (USB and PCI devices) are switches, drawn on the input so the form still
    reads it. */
@@ -113,17 +119,17 @@ html[data-tt-page="vmform"] #vmform input[type="checkbox"]:not(.domain_vcpu):not
   -webkit-appearance: none; appearance: none; position: relative; flex: none; box-sizing: border-box;
   width: 36px; height: 20px; margin: 0 8px 0 0; vertical-align: middle; cursor: pointer;
   background: var(--tt-toggle-track-off, #3a3a3a); border: none !important; outline: none; border-radius: var(--tt-radius-pill);
-  transition: background var(--tt-motion-control-dur, 0s);
+  transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html[data-tt-page="vmform"] #vmform input[type="checkbox"]:not(.domain_vcpu):not([style*="none"])::before {
   content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
-  background: var(--tt-toggle-knob, #fff); border-radius: var(--tt-radius-pill); transition: left var(--tt-motion-control-dur, 0s);
+  background: var(--tt-toggle-knob, #fff); box-shadow: var(--tt-toggle-knob-shadow); border-radius: var(--tt-radius-pill); transition: left var(--tt-motion-shape-dur) var(--tt-motion-spring);
 }
-html[data-tt-page="vmform"] #vmform input[type="checkbox"]:not(.domain_vcpu):not([style*="none"]):checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); }
+html[data-tt-page="vmform"] #vmform input[type="checkbox"]:not(.domain_vcpu):not([style*="none"]):checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)); background-image: var(--tt-light-sheen-on); box-shadow: var(--tt-light-halo); }
 html[data-tt-page="vmform"] #vmform input[type="checkbox"]:not(.domain_vcpu):not([style*="none"]):checked::before { left: 19px; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
 html[data-tt-page="vmform"] #vmform :is(input, textarea):focus-visible { box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; }
 html[data-tt-page="vmform"] #displaybox blockquote.inline_help {
-  border: none !important; background: var(--tt-surface-3, #2e2e2e) !important; border-radius: var(--tt-radius-control) !important; color: var(--tt-text-chip, #cfcfcf) !important;
+  border: none !important; background: var(--tt-surface-2) !important; border-radius: var(--tt-radius-nested) !important; color: var(--tt-text-chip, #cfcfcf) !important;
 }
 /* At phone width the fixed table columns do not fit, so each label stands over its field,
    both at the start, and a field takes the width that is left. */
@@ -151,7 +157,7 @@ html[data-tt-page="vmtemplates"] #displaybox div.title {
 html[data-tt-page="vmtemplates"] #displaybox div.title i { color: inherit !important; }
 html[data-tt-page="vmtemplates"] #displaybox .tt-vmt-group {
   position: relative; display: flex; flex-wrap: wrap; gap: 6px; box-sizing: border-box; margin: 0 0 40px; padding: 24px 12px 12px;
-  background: var(--tt-surface-2, #222222); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
+  background: var(--tt-surface-1); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1);
 }
 html[data-tt-page="vmtemplates"] #displaybox .tt-vmt-bare { padding-top: 12px; }
 html[data-tt-page="vmtemplates"] #displaybox .tt-vmt-group > .vmheader {
@@ -165,12 +171,12 @@ html[data-tt-page="vmtemplates"] #displaybox .tt-vmt-group > .vmtemplate { width
 html[data-tt-page="vmtemplates"] #displaybox .vmtemplate > a {
   display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; width: 112px; height: 100%; padding: 10px 6px;
   border-radius: var(--tt-radius-card); color: var(--tt-text, #e6e6e6) !important; text-decoration: none !important; outline: none;
-  transition: background-color .12s;
+  transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html[data-tt-page="vmtemplates"] #displaybox .vmtemplate > a > span {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: var(--tt-logo-box, 78px); height: var(--tt-logo-box, 78px); border-radius: var(--tt-radius-control);
-  background: var(--tt-chip); transition: background-color .12s;
+  background: var(--tt-chip); transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html[data-tt-page="vmtemplates"] #displaybox .vmtemplate img { width: 48px; height: 48px; object-fit: contain; }
 html[data-tt-page="vmtemplates"] #displaybox .vmtemplate p { margin: 0; font-size: var(--tt-text-subline); line-height: 1.3; text-align: center; color: inherit; }
@@ -187,7 +193,7 @@ html[data-tt-page="vmtemplates"] #displaybox center > button {
   background: var(--tt-chip) !important; color: var(--tt-text, #e6e6e6) !important; background-image: none !important;
   border: none !important; outline: none !important; box-shadow: none !important; border-radius: var(--tt-radius-pill) !important;
   font-size: var(--tt-md-fs) !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important;
-  cursor: pointer; transition: background-color .12s, color .12s;
+  cursor: pointer; transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html[data-tt-page="vmtemplates"] #displaybox center > button:hover { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important; }
 html[data-tt-page="vmtemplates"] #displaybox center > button:focus-visible { box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; }
@@ -254,7 +260,7 @@ html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-header * { co
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-header::before { border-top-color: currentColor !important; border-bottom-color: currentColor !important; }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox :is(.category, .category-content) { border: none !important; box-shadow: none !important; background: none !important; }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts {
-  background: var(--tt-surface-2, #222222) !important; border: none !important; border-radius: var(--tt-radius-card); padding: 18px 12px 8px; box-shadow: var(--tt-elev-1);
+  background: var(--tt-surface-1) !important; border: none !important; border-radius: var(--tt-radius-card); padding: 18px 12px 8px; box-shadow: var(--tt-elev-1);
 }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts :is(tr, td) {
   border: none !important; box-shadow: none !important; background: none !important; background-image: none !important;
@@ -267,7 +273,7 @@ html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts b > s
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts :is(i.warning, .ca_nameEdit) { color: var(--tt-text-dim, #8a8a8a) !important; }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .ca_descEdit { color: var(--tt-text-dim, #8a8a8a); font-size: var(--tt-text-subline); }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts input:is([onclick^="runScript"], [onclick^="backgroundScript"]) {
-  opacity: 0; transition: opacity var(--tt-motion-control-dur, 0s);
+  opacity: 0; transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts tr:is(:hover, :focus-within) input:is([onclick^="runScript"], [onclick^="backgroundScript"]) { opacity: 1; }
 @media (hover: none) {
@@ -275,8 +281,10 @@ html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts tr:is
 }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox :is(input[type="button"], input[type="submit"]) { text-transform: none !important; letter-spacing: normal !important; }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input {
-  background: var(--tt-surface-3, #2e2e2e) !important; border: none !important; border-radius: var(--tt-radius-control) !important; color: var(--tt-text, #e6e6e6) !important;
+  background: var(--tt-field-rest) !important; border: none !important; box-shadow: var(--tt-field-sink) !important; border-radius: var(--tt-radius-control) !important; color: var(--tt-text, #e6e6e6) !important;
 }
+html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input:hover { background: var(--tt-field-hover) !important; }
+html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input:focus { background: var(--tt-field-focus) !important; }
 /* The list view: the plugin pins every cell to a fixed width, the name and description to 300px,
    and leaves the rest of a wide screen empty. Each row becomes a grid whose first column takes the
    free width, the controls keep fixed columns so they line up from row to row, and a hairline
@@ -316,13 +324,14 @@ html.tt-tools-on[data-tt-page="userscripts"] #displaybox .ca_descEdit { display:
 html.tt-tools-on[data-tt-page="acp"] #displaybox [class^="acp-"]:is([class*="card"], [class*="panel"], [class*="toolbar"], [class*="state"]) {
   border: none !important; outline: none !important; box-shadow: none !important;
 }
-html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-card { background: var(--tt-surface-2, #222222) !important; border-radius: var(--tt-radius-card) !important; }
-html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-card.is-selected { background: var(--tt-surface-3, #2e2e2e) !important; }
+html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-card { background: var(--tt-surface-1) !important; border-radius: var(--tt-radius-card) !important; }
+html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-card.is-selected { background: var(--tt-surface-3) !important; }
 html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-icon { background: var(--tt-chip) !important; color: var(--tt-text-chip, #cfcfcf) !important; border: none !important; }
 html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-summary-label { color: var(--tt-text-dim, #8a8a8a) !important; }
 html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-button {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
-  border: none !important; border-radius: var(--tt-radius-pill) !important; box-shadow: none !important; text-transform: none !important; letter-spacing: normal !important;
+  border: none !important; border-radius: var(--tt-radius-pill) !important; text-transform: none !important; letter-spacing: normal !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-button * { color: inherit !important; }
 html.tt-tools-on[data-tt-page="acp"] #displaybox .acp-title {
@@ -342,7 +351,7 @@ html.tt-tools-on[data-tt-page="nvidia"] #displaybox :is(b[style*="color"], font[
 html.tt-tools-on[data-tt-page="nvidia"] #displaybox h1:has(span) { display: none; }
 html.tt-tools-on[data-tt-page="nvidia"] #displaybox div[style*="width: 47%"] {
   min-width: 0 !important; flex: 1 1 460px; box-sizing: border-box;
-  background: var(--tt-surface-2, #222222); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: 18px 20px;
+  background: var(--tt-surface-1); border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: 18px 20px;
 }
 html.tt-tools-on[data-tt-page="nvidia"] #displaybox font[size="+1"] {
   display: inline-flex; align-items: center; min-height: var(--tt-sec-h); padding: var(--tt-sec-pad); box-sizing: border-box;
@@ -352,8 +361,8 @@ html.tt-tools-on[data-tt-page="nvidia"] #displaybox font[size="+1"] {
 html.tt-tools-on[data-tt-page="nvidia"] #displaybox :is(div[style*="width: 47%"] > p:not(:has(input, b, font)), div[style*="width: 47%"] li) {
   color: var(--tt-text-dim, #8a8a8a); font-size: var(--tt-text-subline);
 }
-/* the card sits on the surface the radio buttons use, so they step up one */
-html.tt-tools-on[data-tt-page="nvidia"] #displaybox input[type="radio"]:not(:checked) { background: var(--tt-surface-3, #2e2e2e); }
+/* the radio buttons rest on the raised step, so they stand off the card */
+html.tt-tools-on[data-tt-page="nvidia"] #displaybox input[type="radio"]:not(:checked) { background: var(--tt-surface-3); }
 html.tt-tools-on[data-tt-page="nvidia"] #displaybox code { background: var(--tt-chip); border-radius: calc(var(--tt-radius-control) / 2); padding: 0 4px; }
 
 /* System log (/Tools/Syslog): the filter chips and the marked lines kept light pastel fills on the
@@ -380,20 +389,20 @@ html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type=
   background: var(--tt-toggle-track-off, #3a3a3a) !important; border: none !important; border-radius: var(--tt-radius-pill) !important;
 }
 html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"]::after {
-  content: "" !important; position: absolute; top: 2px !important; left: 2px !important; width: 12px !important; height: 12px !important;
-  border: none !important; transform: none !important; background: var(--tt-toggle-knob, #fff); border-radius: var(--tt-radius-pill);
+  content: "" !important; position: absolute; top: 3px !important; left: 3px !important; width: 10px !important; height: 10px !important;
+  border: none !important; transform: none !important; background: var(--tt-toggle-knob, #fff); box-shadow: var(--tt-toggle-knob-shadow); border-radius: var(--tt-radius-pill);
 }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"]:checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; }
-html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"]:checked::after { left: 16px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"]:checked { background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; background-image: var(--tt-light-sheen-on) !important; box-shadow: var(--tt-light-halo); }
+html.tt-tools-on[data-tt-page="syslog"] #displaybox .syslog-controls input[type="checkbox"]:checked::after { left: 17px !important; background: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)); }
 
 /* The Vue tool pages (OS downgrade, licence, OS update): Unraid's Tailwind cards carry a brown
    frame and an orange hover glow, a light grey button, an orange-ringed link button, a green
    heading and a button the width of the card. They become TowerTorch cards and buttons. */
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is([class*="group/card"], [class*="rounded-lg"][class*="border"]) {
   border: none !important; box-shadow: none !important; outline: none !important;
-  background: var(--tt-surface-2, #222222) !important; border-radius: var(--tt-radius-card) !important;
+  background: var(--tt-surface-1) !important; border-radius: var(--tt-radius-card) !important;
 }
-html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="rounded-lg"][class*="border"] { background: var(--tt-surface-3, #2e2e2e) !important; }
+html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="rounded-lg"][class*="border"] { background: var(--tt-surface-2) !important; border-radius: var(--tt-radius-nested) !important; }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi [class*="from-unraid-red"] { display: none !important; }
 /* Unraid's button component draws as a span, a or button with a 2px frame. The one with the
    gradient layer is the page's main action and takes the colour mode; the rest are neutral. */
@@ -404,6 +413,7 @@ html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[cla
 }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[class*="border-2"]:has(> .from-unraid-red) {
   background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
+  background-image: var(--tt-light-sheen) !important; box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important;
 }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[class*="border-2"] * { color: inherit !important; }
 html.tt-tools-on[data-tt-page="vue"] #displaybox .unapi :is(button, a, span)[class*="border-2"]:hover { box-shadow: inset 0 0 0 100vmax var(--tt-hover-wash) !important; }
@@ -421,7 +431,7 @@ html.tt-popups-on[data-tt-page="apps"] .upgrade_notice:not(.alert) {
   position: fixed !important; inset: auto 18px 18px auto !important; transform: none !important; z-index: 100000;
   width: auto !important; max-width: min(88vw, 460px) !important; height: auto !important; box-sizing: border-box;
   padding: 10px 16px !important; margin: 0 !important; text-align: start !important;
-  background: #0f0f0f !important; color: #e8e8e8 !important; font-size: var(--tt-text-subline) !important; line-height: 1.35;
+  background: var(--tt-surface-window) !important; color: var(--tt-text) !important; font-size: var(--tt-text-subline) !important; line-height: 1.35;
   border: none !important; border-radius: var(--tt-radius-card) !important; box-shadow: var(--tt-elev-2) !important;
 }
 html.tt-popups-on[data-tt-page="apps"] .upgrade_notice:not(.alert) :is(i.fa-warning, i.fa-exclamation-triangle) { display: none; }
