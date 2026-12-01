@@ -4,15 +4,12 @@
 const fs = require('fs');
 const path = require('path');
 const { DIR, candidates, withUnraid, tokens, resolve } = require('./cascade');
+const { contrast } = require('./colour');
 const plugins = fs.readFileSync(path.join(DIR, 'scripts/plugins.js'), 'utf8');
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
-const lum = (hex) => {
-  const n = parseInt(hex.replace('#', ''), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-};
-const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const ratio = (fg, bg) => contrast(fg, bg);
 
 const page = withUnraid('docker');
 const ink = (html, light) => { const w = candidates(page, { tag: 'div', classes: ['tt-desc'], html }, 'color').pop(); return w && resolve(w.value, tokens(light)); };

@@ -23,32 +23,34 @@ const ROW = '.tt-enh #docker_list tr:is(.sortable, .folder-element):where(:not(.
 const HOVER = 'html.tt-shares-rbneutral.tt-docker-on .tt-enh #docker_list tr:is(.sortable, .folder-element):where(:not(.folder)):hover td.updatecolumn .sl-chip';
 const STATES = { low: '--tt-ok', mid: '--tt-warn', high: '--tt-err', crit: '--tt-err', info: '--tt-info' };
 
+// A state chip is its state's wash under the state's ink. The info blue has no wash of its own and
+// stays a fill under its ink.
 console.log('\nEvery coloured ShipLog chip state has a colour at rest and on the reactive row hover');
 for (const [cls, token] of Object.entries(STATES)) {
   const base = ruleBody(css, `${ROW}:has(.sl-${cls})`);
   const hover = ruleBody(css, `${HOVER}:has(.sl-${cls})`);
-  ok(`sl-${cls}: the plain-mode rule reads var(${token}`, (base || '').includes(`var(${token},`), base);
-  ok(`sl-${cls}: the reactive hover rule reads var(${token}`, (hover || '').includes(`var(${token},`), hover);
+  const reads = (body) => (cls === 'info' ? (body || '').includes(`var(${token},`) : (body || '').includes(`var(${token}-wash)`) && (body || '').includes(`var(${token}-ink)`));
+  const what = cls === 'info' ? `var(${token}` : `the ${token.slice(5)} wash and ink`;
+  ok(`sl-${cls}: the plain-mode rule reads ${what}`, reads(base), base);
+  ok(`sl-${cls}: the reactive hover rule reads ${what}`, reads(hover), hover);
 }
 
-// The grey chip's white ink is !important, so a state rule that sets only its fill keeps
-// that white on a pastel green or pink. Resolved across every sheet the Docker page loads,
-// in both theme families, each state has to read at 4.5:1.
+// The grey chip's ink is !important, so a state rule that sets only its fill keeps the grey
+// words on a green or pink wash. Resolved across every sheet the Docker page loads, in both
+// theme families, each state has to read at 4.5:1, the wash laid over the page it stands on.
 console.log('\nEvery chip state reads, with the cascade resolved and the tokens filled in');
 {
   const { candidates, tokens, resolve } = require('./cascade');
-  const lum = (hex) => { const n = parseInt(hex.slice(1), 16); const l = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * l(n >> 16 & 255) + 0.7152 * l(n >> 8 & 255) + 0.0722 * l(n & 255); };
-  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const six = (h) => (/^#[0-9a-f]{3}$/i.test(h) ? '#' + h.slice(1).split('').map((c) => c + c).join('') : h);
+  const { contrast } = require('./colour');
   const MODES = { plain: { html: ['tt-docker-on'], hover: false }, 'reactive row hover': { html: ['tt-docker-on', 'tt-shares-rbneutral'], hover: true } };
   for (const [theme, light] of [['dark', false], ['light', true]]) {
-    const map = tokens(light);
+    const map = tokens(light), page = resolve('var(--tt-surface-base)', map);
     for (const [mode, m] of Object.entries(MODES)) for (const cls of Object.keys(STATES)) {
       const el = { tag: 'span', classes: ['sl-chip'], attrs: { class: 'sl-chip' }, states: { hover: m.hover }, html: m.html.concat(light ? ['Theme--white'] : []), has: ['.sl-' + cls] };
       const win = (prop) => { const c = candidates('docker', el, prop); return c[c.length - 1]; };
       const bg = win('background'), fg = win('color');
-      const b = bg && six(resolve(bg.value, map)), f = fg && six(resolve(fg.value, map));
-      const r = b && f && /^#[0-9a-f]{6}$/i.test(b) && /^#[0-9a-f]{6}$/i.test(f) ? ratio(b, f) : 0;
+      const b = bg && resolve(bg.value, map), f = fg && resolve(fg.value, map);
+      const r = b && f ? contrast(f, b, page) : 0;
       ok(`${theme}, ${mode}: sl-${cls} reads at 4.5:1`, r >= 4.5, `${f} on ${b} = ${r.toFixed(2)}:1 (${fg && fg.selector.slice(-40)})`);
     }
   }
@@ -57,7 +59,7 @@ console.log('\nEvery chip state reads, with the cascade resolved and the tokens 
 console.log('\nThe up-to-date chip stays the neutral grey the pinned one is told apart from');
 {
   ok('sl-ok has no colour rule of its own', ruleBody(css, `${ROW}:has(.sl-ok)`) == null);
-  ok('the plain chip rests on #4a4a4a', /background:\s*#4a4a4a/.test(ruleBody(css, ROW) || ''));
+  ok('the plain chip rests on the neutral wash under the neutral ink', /background:\s*var\(--tt-neutral-wash\)/.test(ruleBody(css, ROW) || '') && /color:\s*var\(--tt-neutral-ink\)/.test(ruleBody(css, ROW) || ''), ruleBody(css, ROW));
 }
 
 console.log('\n--tt-info resolves to a colour on <html>');
