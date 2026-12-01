@@ -16,7 +16,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
 
 console.log('\nThe status shows as a pill');
-ok('an up-to-date plugin wears the ok wash or the colour mode', /if \(\/up\.to\.date[^\n]*\{ pill\(stEl, stNative \? "var\(--tt-ok-wash\)" : palC, stNative \? "var\(--tt-ok-ink\)" : palT/.test(js));
+ok('an up-to-date plugin wears the ok wash or the colour mode', /if \(\/up\.to\.date[^\n]*\) \{? ?pill\(stEl, stNative \? "var\(--tt-ok-wash\)" : palC, stNative \? "var\(--tt-ok-ink\)" : palT/.test(js));
 ok('and nothing hides it', !/tt-plug-ok/.test(js + css));
 ok('an update still shows as its pill', /else if \(\/update\|aktualis\|install\/\.test\(t2\)[^\n]*pill\(stEl/.test(js));
 

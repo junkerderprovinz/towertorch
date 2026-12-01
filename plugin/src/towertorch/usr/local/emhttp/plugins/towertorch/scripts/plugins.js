@@ -305,6 +305,36 @@
     var m = /^#?([0-9a-f]{6})$/i.exec(accentHex || "");
     return ensureFlatFilter(hostId, filtId, m ? idealText("#" + m[1]) : "");
   }
+  // Column 5, the status, as a badge whatever Unraid writes there. Up to date is the ok state and a
+  // waiting update the warning, or both the colour mode's fill without native state colours. An
+  // unknown state or a check that is due is the neutral grey. The update check rewrites the cell,
+  // so this runs on every mutation.
+  function paintStatus(sid) {
+    var stNative = ls("tt.statenative") === "1";
+    var pRs = getComputedStyle(document.documentElement);
+    var palC = (pRs.getPropertyValue("--tt-rbaccent") || "").trim() || (pRs.getPropertyValue("--tt-accent") || "").trim() || "#FCC419";
+    var palT = (pRs.getPropertyValue("--tt-rbaccent-text") || "").trim() || (pRs.getPropertyValue("--tt-accent-text") || "").trim() || "#161616";
+    var upA = sid.querySelector("a:not([data-ttp]), input[type=button]:not([data-ttp])");
+    if (upA && /update|aktualis/i.test(upA.textContent || upA.value || "")) {
+      upA.setAttribute(MARK, "1"); pill(upA, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT);
+      upA.style.setProperty("cursor", "pointer", "important");
+      upA.style.setProperty("font-weight", "600", "important");
+      // Unraid names the update ("Aktualisierung"), and the badge runs it.
+      if (upA.value) upA.value = LANG === "de" ? "Aktualisieren" : "Update";
+    }
+    var stEl = sid.querySelector("span, a");
+    if (!stEl && sid.textContent.trim() && !/checking|prüf/i.test(sid.textContent)) {
+      stEl = el("span", null); while (sid.firstChild) stEl.appendChild(sid.firstChild); sid.appendChild(stEl);
+    }
+    if (stEl && !stEl.getAttribute(MARK)) {
+      var t2 = sid.textContent.toLowerCase();
+      if (/up.to.date|aktuell|neue?sten stand|current/.test(t2)) pill(stEl, stNative ? "var(--tt-ok-wash)" : palC, stNative ? "var(--tt-ok-ink)" : palT);
+      else if (/update|aktualis|install/.test(t2) && !/checking|prüf/.test(t2)) pill(stEl, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT);
+      else pill(stEl, "var(--tt-neutral-wash)", "var(--tt-neutral-ink)");
+      stEl.setAttribute(MARK, "1");
+    }
+    var lnk = sid.querySelector("a"); if (lnk) lnk.style.setProperty("color", "inherit", "important");
+  }
   function pill(node, bg, tx) {
     // the sm size from TowerTorch.Tokens.css, like every other small badge
     node.style.setProperty("font-size", "var(--tt-sm-fs)", "important");
@@ -531,30 +561,7 @@
         col.appendChild(ib);
       }
     }
-    // Column 5 (sid): the status badge. The update check rewrites the cell, so this runs on every
-    // mutation. With native state colours on it is green (up to date) or orange (update);
-    // otherwise it follows the colour mode.
-    var sid = tds[4];
-    var stNative = ls("tt.statenative") === "1";
-    var pRs = getComputedStyle(document.documentElement);
-    var palC = (pRs.getPropertyValue("--tt-rbaccent") || "").trim() || (pRs.getPropertyValue("--tt-accent") || "").trim() || "#FCC419";
-    var palT = (pRs.getPropertyValue("--tt-rbaccent-text") || "").trim() || (pRs.getPropertyValue("--tt-accent-text") || "").trim() || "#161616";
-    var upA = sid.querySelector("a:not([data-ttp]), input[type=button]:not([data-ttp])");
-    if (upA && /update|aktualis/i.test(upA.textContent || upA.value || "")) {
-      upA.setAttribute(MARK, "1"); pill(upA, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT);
-      upA.style.setProperty("cursor", "pointer", "important");
-      upA.style.setProperty("font-weight", "600", "important");
-    }
-    var stEl = sid.querySelector("span, a");
-    if (!stEl && sid.textContent.trim() && !/checking|prüf/i.test(sid.textContent)) {
-      stEl = el("span", null); while (sid.firstChild) stEl.appendChild(sid.firstChild); sid.appendChild(stEl);
-    }
-    if (stEl && !stEl.getAttribute(MARK)) {
-      var t2 = sid.textContent.toLowerCase();
-      if (/up.to.date|aktuell|neue?sten stand|current/.test(t2)) { pill(stEl, stNative ? "var(--tt-ok-wash)" : palC, stNative ? "var(--tt-ok-ink)" : palT); stEl.setAttribute(MARK, "1"); }
-      else if (/update|aktualis|install/.test(t2) && !/checking|prüf/.test(t2)) { pill(stEl, stNative ? "var(--tt-warn-wash)" : palC, stNative ? "var(--tt-warn-ink)" : palT); stEl.setAttribute(MARK, "1"); }
-    }
-    var lnk = sid.querySelector("a"); if (lnk) lnk.style.setProperty("color", "inherit", "important");
+    paintStatus(tds[4]);
     // Column 6: the remove control, the same delete control as on the Shares detail page. The
     // confirm checkbox stays a separate sibling (.tt-cb-del) and the button is the delete badge
     // (.tt-b-del); both classes live in styles/docker.css.
@@ -641,7 +648,7 @@
       : !cur ? (n === 1 ? (de ? "Das Plugin ist noch nicht geprüft." : "The plugin has not been checked yet.") : (de ? "Noch ist keins der " + n + " Plugins geprüft." : "None of the " + n + " plugins has been checked yet."))
       : de ? cur + " von " + n + " Plugins " + (cur === 1 ? "ist" : "sind") + " aktuell." : cur + " of " + n + " plugins " + (cur === 1 ? "is" : "are") + " up to date.";
     var needs = up ? [{ key: "update", count: up, tone: "warn", label: up === 1 ? (de ? "Update bereit" : "update ready") : (de ? "Updates bereit" : "updates ready"),
-      action: de ? "Alle aktualisieren" : "Update all", glyph: "Update", disabled: !canUpdate }] : [];
+      action: de ? "Alle aktualisieren" : "Update all", glyph: "Sync", disabled: !canUpdate }] : [];
     return { tone: needs.length ? "warn" : "ok", title: title, needs: needs };
   }
   // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count

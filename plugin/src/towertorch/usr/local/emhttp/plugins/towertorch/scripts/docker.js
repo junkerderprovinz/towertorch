@@ -1993,7 +1993,7 @@
     }
     need("restart", sick, "fail", de ? "Container meldet unhealthy" : "container reports unhealthy", de ? "Container melden unhealthy" : "containers report unhealthy", de ? "Neu starten" : "Restart", "Retry");
     need("start", halted, "warn", de ? "Container mit Autostart ist gestoppt" : "container set to autostart is stopped", de ? "Container mit Autostart sind gestoppt" : "containers set to autostart are stopped", de ? "Starten" : "Start", "Play");
-    need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", de ? "Alle aktualisieren" : "Update all", "Update", !canUpdate);
+    need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", de ? "Alle aktualisieren" : "Update all", "Sync", !canUpdate);
     return { tone: sick.length ? "fail" : needs.length ? "warn" : "ok", title: title, needs: needs };
   }
   // Every container the engine knows, the ones a folder of FolderView Plus keeps in its own row too.
