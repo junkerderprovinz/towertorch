@@ -696,34 +696,28 @@
     if (!view.needs.length) return box;
     var list = el("ul", "tt-sum-needs");
     view.needs.forEach(function (need) {
-      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count)), btn = el("button", "tt-btn tt-sum-btn");
+      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count));
       count.setAttribute("data-tone", need.tone);
+      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label));
+      // The whole row leads there. Its button is its stop for the keyboard, and a bare need leaves
+      // that to a button the bar already has.
+      li.addEventListener("click", function () { if (!need.disabled) run(need); });
+      if (need.bare) { list.appendChild(li); return; }
+      var btn = el("button", "tt-btn tt-sum-btn");
       btn.type = "button"; btn.disabled = need.disabled;
       if (T.labelled) T.labelled(btn, need.glyph, need.action); else btn.textContent = need.action;
-      // The whole row leads there, and the button is its stop for the keyboard.
-      li.addEventListener("click", function () { if (!need.disabled) run(need); });
-      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label)); li.appendChild(btn);
+      li.appendChild(btn);
       list.appendChild(li);
     });
     box.appendChild(list);
     return box;
   }
-  // In a bar the waiting updates are counted at the bar's own update-all button, so the summary
-  // leaves that need out.
+  // In a bar the waiting updates keep their count and words beside the sentence, and the bar's own
+  // update-all button stands for them, so that need brings no button.
   function barView(view) {
-    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.filter(function (n) { return n.key !== "update"; }) };
-  }
-  // The number of waiting updates as a badge in front of the update-all button, with the words
-  // for a screen reader, gone with the last update.
-  function barCount(btn, view) {
-    var need = view ? view.needs.filter(function (n) { return n.key === "update"; })[0] : null;
-    var c = document.getElementById("tt-sum-upd");
-    if (!btn || !need) { if (c) c.remove(); return; }
-    if (!c) { c = el("span", "tt-sum-count tt-bar-count"); c.id = "tt-sum-upd"; }
-    c.setAttribute("data-tone", need.tone);
-    c.textContent = String(need.count);
-    c.appendChild(el("span", "tt-sum-sr", " " + need.label));
-    if (c.nextSibling !== btn) btn.parentNode.insertBefore(c, btn);
+    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.map(function (n) {
+      return n.key !== "update" ? n : { key: n.key, count: n.count, names: n.names, tone: n.tone, label: n.label, action: n.action, glyph: n.glyph, disabled: n.disabled, bare: true };
+    }) };
   }
   // The summary leads the bar with Unraid's check and update-all buttons, the same as on the Docker
   // tab, read from Unraid's status column, and is drawn again only when what it says changed, so a
@@ -731,18 +725,16 @@
   function plugSyncSummary() {
     var tb = document.getElementById("plugin_table"), list = document.getElementById("plugin_list"), old = document.getElementById("tt-plug-sum");
     var host = document.getElementById("tt-plugbtns"), ua = document.querySelector("#updateall input");
-    if (!tb || !list || !host) { if (old) old.remove(); barCount(null); return; }
+    if (!tb || !list || !host) { if (old) old.remove(); return; }
     var rows = Array.prototype.filter.call(list.children, function (tr) { return tr.children.length >= 6; }).map(function (tr) {
       var sid = tr.children[4], update = !!sid.querySelector("input.update:not(:disabled)");
       return { update: update, current: !update && !!sid.querySelector(".green-text, .fa-check") };
     });
     var view = plugSummaryView(rows, !!ua && !ua.disabled);
-    // The count stands beside Unraid's wrapper span rather than in it, so it shares the bar's line.
-    barCount(document.getElementById("updateall") || ua, view);
     if (!view) { if (old) old.remove(); return; }
     var sig = JSON.stringify(view);
     if (old && old.dataset.ttSig === sig && old.parentNode === host) return;
-    var box = summaryBox(barView(view), function () {});
+    var box = summaryBox(barView(view), function () { var b = document.querySelector("#updateall input"); if (b && !b.disabled) b.click(); });
     box.id = "tt-plug-sum"; box.dataset.ttSig = sig;
     if (old) old.remove();
     host.insertBefore(box, host.firstChild);

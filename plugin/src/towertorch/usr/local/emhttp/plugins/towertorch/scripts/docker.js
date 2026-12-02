@@ -2060,34 +2060,28 @@
     if (!view.needs.length) return box;
     var list = el("ul", "tt-sum-needs");
     view.needs.forEach(function (need) {
-      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count)), btn = el("button", "tt-btn tt-sum-btn");
+      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count));
       count.setAttribute("data-tone", need.tone);
+      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label));
+      // The whole row leads there. Its button is its stop for the keyboard, and a bare need leaves
+      // that to a button the bar already has.
+      li.addEventListener("click", function () { if (!need.disabled) run(need); });
+      if (need.bare) { list.appendChild(li); return; }
+      var btn = el("button", "tt-btn tt-sum-btn");
       btn.type = "button"; btn.disabled = need.disabled;
       if (T.labelled) T.labelled(btn, need.glyph, need.action); else btn.textContent = need.action;
-      // The whole row leads there, and the button is its stop for the keyboard.
-      li.addEventListener("click", function () { if (!need.disabled) run(need); });
-      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label)); li.appendChild(btn);
+      li.appendChild(btn);
       list.appendChild(li);
     });
     box.appendChild(list);
     return box;
   }
-  // In a bar the waiting updates are counted at the bar's own update-all button, so the summary
-  // leaves that need out.
+  // In a bar the waiting updates keep their count and words beside the sentence, and the bar's own
+  // update-all button stands for them, so that need brings no button.
   function barView(view) {
-    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.filter(function (n) { return n.key !== "update"; }) };
-  }
-  // The number of waiting updates as a badge in front of the update-all button, with the words
-  // for a screen reader, gone with the last update.
-  function barCount(btn, view) {
-    var need = view ? view.needs.filter(function (n) { return n.key === "update"; })[0] : null;
-    var c = document.getElementById("tt-sum-upd");
-    if (!btn || !need) { if (c) c.remove(); return; }
-    if (!c) { c = el("span", "tt-sum-count tt-bar-count"); c.id = "tt-sum-upd"; }
-    c.setAttribute("data-tone", need.tone);
-    c.textContent = String(need.count);
-    c.appendChild(el("span", "tt-sum-sr", " " + need.label));
-    if (c.nextSibling !== btn) btn.parentNode.insertBefore(c, btn);
+    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.map(function (n) {
+      return n.key !== "update" ? n : { key: n.key, count: n.count, names: n.names, tone: n.tone, label: n.label, action: n.action, glyph: n.glyph, disabled: n.disabled, bare: true };
+    }) };
   }
   function runNeed(need) {
     if (need.key !== "update") { runBulkAction(need.names, need.key); return; }
@@ -2100,9 +2094,8 @@
     try {
       var old = document.getElementById("tt-docker-sum"), tb = nativeTable();
       var jsa = document.querySelector("div.js-actions"), upd = jsa && barNative(jsa, "updateAll");
-      if (dead || !themingOn() || !tb || !jsa) { if (old) old.remove(); barCount(null); return; }
+      if (dead || !themingOn() || !tb || !jsa) { if (old) old.remove(); return; }
       var view = summaryView(summaryRows(), !!upd && !upd.disabled);
-      barCount(upd, view);
       if (!view) { if (old) old.remove(); return; }
       var sig = JSON.stringify(view);
       if (old && old.dataset.ttSig === sig) return;
@@ -4738,7 +4731,7 @@
       removeEnhanceClasses();
       clearRowBadges();
       try { var rs = document.documentElement.style; ["--tt-icon-color", "--tt-icon-strength", "--tt-accent", "--tt-density"].forEach(function (p) { rs.removeProperty(p); }); } catch (e) {}
-      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names, #tt-docker-sum, #tt-sum-upd")).forEach(function (n) { n.remove(); });
+      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names, #tt-docker-sum")).forEach(function (n) { n.remove(); });
       if (ttBulkBarEl) { ttBulkBarEl.remove(); ttBulkBarEl = null; } ttBulkSel = {};
       document.documentElement.classList.remove("tt-bulk-picked");
       hideNative(false);
