@@ -34,7 +34,7 @@ html.tt-on-plugins #plugin_list .sl-chiprow { margin-top: 5px; }
 html.tt-on-plugins #tt-plugbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; }
 @media (min-width: 768px) {
   html.tt-on-plugins #tt-plugbtns.tt-dock {
-    position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto; margin: 0 !important; padding: 3px 88px 3px 16px;
+    position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto; min-height: 40px; margin: 0 !important; padding: 8px 88px 8px 16px;
     background: var(--footer-background-color, var(--mild-background-color, #1c1c1c));
   }
   html.tt-on-plugins #displaybox:has(> #tt-plugbtns.tt-dock) { padding-bottom: calc(var(--tt-footer-h, 0px) + var(--tt-actbar-h, 40px) + 12px) !important; }
@@ -58,9 +58,9 @@ html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card):is(:hover, :focus-within
 html.tt-on-plugins .tt-plugicm:hover { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
 @media (hover: none) { html.tt-on-plugins .tt-plugicm { opacity: 1; } }
 
-/* The view switch leads the buttons plugins.js pins to the right end of the tab bar, like the
-   switch on /Main and /Shares. */
-html.tt-on-plugins.tt-plt-on #tt-plugbtns > .tt-plt-vsw { display: inline-flex; align-items: center; }
+/* The view switch stands in the holder plugins.js pins to the right end of the tab bar, like the
+   switch on /Main, /Shares and the Docker tab. */
+html.tt-on-plugins.tt-plt-on #tt-plugtop > .tt-plt-vsw { display: inline-flex; align-items: center; }
 html.tt-on-plugins.tt-plt-on .tt-plt-seg { display: inline-flex; gap: 3px; padding: 3px; background: var(--tt-surface-base, #161616); border-radius: var(--tt-radius-pill); }
 html.tt-on-plugins.tt-plt-on .tt-plt-seg .tt-seg-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border: 0; border-radius: var(--tt-radius-pill);

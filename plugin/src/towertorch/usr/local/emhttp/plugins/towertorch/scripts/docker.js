@@ -1605,7 +1605,43 @@
       window.addEventListener("resize", function () { try { syncFooterDock(); } catch (e) {} });
     }
   }
-  // The Basic/Advanced view toggle in the floating action bar. It writes Unraid's own cookie and
+  // The view switch, the basic or advanced toggle and the gear stand at the top right of the list,
+  // where the Plugins tab keeps its view switch, and the bar at the page foot keeps the summary and
+  // the actions.
+  function topHolder() {
+    var tb = nativeTable();
+    if (!tb || !tb.parentNode) return null;
+    var top = document.getElementById("tt-docktop");
+    if (!top) { top = el("div", "tt-docktop"); top.id = "tt-docktop"; top.setAttribute(MARK, "1"); }
+    var before = gridHolder && gridHolder.parentNode === tb.parentNode ? gridHolder : tb;
+    if (top.parentNode !== tb.parentNode || top.nextSibling !== before) tb.parentNode.insertBefore(top, before);
+    viewSwitch(top);
+    return top;
+  }
+  // List, grid and, once the organizer is there, folder, the same switch as on the Plugins tab.
+  function viewSwitch(top) {
+    var sw = top.querySelector(":scope > .tt-plt-vsw");
+    if (!ttViewsOn()) { if (sw) sw.remove(); return; }
+    var views = [["list", t("list"), "ViewList"], ["grid", t("grid"), "ViewGrid"]];
+    if (ttOrgAvailable) views.push(["folder", LANG === "de" ? "Ordner" : "Folder", "Folder"]);
+    var key = views.map(function (v) { return v[0]; }).join() + ":" + mode;
+    if (sw && sw.dataset.ttKey === key) return;
+    if (sw) sw.remove();
+    sw = el("span", "tt-plt-vsw"); sw.dataset.ttKey = key;
+    var seg = el("span", "tt-plt-seg");
+    seg.setAttribute("role", "group"); seg.setAttribute("aria-label", t("view"));
+    views.forEach(function (v) {
+      var b = el("span", "tt-seg-btn");
+      ttLabelled(b, v[2], v[1]);
+      b.setAttribute("aria-pressed", mode === v[0] ? "true" : "false");
+      if (window.TTTheme && window.TTTheme.pressable) window.TTTheme.pressable(b); else { b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); }
+      b.addEventListener("click", function () { setMode(v[0]); });
+      seg.appendChild(b);
+    });
+    sw.appendChild(seg);
+    top.insertBefore(sw, top.firstChild);
+  }
+  // The Basic/Advanced view toggle at the top right of the list. It writes Unraid's own cookie and
   // calls loadlist() directly, since triggering the hidden checkbox does nothing.
   function ensureBarToggle(bar) {
     function advWord(on) { return on ? (LANG === "de" ? "Erweiterte Ansicht" : "Advanced view") : (LANG === "de" ? "Einfache Ansicht" : "Basic view"); }
@@ -1701,13 +1737,12 @@
       var oldAm = document.querySelector(".tt-advmini"); if (oldAm) oldAm.remove();
       var jsa = document.querySelector("div.js-actions");
       if (jsa) {
-        // The gear menu is the one home of the list, grid and folder switch, so the list view needs
-        // a gear as much as the card and folder views do. It sits beside the view switch in the
-        // docked bar: a column header scrolls out of reach with a wide table and has no room
-        // beside its label, while the bar wraps and stays on screen.
-        // With theming off the gear sits in the bar itself, beside Unraid's own buttons.
-        if (themed) { foldBar(jsa); ensureBarToggle(jsa); } else unfoldBar(jsa);
-        var gearHome = themed ? jsa.querySelector(".tt-bar-adv") : jsa;
+        // The gear stands with the view switch and the basic or advanced toggle at the top right of
+        // the list, never in a column header, which scrolls out of reach with a wide table. With
+        // theming off it sits in the bar itself, beside Unraid's own buttons.
+        var top = themed ? topHolder() : null;
+        if (themed) { foldBar(jsa); ensureBarToggle(top || jsa); } else unfoldBar(jsa);
+        var gearHome = themed ? (top || jsa).querySelector(".tt-bar-adv") : jsa;
         Array.prototype.slice.call(document.querySelectorAll(".tt-hgear")).forEach(function (x9) { if (x9.parentElement !== gearHome) x9.remove(); });
         var hc = document.querySelector(".tt-headctl"); if (hc) hc.remove();
         if (window.TTMaint) window.TTMaint.bar(jsa);
@@ -2895,24 +2930,9 @@
     // Without the daemon the limits and bandwidth cannot work at all, so the menu says so in red.
     // A running daemon is the normal case and shows nothing (GlimStone rule 33).
     if (daemonUp === false) m.appendChild(el("div", "tt-menu-status tt-bad-text", t("daemonDown")));
-    // The list and grid choice is hidden with theming off and beside FolderView Plus.
+    // The folder rows, hidden with theming off and beside FolderView Plus. The view switch itself
+    // stands at the top right of the list.
     if (ttViewsOn()) {
-      m.appendChild(menuHead(t("view")));
-      // The horizontal selector of the settings page, in its well, with the same glyphs as the
-      // view selector there.
-      var seg = el("div", "tt-seg tt-set-mode"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", t("view"));
-      var views = [["list", t("list"), "ViewList"], ["grid", t("grid"), "ViewGrid"]];
-      // The folder view is where folders are made, so it is offered as soon as the organizer is
-      // there, before the first folder exists.
-      if (ttOrgAvailable) views.push(["folder", LANG === "de" ? "Ordner" : "Folder", "Folder"]);
-      views.forEach(function (v) {
-        var b = el("button", "tt-seg-btn" + (mode === v[0] ? " tt-seg-on" : "")); b.type = "button";
-        b.setAttribute("role", "radio"); b.setAttribute("aria-checked", mode === v[0] ? "true" : "false");
-        ttLabelled(b, v[2], v[1]);
-        b.addEventListener("click", function () { closeMenu(); setMode(v[0]); });
-        seg.appendChild(b);
-      });
-      var vrow = el("div", "tt-menu-row tt-menu-plain"); vrow.appendChild(seg); m.appendChild(vrow);
       if (ttOrgAvailable && mode === "folder") {
         var nrow = el("div", "tt-menu-row tt-menu-plain");
         var nb = el("button", "tt-btn tt-menu-newfolder"); nb.type = "button";

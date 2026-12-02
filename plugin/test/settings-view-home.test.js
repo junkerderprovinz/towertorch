@@ -13,9 +13,9 @@ const settings = read('scripts/settings.js');
 const docker = read('scripts/docker.js');
 function grab(src, name) { const i = src.indexOf('function ' + name + '('); let d = 0; for (let k = src.indexOf('{', i); k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } return ''; }
 
-console.log('\nThe gear menu sets the view');
-ok('it offers the three views', /m\.appendChild\(menuHead\(t\("view"\)\)\)/.test(docker) && /\["list", t\("list"\), "ViewList"\], \["grid", t\("grid"\), "ViewGrid"\]/.test(docker) && /views\.push\(\["folder", /.test(docker) && /setMode\(v\[0\]\)/.test(docker));
-ok('as the horizontal selector the settings page uses', /el\("div", "tt-seg tt-set-mode"\); seg\.setAttribute\("role", "radiogroup"\)/.test(docker));
+console.log('\nThe switch at the top right of the list sets the view');
+ok('it offers the three views', /function viewSwitch\(top\)/.test(docker) && /\["list", t\("list"\), "ViewList"\], \["grid", t\("grid"\), "ViewGrid"\]/.test(docker) && /views\.push\(\["folder", /.test(docker) && /setMode\(v\[0\]\)/.test(docker));
+ok('as the switch the Plugins tab has', /el\("span", "tt-plt-seg"\)/.test(grab(docker, 'viewSwitch')) && /"aria-pressed", mode === v\[0\]/.test(grab(docker, 'viewSwitch')));
 ok('and saves a pick locally and on the server', /mode = m; localStorage\.setItem\(VIEW_KEY, m\);/.test(docker) && /if \(!fromServer\) ttOrgSavePrefs\(\{ ttViewMode: m \}\)/.test(docker));
 ok('a view restored from the server is not written back to it', /setMode\(serverMode, true\)/.test(docker));
 
@@ -70,7 +70,7 @@ console.log('\nEvery view has a gear');
 {
   const fn = (name) => { const i = docker.indexOf('function ' + name + '('); let d = 0; for (let k = docker.indexOf('{', i); k < docker.length; k++) { if (docker[k] === '{') d++; else if (docker[k] === '}') { d--; if (!d) return docker.slice(i, k + 1); } } return ''; };
   const top = fn('relocateTopBar');
-  ok('list: the gear sits beside the view switch in the docked bar', /var gearHome = themed \? jsa\.querySelector\("\.tt-bar-adv"\) : jsa;/.test(top) && /gearHome\.appendChild\(makeGear\("tt-hgear-home"\)\)/.test(top));
+  ok('list: the gear sits beside the view switch at the top right of the list', /var gearHome = themed \? \(top \|\| jsa\)\.querySelector\("\.tt-bar-adv"\) : jsa;/.test(top) && /gearHome\.appendChild\(makeGear\("tt-hgear-home"\)\)/.test(top));
   ok('list: never in a column header, which scrolls away with a wide table', !/th\d?\.appendChild\(makeGear/.test(top) && !/tt-hgear-th2/.test(docker));
   ok('list: the stale-gear sweep spares the bar\'s gear', /if \(x9\.parentElement !== gearHome\) x9\.remove\(\)/.test(top));
   const nonList = /if \(!listView\) \{([\s\S]*?)\} else if/.exec(top);

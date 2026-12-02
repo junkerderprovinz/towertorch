@@ -124,7 +124,7 @@ console.log('\nThe New folder tile');
   ok('the gear menu keeps its New folder button', /el\("button", "tt-btn tt-menu-newfolder"\)[\s\S]{0,200}t\("newFolder"\)[\s\S]{0,120}ttOrgCreateFolder\(\)/.test(src));
   const menu = grabFn('buildMenu');
   ok('which shows only in the folder view', /if \(ttOrgAvailable && mode === "folder"\) \{\s*var nrow/.test(menu));
-  ok('and the folder view is offered before the first folder exists', /if \(ttOrgAvailable\) views\.push\(\["folder"/.test(menu) && !/ttOrgHasFolders/.test(src));
+  ok('and the folder view is offered before the first folder exists', /if \(ttOrgAvailable\) views\.push\(\["folder"/.test(grabFn('viewSwitch')) && !/ttOrgHasFolders/.test(src));
 }
 
 console.log('\nfolderLoad() adds up the running members');

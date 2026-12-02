@@ -1887,8 +1887,8 @@ button.tt-hgear[data-tip], .tt-b[data-tip], .tt-badge[data-tip], .tt-pill[data-t
 :where(html.tt-docker-on) div.js-actions { display: flex !important; flex-wrap: wrap; gap: 0 5px; align-items: center; margin: 0; overflow: visible; pointer-events: none; }
 :where(html.tt-docker-on) div.js-actions > * { pointer-events: auto; }
 @media (min-width: 768px) {
-  /* a thin strip in Unraid's own footer colour, flush on top of it */
-  :where(html.tt-docker-on) div.js-actions { position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; padding: 3px 88px 3px 16px; background: var(--footer-background-color, var(--mild-background-color, #1c1c1c)); border: none !important; box-shadow: none; }
+  /* a strip in Unraid's own footer colour, flush on top of it, as tall as the Plugins tab's bar */
+  :where(html.tt-docker-on) div.js-actions { position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto !important; min-height: 40px; padding: 8px 88px 8px 16px; background: var(--footer-background-color, var(--mild-background-color, #1c1c1c)); border: none !important; box-shadow: none; }
   /* room for the docked bar, whose measured height is --tt-actbar-h, so it never covers the last row */
   :where(html.tt-docker-on) #displaybox { padding-bottom: calc(var(--tt-footer-h, 0px) + var(--tt-actbar-h, 40px) + 12px) !important; }
   :where(html.tt-docker-on) #docker_list.js-fill-available-height { padding-bottom: var(--tt-actbar-h, 40px) !important; box-sizing: border-box; }
@@ -1899,7 +1899,7 @@ button.tt-hgear[data-tip], .tt-b[data-tip], .tt-badge[data-tip], .tt-pill[data-t
    rest grey and take their mode colour under the pointer, the slot docker.js colorBarButtons()
    stamps in the rainbow. The four run-everything buttons wait hidden behind the menu. */
 :where(html.tt-docker-on) div.js-actions input[type=button],
-div.js-actions :is(.tt-bulkmode-badge, .tt-allct, .tt-maintbtn) { flex: none !important; background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important; border: none !important; box-shadow: none !important; padding: var(--tt-md-btnpad, 0 14px) !important; font-size: var(--tt-md-fs) !important; height: var(--tt-md-h, 30px) !important; box-sizing: border-box !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important; font-family: inherit !important; cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
+div.js-actions :is(.tt-bulkmode-badge, .tt-allct, .tt-maintbtn) { flex: none !important; margin-top: 0 !important; margin-bottom: 0 !important; background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important; border: none !important; box-shadow: none !important; padding: var(--tt-md-btnpad, 0 14px) !important; font-size: var(--tt-md-fs) !important; height: var(--tt-md-h, 30px) !important; box-sizing: border-box !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: normal !important; font-family: inherit !important; cursor: pointer; transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 div.js-actions input[type=button].tt-bar-primary {
   order: 2; margin-inline-start: 12px !important;
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
@@ -1910,12 +1910,13 @@ div.js-actions input[type=button].tt-bar-primary:not(:disabled, :focus-visible) 
 div.js-actions input[type=button].tt-folded { display: none !important; }
 div.js-actions :is(input[type=button]:disabled, .tt-allct[aria-disabled="true"]) { background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; cursor: default; }
 /* docker.js builds the badge and the menu button as <span>s, so what an <input type=button> gets
-   for free is spelled out here: a centred single-line text box and the native input margin,
-   which together with the bar's flex gap is what sets the buttons apart. gap:0 drops the .tt-b
-   flex gap, which would otherwise pad the label. */
+   for free is spelled out here: a centred single-line text box and the input's 12px end margin,
+   which together with the bar's flex gap is what sets the buttons apart. The bar's own padding
+   gives the room above and below. gap:0 drops the .tt-b flex gap, which would otherwise pad the
+   label. */
 div.js-actions :is(.tt-bulkmode-badge, .tt-allct, .tt-maintbtn) {
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  gap: 0 !important; line-height: normal !important; margin: 10px 12px 10px 0 !important;
+  gap: 0 !important; line-height: normal !important; margin: 0 12px 0 0 !important;
   white-space: nowrap; user-select: none; vertical-align: baseline;
 }
 /* the menu button's caret, a small filled triangle in the label's ink */
@@ -1935,13 +1936,26 @@ div.js-actions .tt-bulkmode-badge-on {
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
   box-shadow: inset 0 0 0 999px rgba(255, 255, 255, .22), var(--tt-light-halo) !important;
 }
-/* The Basic/Advanced view toggle stands at the right of the action bar, pinned there by
-   margin-left:auto on whichever row it lands, and "Container hinzufügen", the page's action, after
-   it in the corner (GlimStone, "Page actions"). */
-div.js-actions .tt-bar-adv { order: 1; display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex: none; padding-right: 8px; }
-div.js-actions .tt-bar-adv .tt-hgear-home { font-size: var(--tt-text-title); color: var(--tt-text-chip, #cfcfcf); padding: 0 4px; }
-div.js-actions .tt-bar-adv .tt-hgear-home:hover { color: var(--tt-accent-ink, #FCC419); }
-div.js-actions .tt-bar-adv-lbl { color: var(--tt-text-chip, #cfcfcf); font-size: var(--tt-md-fs); font-weight: 600; }
+/* The view switch, the Basic/Advanced toggle and the gear stand at the top right of the list,
+   where the Plugins tab keeps its view switch (docker.js topHolder). With theming off the gear
+   sits in the action bar, pinned right by margin-left:auto. */
+:where(html.tt-docker-on) #tt-docktop { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin: 0 0 10px; }
+:where(html.tt-docker-on) #tt-docktop > .tt-plt-vsw { display: inline-flex; align-items: center; }
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg { display: inline-flex; gap: 3px; padding: 3px; background: var(--tt-surface-base, #161616); border-radius: var(--tt-radius-pill); }
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg .tt-seg-btn[aria-pressed] {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 11px; border: 0; border-radius: var(--tt-radius-pill);
+  background: transparent; color: var(--tt-text-hint); font-size: var(--tt-text-subline); line-height: 1; box-shadow: none; cursor: pointer; user-select: none;
+  transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
+}
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg .tt-seg-btn[aria-pressed] .tt-glyph { width: 1em; height: 1em; flex: none; }
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg .tt-seg-btn[aria-pressed]:hover { background: var(--tt-hover); color: var(--tt-text); }
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg .tt-seg-btn[aria-pressed="true"] { background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
+:where(html.tt-docker-on) #tt-docktop .tt-plt-seg .tt-seg-btn[aria-pressed="true"]:not(:focus-visible) { background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo); }
+:is(div.js-actions, #tt-docktop) .tt-bar-adv { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+div.js-actions .tt-bar-adv { order: 1; margin-left: auto; padding-right: 8px; }
+:is(div.js-actions, #tt-docktop) .tt-bar-adv .tt-hgear-home { font-size: var(--tt-text-title); color: var(--tt-text-chip, #cfcfcf); padding: 0 4px; }
+:is(div.js-actions, #tt-docktop) .tt-bar-adv .tt-hgear-home:hover { color: var(--tt-accent-ink, #FCC419); }
+:is(div.js-actions, #tt-docktop) .tt-bar-adv-lbl { color: var(--tt-text-chip, #cfcfcf); font-size: var(--tt-md-fs); font-weight: 600; }
 :where(html.tt-docker-on) div.js-actions input[type=button]:hover:not(:disabled),
 div.js-actions .tt-bulkmode-badge:hover,
 div.js-actions .tt-allct:hover:not([aria-disabled="true"]),
