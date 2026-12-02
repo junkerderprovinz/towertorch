@@ -1192,14 +1192,105 @@
       var actTh = document.querySelector("#kvm_table thead tr .tt-act-th"); if (actTh) actTh.remove();
     } catch (e) {}
   }
+  // GlimStone's StatusSummary for the VMs: how many of them run. A VM stopped by choice wants
+  // nothing, so the summary has no needs and stays calm.
+  function vmSummaryView(list) {
+    if (!list.length) return null;
+    var de = LANG === "de", n = list.length;
+    var run = list.filter(function (v) { return v.state === "running"; }).length;
+    var title = run === n ? (n === 1 ? (de ? "Die VM läuft." : "The VM is running.") : (de ? "Alle " + n + " VMs laufen." : "All " + n + " VMs are running."))
+      : !run ? (n === 1 ? (de ? "Die VM läuft nicht." : "The VM is not running.") : (de ? "Keine der " + n + " VMs läuft." : "None of the " + n + " VMs is running."))
+      : de ? run + " von " + n + " VMs " + (run === 1 ? "läuft." : "laufen.") : run + " of " + n + " VMs " + (run === 1 ? "is running." : "are running.");
+    return { tone: "ok", title: title, short: run + "/" + n + (de ? " laufen" : " running"), needs: [] };
+  }
+  // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count
+  // that wants something with the button that takes care of it. docker.js, plugins.js and vms.js
+  // draw it with the same function.
+  function summaryBox(view, run) {
+    var T = window.TTTheme || {};
+    var box = el("div", "tt-sum");
+    box.setAttribute("data-tone", view.tone);
+    var line = el("div", "tt-sum-line"), mark = el("span", "tt-sum-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = T.glyph ? T.glyph(view.tone === "ok" ? "Check" : view.tone === "fail" ? "Close" : "Warning") : "";
+    line.appendChild(mark);
+    // A narrow window takes the sentence's short form.
+    var title = line.appendChild(el("p", "tt-sum-title"));
+    title.appendChild(el("span", "tt-sum-long", view.title));
+    if (view.short) title.appendChild(el("span", "tt-sum-short", view.short));
+    box.appendChild(line);
+    if (!view.needs.length) return box;
+    var list = el("ul", "tt-sum-needs");
+    view.needs.forEach(function (need) {
+      var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count));
+      count.setAttribute("data-tone", need.tone);
+      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label));
+      // The whole row leads there. Its button is its stop for the keyboard, and a bare need leaves
+      // that to a button the bar already has.
+      li.addEventListener("click", function () { if (!need.disabled) run(need); });
+      if (need.bare) { list.appendChild(li); return; }
+      var btn = el("button", "tt-btn tt-sum-btn");
+      btn.type = "button"; btn.disabled = need.disabled;
+      if (T.labelled) T.labelled(btn, need.glyph, need.action); else btn.textContent = need.action;
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    box.appendChild(list);
+    return box;
+  }
+  // In a bar the waiting updates keep their count and words beside the sentence, and the bar's own
+  // update-all button stands for them, so that need brings no button.
+  function barView(view) {
+    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.map(function (n) {
+      return n.key !== "update" ? n : { key: n.key, count: n.count, names: n.names, tone: n.tone, label: n.label, action: n.action, glyph: n.glyph, disabled: n.disabled, bare: true };
+    }) };
+  }
+  // The docked bar stands on Unraid's footer where that is fixed and spans the page content, so the
+  // menu of a sidebar theme never covers its start. The footer's and the bar's heights go into the
+  // variables that keep the page clear of it, as docker.js syncFooterDock() does on the Docker tab.
+  function dockMeasure(host) {
+    var f = document.getElementById("footer"), db = document.getElementById("displaybox"), root = document.documentElement;
+    var h = f && getComputedStyle(f).position === "fixed" ? f.offsetHeight : 0;
+    var bh = Math.round(host.getBoundingClientRect().height), dr = db.getBoundingClientRect(), ds = getComputedStyle(db);
+    root.style.setProperty("--tt-footer-h", (h > 0 && h < 160 ? h : 0) + "px");
+    if (bh > 0 && bh < 200) root.style.setProperty("--tt-actbar-h", bh + "px");
+    host.style.setProperty("--tt-dock-l", Math.round(dr.left + parseFloat(ds.paddingLeft)) + "px");
+    host.style.setProperty("--tt-dock-r", Math.max(0, Math.round(root.clientWidth - dr.right + parseFloat(ds.paddingRight))) + "px");
+  }
+  // The summary leads Unraid's bar under the list, which docks at the page foot from 768px like the
+  // bars of the Docker and Plugins tabs. Unraid renders that bar once with the page and refills only
+  // #kvm_list, so every pass finds it in place. kvm is Unraid's own list of the VMs and their
+  // states, the one Start all and Stop all go through, so a VM inside a folder counts too.
+  function syncVmBar() {
+    var add = document.getElementById("btnAddVM"), bar = add && add.closest("div.js-actions"), old = document.getElementById("tt-vm-sum");
+    if (!bar) { if (old) old.remove(); return; }
+    bar.classList.add("tt-dock");
+    var view = vmSummaryView(window.kvm || []), sig = JSON.stringify(view);
+    if (!view) { if (old) old.remove(); }
+    else if (!old || old.dataset.ttSig !== sig) {
+      var box = summaryBox(barView(view));
+      box.id = "tt-vm-sum"; box.dataset.ttSig = sig;
+      if (old) old.remove();
+      bar.insertBefore(box, bar.firstChild);
+    }
+    dockMeasure(bar);
+  }
+  function vmBarTeardown() {
+    var sum = document.getElementById("tt-vm-sum"); if (sum) sum.remove();
+    Array.prototype.forEach.call(document.querySelectorAll("div.js-actions.tt-dock"), function (bar) {
+      bar.classList.remove("tt-dock");
+      bar.style.removeProperty("--tt-dock-l"); bar.style.removeProperty("--tt-dock-r");
+    });
+  }
   function apply() {
     var root = document.documentElement;
     var live = ls("tt.theming") !== "0" && ls("tt.enable.vms") !== "0";
     root.classList.toggle("tt-vms-on", live);
-    if (!live) { root.classList.remove("tt-sections-vms"); stripVmTheming(); enhanceCellsTeardown(); flattenTeardown(); return; }
+    if (!live) { root.classList.remove("tt-sections-vms"); stripVmTheming(); enhanceCellsTeardown(); flattenTeardown(); vmBarTeardown(); return; }
     try { enhanceRows(); } catch (e) {}
     try { enhanceCells(); } catch (e) {}
     try { wrapVmStats(); } catch (e) {}
+    try { syncVmBar(); } catch (e) {}
     // Tab-Ansicht (tt.sections.vms, default off). It runs before the tint early return below so it
     // applies without a tint colour too.
     try {
@@ -1326,7 +1417,7 @@
     try { if (vmBwTimer) { clearInterval(vmBwTimer); vmBwTimer = null; } } catch (e) {}
     try { document.documentElement.classList.remove("tt-vms-on", "tt-vm-iconbg", "tt-sections-vms", "tt-vmgrid", "tt-vm-rainbow", "tt-vm-rbneutral"); document.documentElement.style.removeProperty("--tt-iconbg-color"); } catch (e) {}
     try { RB_KINDS.forEach(function (k) { document.documentElement.style.removeProperty("--tt-rb-" + k); document.documentElement.style.removeProperty("--tt-rb-" + k + "-t"); }); removeViewToggle(); removeVmGrid(); } catch (e) {}
-    try { enhanceCellsTeardown(); flattenTeardown(); } catch (e) {}
+    try { enhanceCellsTeardown(); flattenTeardown(); vmBarTeardown(); } catch (e) {}
     try { var imgs = vmImgs(); for (var i = 0; i < imgs.length; i++) { imgs[i].style.filter = ""; imgs[i].style.removeProperty("color"); var w = imgs[i].parentElement; if (w) { w.style.removeProperty("background"); w.style.removeProperty("border-radius"); w.style.removeProperty("width"); w.style.removeProperty("height"); w.style.removeProperty("padding"); w.style.removeProperty("display"); w.style.removeProperty("align-items"); w.style.removeProperty("justify-content"); w.style.removeProperty("box-sizing"); } } } catch (e) {}
     try { ["tt-vm-tint-svg", "tt-vm-mono-svg", "tt-vm-tint-svg-blk", "tt-vm-tint-svg-wht", "tt-vm-mono-svg-blk", "tt-vm-mono-svg-wht"].forEach(function (id) { var h = document.getElementById(id); if (h) h.remove(); }); } catch (e) {}
   }
@@ -1373,6 +1464,8 @@
       // tt.* and the VM tab's own ttv.* keys; tt.stateCache is skipped because docker.js rewrites
       // it every 9s.
       window.addEventListener("storage", function (e) { try { if (!dead && e && e.key && e.key !== "tt.stateCache" && /^ttv?\./.test(e.key)) apply(); } catch (e2) {} });
+      // The docked bar's edges and height follow the window.
+      window.addEventListener("resize", function () { try { if (!dead && document.documentElement.classList.contains("tt-vms-on")) syncVmBar(); } catch (e) {} });
       // Re-arms when the proxy comes back, so the gap during a plugin update does not end the
       // enhancer until a reload.
       setInterval(function () { try { if (!dead) return; fetch(PROXY + "?path=state", { headers: { Accept: "application/json" } }).then(function (r) { if (r.ok) arm(); }).catch(function () {}); } catch (e) {} }, 8000);

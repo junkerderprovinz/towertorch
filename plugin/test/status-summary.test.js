@@ -1,9 +1,10 @@
-// The head of the Docker and Plugins lists is GlimStone's StatusSummary: one sentence on how things
-// stand beside its mark, and under it only the counts that want something, each with the button
-// that takes care of it. With nothing waiting one calm line is left. What can quietly break it:
+// The bar at the foot of the Docker, Plugins and VMs tabs starts with GlimStone's StatusSummary: one
+// sentence on how things stand beside its mark, and beside it only the counts that want something,
+// each with the button that takes care of it. With nothing waiting one calm line is left. What can
+// quietly break it:
 //   · a count of zero drawn anyway, or a warning rounded up to all good
 //   · a button that runs something other than Unraid's own update-all, or runs while it is greyed
-//   · the two pages drawing the summary differently, since each script carries its own copy
+//   · the pages drawing the summary differently, since each script carries its own copy
 //   · a summary that stays when the area is off, or words that lose 4.5:1 on a light theme
 const fs = require('fs');
 const path = require('path');
@@ -20,8 +21,8 @@ function grab(src, name) {
   for (let k = src.indexOf('{', i); k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } }
   throw new Error('unbalanced function: ' + name);
 }
-const docker = read('scripts/docker.js'), plugins = read('scripts/plugins.js');
-const views = (lang) => new Function('LANG', grab(docker, 'summaryView') + '\n' + grab(plugins, 'plugSummaryView') + '\nreturn { docker: summaryView, plugins: plugSummaryView };')(lang);
+const docker = read('scripts/docker.js'), plugins = read('scripts/plugins.js'), vms = read('scripts/vms.js');
+const views = (lang) => new Function('LANG', grab(docker, 'summaryView') + '\n' + grab(plugins, 'plugSummaryView') + '\n' + grab(vms, 'vmSummaryView') + '\nreturn { docker: summaryView, plugins: plugSummaryView, vms: vmSummaryView };')(lang);
 const DE = views('de'), EN = views('en');
 
 const ct = (name, state, more) => Object.assign({ name, state, unhealthy: false, update: false, autostart: false }, more);
@@ -92,9 +93,28 @@ console.log('\nPlugins');
   ok('no plugins, no summary', DE.plugins([], true) === null);
 }
 
+// The VMs come as Unraid's own kvm list: an id and libvirt's state for each.
+const vmOf = (state) => ({ id: state, state });
+console.log('\nVMs');
+{
+  const all = [vmOf('running'), vmOf('running'), vmOf('running')];
+  ok('all running', DE.vms(all).title === 'Alle 3 VMs laufen.' && EN.vms(all).title === 'All 3 VMs are running.', DE.vms(all).title);
+  const two = [vmOf('running'), vmOf('running'), vmOf('shutoff')];
+  ok('some running', DE.vms(two).title === '2 von 3 VMs laufen.' && EN.vms(two).title === '2 of 3 VMs are running.', EN.vms(two).title);
+  const one = [vmOf('running'), vmOf('shutoff'), vmOf('paused')];
+  ok('one of many, a paused one is not running', DE.vms(one).title === '1 von 3 VMs läuft.' && EN.vms(one).title === '1 of 3 VMs is running.', DE.vms(one).title);
+  const none = [vmOf('shutoff'), vmOf('pmsuspended')];
+  ok('none running', DE.vms(none).title === 'Keine der 2 VMs läuft.' && EN.vms(none).title === 'None of the 2 VMs is running.', DE.vms(none).title);
+  ok('a single VM', DE.vms([vmOf('running')]).title === 'Die VM läuft.' && DE.vms([vmOf('shutoff')]).title === 'Die VM läuft nicht.'
+    && EN.vms([vmOf('running')]).title === 'The VM is running.' && EN.vms([vmOf('shutoff')]).title === 'The VM is not running.');
+  ok('no VMs, no summary', DE.vms([]) === null);
+  ok('a narrow window counts the running ones', DE.vms(one).short === '1/3 laufen' && EN.vms(one).short === '1/3 running' && DE.vms([vmOf('running')]).short === '1/1 laufen');
+  ok('a VM stopped by choice wants nothing, the line stays calm', [all, two, none].every((l) => DE.vms(l).tone === 'ok' && DE.vms(l).needs.length === 0));
+}
+
 console.log('\nThe drawing');
 {
-  ok('docker.js and plugins.js draw it with one and the same function', grab(docker, 'summaryBox') === grab(plugins, 'summaryBox'));
+  ok('docker.js, plugins.js and vms.js draw it with one and the same function', grab(docker, 'summaryBox') === grab(plugins, 'summaryBox') && grab(docker, 'summaryBox') === grab(vms, 'summaryBox'));
   class N {
     constructor(tag) { this.tagName = tag.toUpperCase(); this.kids = []; this.attrs = {}; this.handlers = {}; this.className = ''; this.textContent = ''; this.innerHTML = ''; this.disabled = false; }
     setAttribute(k, v) { this.attrs[k] = String(v); }
@@ -128,7 +148,7 @@ console.log('\nThe drawing');
 
 console.log('\nIn the bar');
 {
-  ok('docker.js and plugins.js share the bar helper word for word', grab(docker, 'barView') === grab(plugins, 'barView') && !/function barCount/.test(docker + plugins));
+  ok('docker.js, plugins.js and vms.js share the bar helper word for word', grab(docker, 'barView') === grab(plugins, 'barView') && grab(docker, 'barView') === grab(vms, 'barView') && !/function barCount/.test(docker + plugins + vms));
   const bar = new Function(grab(docker, 'barView') + '\nreturn barView;')();
   const v = DE.docker([ct('a', 'running', { unhealthy: true }), ct('b', 'running', { update: true }), ct('c', 'exited', { autostart: true })], true);
   const b = bar(v);
@@ -153,6 +173,10 @@ console.log('\nIn the bar');
   ok('in the bar it leads and the buttons stand at its far end', /:is\(div\.js-actions, #tt-plugbtns\) > \.tt-sum \{[^}]*margin: 0 auto 0 0;/.test(css));
   ok('a narrow window shows the short form', /@media \(max-width: 1279px\)[^@]*\.tt-sum-title:has\(\.tt-sum-short\) \.tt-sum-long \{ display: none; }/.test(css));
   ok('the Plugins bar docks at the page foot from 768px, like the Docker bar', /@media \(min-width: 768px\)[^@]*#tt-plugbtns\.tt-dock \{[^}]*position: fixed !important;[^}]*bottom: var\(--tt-footer-h, 0px\);/.test(css));
+  const plugDock = (/#tt-plugbtns\.tt-dock \{([^}]*)\}/.exec(read('sheets/TowerTorch.Plugins.css')) || [])[1] || '';
+  ok('between the page content\'s edges, so a sidebar theme\'s menu covers none of it', /left: var\(--tt-dock-l, 0px\);/.test(plugDock) && /right: var\(--tt-dock-r, 0px\);/.test(plugDock), plugDock.trim());
+  ok('its start and end as far in as the Docker bar\'s', /padding: 8px 16px;/.test(plugDock));
+  ok('plugins.js measures those edges on every pass of the pin loop', /if \(!strip\) dockMeasure\(host\)/.test(grab(plugins, 'plugPinTick')) && /--tt-dock-l/.test(grab(plugins, 'dockMeasure')));
 }
 
 console.log('\nWhere it stands and what it runs');

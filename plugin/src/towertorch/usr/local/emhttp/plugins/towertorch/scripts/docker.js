@@ -2050,8 +2050,8 @@
     });
   }
   // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count
-  // that wants something with the button that takes care of it. docker.js and plugins.js draw it
-  // with the same function.
+  // that wants something with the button that takes care of it. docker.js, plugins.js and vms.js
+  // draw it with the same function.
   function summaryBox(view, run) {
     var T = window.TTTheme || {};
     var box = el("div", "tt-sum");
