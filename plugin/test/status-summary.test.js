@@ -173,6 +173,10 @@ console.log('\nIn the bar');
   ok('in the bar it leads and the buttons stand at its far end', /:is\(div\.js-actions, #tt-plugbtns\) > \.tt-sum \{[^}]*margin: 0 auto 0 0;/.test(css));
   ok('a narrow window shows the short form', /@media \(max-width: 1279px\)[^@]*\.tt-sum-title:has\(\.tt-sum-short\) \.tt-sum-long \{ display: none; }/.test(css));
   ok('the Plugins bar docks at the page foot from 768px, like the Docker bar', /@media \(min-width: 768px\)[^@]*#tt-plugbtns\.tt-dock \{[^}]*position: fixed !important;[^}]*bottom: var\(--tt-footer-h, 0px\);/.test(css));
+  const plugDock = (/#tt-plugbtns\.tt-dock \{([^}]*)\}/.exec(read('sheets/TowerTorch.Plugins.css')) || [])[1] || '';
+  ok('between the page content\'s edges, so a sidebar theme\'s menu covers none of it', /left: var\(--tt-dock-l, 0px\);/.test(plugDock) && /right: var\(--tt-dock-r, 0px\);/.test(plugDock), plugDock.trim());
+  ok('its start and end as far in as the Docker bar\'s', /padding: 8px 16px;/.test(plugDock));
+  ok('plugins.js measures those edges on every pass of the pin loop', /if \(!strip\) dockMeasure\(host\)/.test(grab(plugins, 'plugPinTick')) && /--tt-dock-l/.test(grab(plugins, 'dockMeasure')));
 }
 
 console.log('\nWhere it stands and what it runs');

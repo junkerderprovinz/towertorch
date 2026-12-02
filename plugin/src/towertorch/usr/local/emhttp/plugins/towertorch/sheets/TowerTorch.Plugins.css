@@ -28,13 +28,14 @@ html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip:focus-visible {
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip .sl-amp { display: none; }
 html.tt-on-plugins #plugin_list .sl-chiprow { margin-top: 5px; }
 /* Unraid's check and update-all buttons with the summary at their start. A phone keeps them in the
-   flow under the tabs, where they wrap. From 768px they dock at the page foot on Unraid's footer,
-   the bar the Docker tab has, and plugins.js measures the footer and the bar into --tt-footer-h and
-   --tt-actbar-h, so the list keeps clear of it. */
+   flow under the tabs, where they wrap. From 768px they dock at the page foot on Unraid's footer
+   and between the content's edges, the bar the Docker tab has. plugins.js measures the edges, the
+   footer and the bar into --tt-dock-l, --tt-dock-r, --tt-footer-h and --tt-actbar-h, so a sidebar
+   theme's menu covers none of it and the list keeps clear of it. */
 html.tt-on-plugins #tt-plugbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; }
 @media (min-width: 768px) {
   html.tt-on-plugins #tt-plugbtns.tt-dock {
-    position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto; min-height: 40px; margin: 0 !important; padding: 8px 88px 8px 16px;
+    position: fixed !important; left: var(--tt-dock-l, 0px); right: var(--tt-dock-r, 0px); bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto; min-height: 40px; margin: 0 !important; padding: 8px 16px;
     background: var(--footer-background-color, var(--mild-background-color, #1c1c1c));
   }
   html.tt-on-plugins #displaybox:has(> #tt-plugbtns.tt-dock) { padding-bottom: calc(var(--tt-footer-h, 0px) + var(--tt-actbar-h, 40px) + 12px) !important; }
