@@ -285,6 +285,10 @@ html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input 
 }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input:hover { background: var(--tt-field-hover) !important; }
 html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-search-input:focus { background: var(--tt-field-focus) !important; }
+/* The schedule's select takes its column's width rather than its own wider default, so it stays
+   clear of the custom cron field in the column beside it. */
+html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts td > .tt-tsel { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+html.tt-tools-on[data-tt-page="userscripts"] #displaybox .category-scripts td > .tt-tsel > .tt-tsel-trigger { min-width: 0 !important; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
 /* The list view: the plugin pins every cell to a fixed width, the name and description to 300px,
    and leaves the rest of a wide screen empty. Each row becomes a grid whose first column takes the
    free width, the controls keep fixed columns so they line up from row to row, and a hairline
