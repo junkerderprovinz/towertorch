@@ -221,9 +221,6 @@ html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus
   :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-title:has(.tt-sum-short) .tt-sum-long { display: none; }
   :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-short { display: inline; }
 }
-/* The waiting updates counted at the bar's update-all button, the words for a screen reader only. */
-:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count.tt-bar-count { margin-inline-end: 6px; }
-:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) {
   :where(html.tt-docker-on, html.tt-on-plugins) :is(.tt-sum-mark, .tt-sum-count) { border: 1px solid CanvasText; }
 }
