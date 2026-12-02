@@ -737,7 +737,8 @@
       return { update: update, current: !update && !!sid.querySelector(".green-text, .fa-check") };
     });
     var view = plugSummaryView(rows, !!ua && !ua.disabled);
-    barCount(ua, view);
+    // The count stands beside Unraid's wrapper span rather than in it, so it shares the bar's line.
+    barCount(document.getElementById("updateall") || ua, view);
     if (!view) { if (old) old.remove(); return; }
     var sig = JSON.stringify(view);
     if (old && old.dataset.ttSig === sig && old.parentNode === host) return;

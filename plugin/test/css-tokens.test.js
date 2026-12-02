@@ -122,7 +122,7 @@ console.log('\nThe Tools card surface turns light with the page text');
 console.log('\nText on Unraid\'s own surfaces follows the theme');
 {
   const docker = fs.readFileSync(path.join(path.dirname(TOKENS), '..', 'styles', 'docker.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const lbl = (/div\.js-actions \.tt-bar-adv-lbl\s*\{([^}]*)\}/.exec(docker) || [])[1] || '';
+  const lbl = (/:is\(div\.js-actions, #tt-docktop\) \.tt-bar-adv-lbl\s*\{([^}]*)\}/.exec(docker) || [])[1] || '';
   ok('the action bar label reads --tt-text-chip', /color:\s*var\(--tt-text-chip,\s*#cfcfcf\)/.test(lbl), lbl);
   const bar = []; const re = /([^{}]+)\{([^}]*)\}/g; let m;
   while ((m = re.exec(docker))) if (/div\.js-actions/.test(m[1]) && /(^|;)\s*color:\s*#[c-f]/i.test(m[2])) bar.push(m[1].trim().slice(0, 90));

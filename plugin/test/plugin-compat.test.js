@@ -174,7 +174,7 @@ console.log('\nWhere FolderView Plus owns the page, TowerTorch\'s own views stan
   ok('docker.js has one switch for its grid and folder views', !!views && /themingOn\(\) && !ttFvPlus\(\)/.test(views));
   ok('the list is where a page with FolderView Plus starts', /var mode = \(localStorage\.getItem\(VIEW_KEY\) === "grid" && ttViewsOn\(\)\)/.test(docker));
   ok('setMode keeps it there', /if \(!ttViewsOn\(\) && m !== "list"\) m = "list";/.test(grabFn(docker, 'setMode')));
-  ok('the gear menu offers no other view there', /if \(ttViewsOn\(\)\) \{\n\s+m\.appendChild\(menuHead\(t\("view"\)\)\);/.test(docker));
+  ok('and shows no view switch there', /if \(!ttViewsOn\(\)\) \{ if \(sw\) sw\.remove\(\); return; \}/.test(docker));
   const hide = grabFn(docker, 'hideNative');
   const table = h('table', { id: 'docker_containers' });
   const run = (steps) => { new Function('nativeTable', hide + '\n' + steps)(() => table); return table.style.display; };

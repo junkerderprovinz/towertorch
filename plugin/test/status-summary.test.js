@@ -165,7 +165,7 @@ console.log('\nWhere it stands and what it runs');
   ok('Docker: Alle aktualisieren clicks Unraid\'s own update-all', /barNative\(jsa, "updateAll"\)/.test(run) && /\.click\(\)/.test(run));
   ok('Docker: Starten and Neu starten go through the bulk action', /runBulkAction\(need\.names, need\.key\)/.test(run));
   const psync = grab(plugins, 'plugSyncSummary');
-  ok('Plugins: it leads the bar with Unraid\'s check and update-all', /host\.insertBefore\(box, host\.firstChild\)/.test(psync) && /summaryBox\(barView\(view\)/.test(psync) && /barCount\(ua, view\)/.test(psync));
+  ok('Plugins: it leads the bar with Unraid\'s check and update-all', /host\.insertBefore\(box, host\.firstChild\)/.test(psync) && /summaryBox\(barView\(view\)/.test(psync) && /barCount\(document\.getElementById\("updateall"\) \|\| ua, view\)/.test(psync));
   ok('Plugins: Alle aktualisieren clicks Unraid\'s own update all', /#updateall input/.test(psync));
   ok('Plugins: paint draws it', /plugSyncSummary\(\)/.test(grab(plugins, 'paint')));
 }

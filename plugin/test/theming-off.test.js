@@ -141,7 +141,7 @@ console.log('\nUnraid\'s action bar stays as Unraid draws it with theming off');
     ok('switched back on, the bar folds again', b.querySelectorAll('.tt-folded').length === 4 && !!b.querySelector('.tt-allct'));
   }
   const relocate = grab('relocateTopBar');
-  ok('relocateTopBar folds the bar and hides the view toggle only with theming on', /if \(themed\) \{ foldBar\(jsa\); ensureBarToggle\(jsa\); \} else unfoldBar\(jsa\);/.test(relocate) && /tv\.style\.removeProperty\("display"\)/.test(relocate), relocate.slice(0, 400));
+  ok('relocateTopBar folds the bar and hides the view toggle only with theming on', /if \(themed\) \{ foldBar\(jsa\); ensureBarToggle\(top \|\| jsa\); \} else unfoldBar\(jsa\);/.test(relocate) && /tv\.style\.removeProperty\("display"\)/.test(relocate), relocate.slice(0, 400));
   const dock = grab('syncFooterDock');
   ok('syncFooterDock leaves the bar in Unraid\'s flow with theming off', /if \(!themingOn\(\)\) \{[^}]*removeProperty/.test(dock), dock.slice(0, 300));
 }
