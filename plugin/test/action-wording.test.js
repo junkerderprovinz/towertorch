@@ -39,7 +39,7 @@ console.log('\nOne name per thing');
 {
   ok('the start plan is the start plan in English too', /plan: "Start plan"/.test(docker) && /en: "Start plan" \}/.test(docker) && /T\("Startplan", "Start plan"\)/.test(settings));
   ok('no English label calls it just "Plan"', !/"Plan"/.test(docker) && !/"Plan"/.test(settings));
-  ok('its save button says what it saves', /save: "Startplan speichern"/.test(docker) && /save: "Save start plan"/.test(docker));
+  ok('starting in its order says so in the bar menu', /label: t\("startorder"\)/.test(docker) && !/save: "Startplan speichern"/.test(docker));
 }
 
 console.log('\nThe run state speaks the interface language');
@@ -56,7 +56,7 @@ console.log('\nThe run state speaks the interface language');
 
 console.log('\nThe two Docker views have one name each');
 {
-  ok('the action bar calls them Einfache and Erweiterte Ansicht', /"Einfache Ansicht"/.test(docker) && /"Erweiterte Ansicht"/.test(docker));
+  ok('the selector calls them Einfach and Erweitert, Basic and Advanced in English', /LANG === "de" \? "Einfach" : "Basic"/.test(docker) && /LANG === "de" \? "Erweitert" : "Advanced"/.test(docker));
   ok('the badge matrix heads say Einfach and Erweitert in German, Basic and Advanced in English', /thc\(T\("Einfach", "Basic"\)\)/.test(settings) && /thc\(T\("Erweitert", "Advanced"\)\)/.test(settings));
 }
 

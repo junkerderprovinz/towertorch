@@ -207,7 +207,7 @@ console.log('\nCompact rows with the gear on the logo');
   ok('hidden by opacity, so Tab still reaches it', /\.tt-plugicm \{[^}]*opacity: 0;/.test(css) && !/\.tt-plugicm \{[^}]*(display: none|visibility: hidden)/.test(css));
   const docker = read('styles/docker.css');
   ok('the name and the support link share one line', /\.tt-plugtxt \{ display: flex; align-items: baseline; gap: 10px; min-width: 0; \}/.test(docker));
-  ok('so do the version and the changelog link, a pending update above them', /\.tt-plugver \{ display: grid; grid-template-columns: auto auto;/.test(docker) && /\.tt-plugver > \.tt-plugnew \{ grid-column: 1 \/ -1;/.test(docker));
+  ok('so do the version and, beside it, its changelog link or a pending update', /\.tt-plugver \{ display: grid; grid-template-columns: auto auto;/.test(docker) && /\.tt-plugver > \.tt-plugnew \{ order: 1;/.test(docker));
 }
 
 console.log('\nFull-colour logos keep their shading on the badge');

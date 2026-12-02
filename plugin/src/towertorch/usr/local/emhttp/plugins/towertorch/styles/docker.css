@@ -1466,13 +1466,13 @@ html.tt-on-plugins .tt-desc, html.tt-on-plugins .tt-desc * { text-align: start !
 html.tt-on-plugins input.tt-plugbar-btn { background: var(--tt-surface-3, #2e2e2e) !important; color: var(--tt-text-chip, #cfcfcf) !important; }
 html.tt-on-plugins input.tt-plugbar-btn:hover:not(:disabled) { background: var(--tt-rb-c, var(--tt-accent, #FCC419)) !important; color: var(--tt-rb-ct, var(--tt-accent-text, #161616)) !important; }
 .tt-plug-lite tbody td { padding-top: 6px !important; padding-bottom: 6px !important; }
-/* The name with the support link beside it, and the version with the changelog link beside it;
-   a pending update's Neu badge takes a line of its own above them. A long name wraps rather than
-   pushing the link under it. The links live in TowerTorch.Plugins.css. */
+/* The name with the support link beside it, and the version with the changelog link or a pending
+   update's Neu badge beside it, so every row keeps to two lines and the rows share one height. A
+   long name wraps rather than pushing the link under it. The links live in TowerTorch.Plugins.css. */
 .tt-plugtxt { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .tt-plugtitle { min-width: 0; font-size: var(--tt-text-title); font-weight: 600; } /* the Docker tab's container-name look */
 .tt-plugver { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 5px 10px; }
-.tt-plugver > .tt-plugnew { grid-column: 1 / -1; justify-self: start; }
+.tt-plugver > .tt-plugnew { order: 1; justify-self: start; }
 .tt-plug .tt-b { display: inline-flex; gap: 5px; align-items: center; border-radius: var(--tt-radius-pill); padding: var(--tt-sm-pad, 3px 11px); font-size: var(--tt-sm-fs); }
 .tt-plug .tt-b .tt-b-k { opacity: .72; font-weight: 500; }
 
@@ -1952,7 +1952,6 @@ div.js-actions .tt-bulkmode-badge-on {
 div.js-actions .tt-bar-adv { order: 1; margin-left: auto; padding-right: 8px; }
 :is(div.js-actions, #tt-docktop) .tt-bar-adv .tt-hgear-home { font-size: var(--tt-text-title); color: var(--tt-text-chip, #cfcfcf); padding: 0 4px; }
 :is(div.js-actions, #tt-docktop) .tt-bar-adv .tt-hgear-home:hover { color: var(--tt-accent-ink, #FCC419); }
-:is(div.js-actions, #tt-docktop) .tt-bar-adv-lbl { color: var(--tt-text-chip, #cfcfcf); font-size: var(--tt-md-fs); font-weight: 600; }
 :where(html.tt-docker-on) div.js-actions input[type=button]:hover:not(:disabled),
 div.js-actions .tt-bulkmode-badge:hover,
 div.js-actions .tt-allct:hover:not([aria-disabled="true"]),
