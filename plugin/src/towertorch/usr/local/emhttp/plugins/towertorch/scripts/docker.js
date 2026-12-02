@@ -1994,7 +1994,8 @@
     need("restart", sick, "fail", de ? "Container meldet unhealthy" : "container reports unhealthy", de ? "Container melden unhealthy" : "containers report unhealthy", de ? "Neu starten" : "Restart", "Retry");
     need("start", halted, "warn", de ? "Container mit Autostart ist gestoppt" : "container set to autostart is stopped", de ? "Container mit Autostart sind gestoppt" : "containers set to autostart are stopped", de ? "Starten" : "Start", "Play");
     need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", de ? "Alle aktualisieren" : "Update all", "Sync", !canUpdate);
-    return { tone: sick.length ? "fail" : needs.length ? "warn" : "ok", title: title, needs: needs };
+    var short = run + "/" + n + (de ? " laufen" : " running");
+    return { tone: sick.length ? "fail" : needs.length ? "warn" : "ok", title: title, short: short, needs: needs };
   }
   // Every container the engine knows, the ones a folder of FolderView Plus keeps in its own row too.
   function summaryRows() {
@@ -2016,7 +2017,10 @@
     mark.setAttribute("aria-hidden", "true");
     mark.innerHTML = T.glyph ? T.glyph(view.tone === "ok" ? "Check" : view.tone === "fail" ? "Close" : "Warning") : "";
     line.appendChild(mark);
-    line.appendChild(el("p", "tt-sum-title", view.title));
+    // A narrow window takes the sentence's short form.
+    var title = line.appendChild(el("p", "tt-sum-title"));
+    title.appendChild(el("span", "tt-sum-long", view.title));
+    if (view.short) title.appendChild(el("span", "tt-sum-short", view.short));
     box.appendChild(line);
     if (!view.needs.length) return box;
     var list = el("ul", "tt-sum-needs");
@@ -2033,27 +2037,44 @@
     box.appendChild(list);
     return box;
   }
+  // In a bar the waiting updates are counted at the bar's own update-all button, so the summary
+  // leaves that need out.
+  function barView(view) {
+    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.filter(function (n) { return n.key !== "update"; }) };
+  }
+  // The number of waiting updates as a badge in front of the update-all button, with the words
+  // for a screen reader, gone with the last update.
+  function barCount(btn, view) {
+    var need = view ? view.needs.filter(function (n) { return n.key === "update"; })[0] : null;
+    var c = document.getElementById("tt-sum-upd");
+    if (!btn || !need) { if (c) c.remove(); return; }
+    if (!c) { c = el("span", "tt-sum-count tt-bar-count"); c.id = "tt-sum-upd"; }
+    c.setAttribute("data-tone", need.tone);
+    c.textContent = String(need.count);
+    c.appendChild(el("span", "tt-sum-sr", " " + need.label));
+    if (c.nextSibling !== btn) btn.parentNode.insertBefore(c, btn);
+  }
   function runNeed(need) {
     if (need.key !== "update") { runBulkAction(need.names, need.key); return; }
     var jsa = document.querySelector("div.js-actions"), b = jsa && barNative(jsa, "updateAll");
     if (b && !b.disabled) b.click();
   }
-  // The summary stands above the list and the card views and is drawn again only when what it says
-  // changed, so a keyboard user keeps the button they are on.
+  // The summary leads the action bar at the page foot, the same on the Plugins tab, and is drawn
+  // again only when what it says changed, so a keyboard user keeps the button they are on.
   function syncSummary() {
     try {
       var old = document.getElementById("tt-docker-sum"), tb = nativeTable();
-      if (dead || !themingOn() || !tb || !tb.parentNode) { if (old) old.remove(); return; }
       var jsa = document.querySelector("div.js-actions"), upd = jsa && barNative(jsa, "updateAll");
+      if (dead || !themingOn() || !tb || !jsa) { if (old) old.remove(); barCount(null); return; }
       var view = summaryView(summaryRows(), !!upd && !upd.disabled);
+      barCount(upd, view);
       if (!view) { if (old) old.remove(); return; }
       var sig = JSON.stringify(view);
       if (old && old.dataset.ttSig === sig) return;
-      var box = summaryBox(view, runNeed);
+      var box = summaryBox(barView(view), runNeed);
       box.id = "tt-docker-sum"; box.dataset.ttSig = sig;
       var at = old ? Array.prototype.indexOf.call(old.querySelectorAll("button"), document.activeElement) : -1;
-      if (old) old.parentNode.replaceChild(box, old);
-      else tb.parentNode.insertBefore(box, gridHolder && gridHolder.parentNode === tb.parentNode ? gridHolder : tb);
+      if (old) old.parentNode.replaceChild(box, old); else jsa.insertBefore(box, jsa.firstChild);
       if (at >= 0) { var again = box.querySelectorAll("button")[at]; if (again) again.focus(); }
     } catch (e) {}
   }
@@ -4697,7 +4718,7 @@
       removeEnhanceClasses();
       clearRowBadges();
       try { var rs = document.documentElement.style; ["--tt-icon-color", "--tt-icon-strength", "--tt-accent", "--tt-density"].forEach(function (p) { rs.removeProperty(p); }); } catch (e) {}
-      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names, #tt-docker-sum")).forEach(function (n) { n.remove(); });
+      Array.prototype.slice.call(document.querySelectorAll(".tt-hgear, .tt-grid-holder, .tt-menu, .tt-toast, .tt-pop, #tt-names, #tt-docker-sum, #tt-sum-upd")).forEach(function (n) { n.remove(); });
       if (ttBulkBarEl) { ttBulkBarEl.remove(); ttBulkBarEl = null; } ttBulkSel = {};
       document.documentElement.classList.remove("tt-bulk-picked");
       hideNative(false);

@@ -27,6 +27,18 @@ html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip:has(.sl-mid):ho
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip:focus-visible { outline: none !important; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419) !important; filter: none; }
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card) .sl-chip .sl-amp { display: none; }
 html.tt-on-plugins #plugin_list .sl-chiprow { margin-top: 5px; }
+/* Unraid's check and update-all buttons with the summary at their start. A phone keeps them in the
+   flow under the tabs, where they wrap. From 768px they dock at the page foot on Unraid's footer,
+   the bar the Docker tab has, and plugins.js measures the footer and the bar into --tt-footer-h and
+   --tt-actbar-h, so the list keeps clear of it. */
+html.tt-on-plugins #tt-plugbtns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; }
+@media (min-width: 768px) {
+  html.tt-on-plugins #tt-plugbtns.tt-dock {
+    position: fixed !important; left: 0; right: 0; bottom: var(--tt-footer-h, 0px); z-index: 998; height: auto; margin: 0 !important; padding: 3px 88px 3px 16px;
+    background: var(--footer-background-color, var(--mild-background-color, #1c1c1c));
+  }
+  html.tt-on-plugins #displaybox:has(> #tt-plugbtns.tt-dock) { padding-bottom: calc(var(--tt-footer-h, 0px) + var(--tt-actbar-h, 40px) + 12px) !important; }
+}
 /* ShipLog's chip opens the changelog too, so a row that has it keeps one. */
 html.tt-on-plugins :is(#plugin_list > tr, .tt-plt-card):has(.sl-chip) .tt-plugchg { display: none !important; }
 

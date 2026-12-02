@@ -59,61 +59,86 @@
         }
       }
       if (!host.firstChild) return;
+      // Update.css offsets the span by 13px, so the inner margins go and the bar's gap is the only
+      // spacing.
+      var inn = host.querySelectorAll(":scope > span, :scope > span > input, :scope > span > button");
+      for (var n2 = 0; n2 < inn.length; n2++) ["margin-top", "margin-bottom", "margin-left", "margin-right"].forEach(function (m) { inn[n2].style.setProperty(m, "0", "important"); });
+      ["position", "top", "right", "display", "align-items", "gap", "margin", "z-index", "flex-wrap"].forEach(function (pr) { host.style.removeProperty(pr); });
+      // A phone keeps the buttons in the flow under the tabs, where they wrap. A wider window docks
+      // them at the page foot with the summary at their start, the bar the Docker tab has.
+      host.classList.toggle("tt-dock", !strip);
+      if (!strip) dockMeasure(host);
+      var top = document.getElementById("tt-plugtop");
+      if (!top) { top = document.createElement("div"); top.id = "tt-plugtop"; }
       if (strip) {
-        host.style.setProperty("display", "flex", "important");
-        host.style.setProperty("flex-wrap", "wrap", "important");
-        host.style.setProperty("gap", "8px", "important");
-        host.style.setProperty("margin", "10px 0 0", "important");
-        return;
+        if (top.previousSibling !== strip) strip.parentNode.insertBefore(top, strip.nextSibling);
+        ["position", "top", "right", "z-index"].forEach(function (pr) { top.style.removeProperty(pr); });
+      } else {
+        if (top.parentNode !== db) db.appendChild(top);
+        if (top.firstChild) pinTop(top, tab, db, _ttNoTab);
       }
-      host.style.removeProperty("flex-wrap");
-      db.style.setProperty("position", "relative", "important");
-      host.style.setProperty("position", "absolute", "important");
-      host.style.setProperty("display", "inline-flex", "important");
-      host.style.setProperty("align-items", "center", "important");
-      host.style.setProperty("gap", "12px", "important");
-      host.style.setProperty("margin", "0", "important");
-      host.style.setProperty("z-index", "3", "important");
-      // Align the visible button rather than the host box, since an inner offset (Update.css's
-      // 13px vhshift on the span) pushes the content down inside it. The inner margins go, the
-      // host's gap is the only spacing, and the host is nudged until the button's centre sits
-      // on the tab row's centre.
-      var inn = host.querySelectorAll("span, input, button");
-      for (var n2 = 0; n2 < inn.length; n2++) {
-        inn[n2].style.setProperty("margin-top", "0", "important"); inn[n2].style.setProperty("margin-bottom", "0", "important");
-        inn[n2].style.setProperty("margin-left", "0", "important"); inn[n2].style.setProperty("margin-right", "0", "important");
-      }
-      var tr0 = tab.getBoundingClientRect(), dr = db.getBoundingClientRect();
-      // non-tabbed: just above the list; tabbed: on the tab row's centre
-      var anchorY = _ttNoTab ? (tr0.top - (host.offsetHeight || 30) / 2 - 6) : (tr0.top + tr0.height / 2);   // 30 = --tt-md-h
-      // The right edge is flush with the visually rightmost menu bar icon, since the icons and the
-      // usage meter can be reordered by drag. Fallbacks: the table edge, then the page padding.
-      var ref = null, mi = document.querySelectorAll("#menu .nav-tile.right .nav-item.util > a, #menu .usage-bar");
-      for (var m2 = 0; m2 < mi.length; m2++) {
-        if (!mi[m2].offsetHeight) continue;
-        var mr2 = mi[m2].getBoundingClientRect().right;
-        if (ref == null || mr2 > ref) ref = mr2;
-      }
-      // header.js adopts the bell and burger into the menu row as <span> siblings of the
-      // .nav-item.util > a links, so the query above misses them. [data-tt-trig] covers the
-      // adopted state, #UserProfile the moment before adoption and theming off.
-      if (document.documentElement.classList.contains("tt-header-on")) {
-        var dk = document.querySelectorAll("#menu .nav-tile.right [data-tt-trig], #UserProfile > div:nth-child(2) > span");
-        for (var d2 = 0; d2 < dk.length; d2++) {
-          var dr2 = dk[d2].getBoundingClientRect();
-          if (dr2.width > 0 && dr2.height > 0 && (ref == null || dr2.right > ref)) ref = dr2.right;
-        }
-      }
-      if (ref == null) { var tbl = document.querySelector("#plugin_table, table.tt-plug"); if (tbl) ref = tbl.getBoundingClientRect().right; }
-      var pr = ref != null ? Math.max(0, Math.round(dr.right - ref)) : Math.round(parseFloat(getComputedStyle(db).paddingRight) || 16);
-      if ((parseInt(host.style.right, 10) || -1) !== pr) host.style.setProperty("right", pr + "px", "important");
-      var btn = null, cand2 = host.querySelectorAll("input, button");
-      for (var c2 = 0; c2 < cand2.length; c2++) { if (cand2[c2].offsetHeight) { btn = cand2[c2]; break; } }
-      var refEl = btn || host, rr = refEl.getBoundingClientRect();
-      var cur = parseInt(host.style.top, 10); if (isNaN(cur)) { cur = Math.round(anchorY - dr.top - (host.offsetHeight || 30) / 2); host.style.setProperty("top", cur + "px", "important"); rr = refEl.getBoundingClientRect(); }
-      var need = Math.round(cur + (anchorY - (rr.top + rr.height / 2)));
-      if (Math.abs(need - cur) > 1) host.style.setProperty("top", need + "px", "important");
     } catch (e) {}
+  }
+  // The view switch keeps the right end of the tab row, where it stands on /Main and /Shares: on the
+  // tabs' centre and flush with the rightmost menu bar icon.
+  function pinTop(host, tab, db, noTab) {
+    host.style.removeProperty("flex-wrap");
+    db.style.setProperty("position", "relative", "important");
+    host.style.setProperty("position", "absolute", "important");
+    host.style.setProperty("display", "inline-flex", "important");
+    host.style.setProperty("align-items", "center", "important");
+    host.style.setProperty("gap", "12px", "important");
+    host.style.setProperty("margin", "0", "important");
+    host.style.setProperty("z-index", "3", "important");
+    // Align the visible button rather than the host box, since an inner offset (Update.css's
+    // 13px vhshift on the span) pushes the content down inside it. The inner margins go, the
+    // host's gap is the only spacing, and the host is nudged until the button's centre sits
+    // on the tab row's centre.
+    var inn = host.querySelectorAll("span, input, button");
+    for (var n2 = 0; n2 < inn.length; n2++) {
+      inn[n2].style.setProperty("margin-top", "0", "important"); inn[n2].style.setProperty("margin-bottom", "0", "important");
+      inn[n2].style.setProperty("margin-left", "0", "important"); inn[n2].style.setProperty("margin-right", "0", "important");
+    }
+    var tr0 = tab.getBoundingClientRect(), dr = db.getBoundingClientRect();
+    // non-tabbed: just above the list; tabbed: on the tab row's centre
+    var anchorY = noTab ? (tr0.top - (host.offsetHeight || 30) / 2 - 6) : (tr0.top + tr0.height / 2);   // 30 = --tt-md-h
+    // The right edge is flush with the visually rightmost menu bar icon, since the icons and the
+    // usage meter can be reordered by drag. Fallbacks: the table edge, then the page padding.
+    var ref = null, mi = document.querySelectorAll("#menu .nav-tile.right .nav-item.util > a, #menu .usage-bar");
+    for (var m2 = 0; m2 < mi.length; m2++) {
+      if (!mi[m2].offsetHeight) continue;
+      var mr2 = mi[m2].getBoundingClientRect().right;
+      if (ref == null || mr2 > ref) ref = mr2;
+    }
+    // header.js adopts the bell and burger into the menu row as <span> siblings of the
+    // .nav-item.util > a links, so the query above misses them. [data-tt-trig] covers the
+    // adopted state, #UserProfile the moment before adoption and theming off.
+    if (document.documentElement.classList.contains("tt-header-on")) {
+      var dk = document.querySelectorAll("#menu .nav-tile.right [data-tt-trig], #UserProfile > div:nth-child(2) > span");
+      for (var d2 = 0; d2 < dk.length; d2++) {
+        var dr2 = dk[d2].getBoundingClientRect();
+        if (dr2.width > 0 && dr2.height > 0 && (ref == null || dr2.right > ref)) ref = dr2.right;
+      }
+    }
+    if (ref == null) { var tbl = document.querySelector("#plugin_table, table.tt-plug"); if (tbl) ref = tbl.getBoundingClientRect().right; }
+    var pr = ref != null ? Math.max(0, Math.round(dr.right - ref)) : Math.round(parseFloat(getComputedStyle(db).paddingRight) || 16);
+    if ((parseInt(host.style.right, 10) || -1) !== pr) host.style.setProperty("right", pr + "px", "important");
+    var btn = null, cand2 = host.querySelectorAll("input, button");
+    for (var c2 = 0; c2 < cand2.length; c2++) { if (cand2[c2].offsetHeight) { btn = cand2[c2]; break; } }
+    var refEl = btn || host, rr = refEl.getBoundingClientRect();
+    var cur = parseInt(host.style.top, 10); if (isNaN(cur)) { cur = Math.round(anchorY - dr.top - (host.offsetHeight || 30) / 2); host.style.setProperty("top", cur + "px", "important"); rr = refEl.getBoundingClientRect(); }
+    var need = Math.round(cur + (anchorY - (rr.top + rr.height / 2)));
+    if (Math.abs(need - cur) > 1) host.style.setProperty("top", need + "px", "important");
+  }
+  // The docked bar sits on Unraid's footer where that is fixed, and the page keeps clear of it, as
+  // docker.js syncFooterDock() does for the Docker tab: the footer's and the bar's heights go
+  // into the same variables.
+  function dockMeasure(host) {
+    var f = document.getElementById("footer"), root = document.documentElement;
+    var h = f && getComputedStyle(f).position === "fixed" ? f.offsetHeight : 0;
+    var bh = Math.round(host.getBoundingClientRect().height);
+    root.style.setProperty("--tt-footer-h", (h > 0 && h < 160 ? h : 0) + "px");
+    if (bh > 0 && bh < 200) root.style.setProperty("--tt-actbar-h", bh + "px");
   }
   // Unraid shows Update All only from two pending plugin updates; one is reason enough. Unraid
   // hides it while an update runs, so a click on it keeps it hidden until the pending set changes.
@@ -649,7 +674,8 @@
       : de ? cur + " von " + n + " Plugins " + (cur === 1 ? "ist" : "sind") + " aktuell." : cur + " of " + n + " plugins " + (cur === 1 ? "is" : "are") + " up to date.";
     var needs = up ? [{ key: "update", count: up, tone: "warn", label: up === 1 ? (de ? "Update bereit" : "update ready") : (de ? "Updates bereit" : "updates ready"),
       action: de ? "Alle aktualisieren" : "Update all", glyph: "Sync", disabled: !canUpdate }] : [];
-    return { tone: needs.length ? "warn" : "ok", title: title, needs: needs };
+    var short = up ? up + "/" + n + (de ? " mit Update" : " with an update") : cur === n ? (de ? "Alle aktuell" : "All up to date") : cur + "/" + n + (de ? " aktuell" : " up to date");
+    return { tone: needs.length ? "warn" : "ok", title: title, short: short, needs: needs };
   }
   // GlimStone's StatusSummary on a list page: the sentence beside its mark, and under it each count
   // that wants something with the button that takes care of it. docker.js and plugins.js draw it
@@ -662,7 +688,10 @@
     mark.setAttribute("aria-hidden", "true");
     mark.innerHTML = T.glyph ? T.glyph(view.tone === "ok" ? "Check" : view.tone === "fail" ? "Close" : "Warning") : "";
     line.appendChild(mark);
-    line.appendChild(el("p", "tt-sum-title", view.title));
+    // A narrow window takes the sentence's short form.
+    var title = line.appendChild(el("p", "tt-sum-title"));
+    title.appendChild(el("span", "tt-sum-long", view.title));
+    if (view.short) title.appendChild(el("span", "tt-sum-short", view.short));
     box.appendChild(line);
     if (!view.needs.length) return box;
     var list = el("ul", "tt-sum-needs");
@@ -679,26 +708,43 @@
     box.appendChild(list);
     return box;
   }
-  // The summary stands above the list and the tiles, read from Unraid's status column, and is drawn
-  // again only when what it says changed, so a keyboard user keeps the button they are on.
+  // In a bar the waiting updates are counted at the bar's own update-all button, so the summary
+  // leaves that need out.
+  function barView(view) {
+    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.filter(function (n) { return n.key !== "update"; }) };
+  }
+  // The number of waiting updates as a badge in front of the update-all button, with the words
+  // for a screen reader, gone with the last update.
+  function barCount(btn, view) {
+    var need = view ? view.needs.filter(function (n) { return n.key === "update"; })[0] : null;
+    var c = document.getElementById("tt-sum-upd");
+    if (!btn || !need) { if (c) c.remove(); return; }
+    if (!c) { c = el("span", "tt-sum-count tt-bar-count"); c.id = "tt-sum-upd"; }
+    c.setAttribute("data-tone", need.tone);
+    c.textContent = String(need.count);
+    c.appendChild(el("span", "tt-sum-sr", " " + need.label));
+    if (c.nextSibling !== btn) btn.parentNode.insertBefore(c, btn);
+  }
+  // The summary leads the bar with Unraid's check and update-all buttons, the same as on the Docker
+  // tab, read from Unraid's status column, and is drawn again only when what it says changed, so a
+  // keyboard user keeps the button they are on.
   function plugSyncSummary() {
     var tb = document.getElementById("plugin_table"), list = document.getElementById("plugin_list"), old = document.getElementById("tt-plug-sum");
-    if (!tb || !list) { if (old) old.remove(); return; }
+    var host = document.getElementById("tt-plugbtns"), ua = document.querySelector("#updateall input");
+    if (!tb || !list || !host) { if (old) old.remove(); barCount(null); return; }
     var rows = Array.prototype.filter.call(list.children, function (tr) { return tr.children.length >= 6; }).map(function (tr) {
       var sid = tr.children[4], update = !!sid.querySelector("input.update:not(:disabled)");
       return { update: update, current: !update && !!sid.querySelector(".green-text, .fa-check") };
     });
-    var ua = document.querySelector("#updateall input");
     var view = plugSummaryView(rows, !!ua && !ua.disabled);
+    barCount(ua, view);
     if (!view) { if (old) old.remove(); return; }
     var sig = JSON.stringify(view);
-    if (old && old.dataset.ttSig === sig) return;
-    var box = summaryBox(view, function () { var b = document.querySelector("#updateall input"); if (b && !b.disabled) b.click(); });
+    if (old && old.dataset.ttSig === sig && old.parentNode === host) return;
+    var box = summaryBox(barView(view), function () {});
     box.id = "tt-plug-sum"; box.dataset.ttSig = sig;
-    var focus = old ? Array.prototype.indexOf.call(old.querySelectorAll("button"), document.activeElement) : -1;
-    var at = tb.closest(".TableContainer") || tb;
-    if (old) old.parentNode.replaceChild(box, old); else at.parentNode.insertBefore(box, at);
-    if (focus >= 0) { var again = box.querySelectorAll("button")[focus]; if (again) again.focus(); }
+    if (old) old.remove();
+    host.insertBefore(box, host.firstChild);
   }
   // Colours the page tab buttons: colorFor() gives the accent, or a rotated palette colour in
   // rainbow mode, so the active tab follows the theme.

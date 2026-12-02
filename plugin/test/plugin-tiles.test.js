@@ -185,7 +185,7 @@ console.log('\nThe view: one switch and one key');
   store['tt.pluginview'] = 'list';
   ok('tt.pluginview = list shows Unraid\'s list', R.view() === 'list');
   ok('the switch writes tt.pluginview', /var KEY = "tt\.pluginview";/.test(js) && /s\(KEY, o\[0\]\)/.test(js));
-  ok('there is one switch, leading the buttons pinned to the tab bar', (js.match(/el\("span", "tt-plt-vsw"\)/g) || []).length === 1 && /document\.getElementById\("tt-plugbtns"\)/.test(js) && /host\.insertBefore\(sw, host\.firstChild\)/.test(js));
+  ok('there is one switch, in the holder pinned to the tab bar', (js.match(/el\("span", "tt-plt-vsw"\)/g) || []).length === 1 && /document\.getElementById\("tt-plugtop"\)/.test(js) && /host\.insertBefore\(sw, host\.firstChild\)/.test(js));
   ok('it offers Liste and Kacheln with the view glyphs', /\[\["list", "ViewList"\], \["tiles", "ViewGrid"\]\]/.test(js) && /list: "Liste", tiles: "Kacheln"/.test(js));
   const settings = read('scripts/settings.js');
   const row = grabFn(settings, 'pluginViewRow');
