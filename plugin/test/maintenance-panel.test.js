@@ -156,6 +156,8 @@ console.log('\nIn the window, a step waiting for the fortress links to the Fortr
   ok('it works while a run locks the plan', grab('onClick').indexOf('"tofortress"') < grab('onClick').indexOf('locked(el)'));
   const css = read('styles/maintenance.css');
   ok('the link stays in sight beside its step', /html \.tt-mw \.tt-mw-avail a\.tt-mw-link \{[^}]*opacity: 1/.test(css));
+  ok('the bar button follows both update buttons', /var after = barEl\.querySelector\('input\[type=button\]\[onclick\^="updateAll\("\]'\) \|\| barEl\.querySelector\('input\[type=button\]\[onclick\^="checkAll\("\]'\);/.test(read('scripts/maintenance.js')));
+  ok('its words stay on one line inside the pill, and the status beside it wraps instead', /html \.tt-mw a\.tt-mw-link \{[^}]*white-space: nowrap;[^}]*flex: none;/.test(css));
   ok('the card follows each step the Fortress tab takes', /window\.TTMaint = \{[^}]*refresh: load/.test(js));
 }
 

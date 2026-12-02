@@ -58,14 +58,30 @@ function bar(lang, values) {
   const T = { allContainers: 'Alle Container', barAdd: 'Container hinzufügen', barCheck: 'Nach Aktualisierungen suchen', barUpdateAll: 'Alle aktualisieren', barSizes: 'Containergröße', bulkStartAll: 'Alle starten', startorder: 'In Reihenfolge starten', bulkStopAll: 'Alle stoppen', bulkPauseAll: 'Alle pausieren', bulkResumeAll: 'Alle fortsetzen' };
   const env = {
     document: { documentElement: { lang } },
-    window: { TTTheme: { menu: (anchor, items) => menus.push(items) }, planRuns: [] },
+    window: { TTTheme: { menu: (anchor, items) => menus.push(items) }, planRuns: [], plan: {} },
   };
   const fold = new Function('document', 'window', 'T', 'El',
-    'var MARK = "data-tt", daemonUp = null; function savePlan(go) { window.planRuns.push(go); } function t(k) { return T[k]; } function el(tag, cls, txt) { var e = new El(tag, cls); if (txt) e.textContent = txt; return e; }\n' +
+    'var MARK = "data-tt", daemonUp = null, workingPlan = window.plan; function savePlan(go) { window.planRuns.push(go); return { then: function (f) { f(); } }; } function t(k) { return T[k]; } function el(tag, cls, txt) { var e = new El(tag, cls); if (txt) e.textContent = txt; return e; }\n' +
     grabVar('BAR_LABELS') + '\n' + grabVar('BAR_FOLD') + '\n' + grab('barNative') + '\n' + grab('ttLabelled') + '\n' + grab('foldBar') + '\nreturn foldBar;')(env.document, env.window, T, El);
   return { b, fold, menus, env };
 }
 const UNRAID_DE = [['addContainer', 'Container hinzufügen'], ['startAll', 'Alle starten'], ['stopAll', 'Alle stoppen'], ['pauseAll', 'Alle pausieren'], ['resumeAll', 'Alle fortsetzen'], ['checkAll', 'Nach Aktualisierungen suchen'], ['updateAll', 'Alle Aktualisieren'], ['contSizes', 'Containergröße']];
+
+console.log('\nAlle starten follows the start plan');
+{
+  const plain = bar('de', UNRAID_DE);
+  plain.fold(plain.b);
+  plain.b.querySelector('.tt-allct').listeners.click({ preventDefault() {}, stopPropagation() {} });
+  plain.menus[0][0].run();
+  ok('without a plan it is Unraid\'s own start-all', plain.env.window.planRuns.length === 0 && plain.b.querySelector('input[type=button][onclick^="startAll("]').clicks === 1);
+  const planned = bar('de', UNRAID_DE);
+  planned.env.window.plan.db = { name: 'db' };
+  planned.fold(planned.b);
+  planned.b.querySelector('.tt-allct').listeners.click({ preventDefault() {}, stopPropagation() {} });
+  ok('the menu offers no entry of its own for the order', planned.menus[0].every((i) => i.label !== 'In Reihenfolge starten'));
+  planned.menus[0][0].run();
+  ok('with a plan it runs the plan first, then Unraid\'s start-all for the rest', JSON.stringify(planned.env.window.planRuns) === '[true]' && planned.b.querySelector('input[type=button][onclick^="startAll("]').clicks === 1);
+}
 
 console.log('\nThe four run-everything buttons fold into one menu');
 {
@@ -79,14 +95,14 @@ console.log('\nThe four run-everything buttons fold into one menu');
   ok('"Container hinzufügen" is the primary button', b.kids[0].has('tt-bar-primary') && b.kids.filter((k) => k.has('tt-bar-primary')).length === 1);
   ok('Unraid\'s "Alle Aktualisieren" reads in sentence case', b.querySelector('input[type=button][onclick^="updateAll("]').value === 'Alle aktualisieren');
   btn.listeners.click({ preventDefault() {}, stopPropagation() {} });
-  ok('a click opens the menu with the four actions', menus.length === 1 && menus[0].map((i) => i.label).join(', ') === 'Alle starten, Alle stoppen, Alle pausieren, Alle fortsetzen, In Reihenfolge starten', menus[0].map((i) => i.label).join(', '));
+  ok('a click opens the menu with the four actions', menus.length === 1 && menus[0].map((i) => i.label).join(', ') === 'Alle starten, Alle stoppen, Alle pausieren, Alle fortsetzen', menus[0].map((i) => i.label).join(', '));
   menus[0][2].run();
   ok('an entry clicks its native button', b.querySelector('input[type=button][onclick^="pauseAll("]').clicks === 1);
   btn.listeners.keydown({ key: 'ArrowDown', preventDefault() {} });
   ok('Arrow down opens it from the keyboard', menus.length === 2);
   b.querySelector('input[type=button][onclick^="stopAll("]').disabled = true;
   btn.listeners.keydown({ key: 'Enter', preventDefault() {} });
-  ok('a native Unraid has disabled stays out of the menu', menus[2].map((i) => i.label).join(', ') === 'Alle starten, Alle pausieren, Alle fortsetzen, In Reihenfolge starten');
+  ok('a native Unraid has disabled stays out of the menu', menus[2].map((i) => i.label).join(', ') === 'Alle starten, Alle pausieren, Alle fortsetzen');
   b.kids.forEach((k) => { if (k.tag === 'input') k.disabled = true; });
   fold(b);
   ok('while Unraid runs an action the menu button is disabled too', btn.attrs['aria-disabled'] === 'true');

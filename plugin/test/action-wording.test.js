@@ -39,7 +39,7 @@ console.log('\nOne name per thing');
 {
   ok('the start plan is the start plan in English too', /plan: "Start plan"/.test(docker) && /en: "Start plan" \}/.test(docker) && /T\("Startplan", "Start plan"\)/.test(settings));
   ok('no English label calls it just "Plan"', !/"Plan"/.test(docker) && !/"Plan"/.test(settings));
-  ok('starting in its order says so in the bar menu', /label: t\("startorder"\)/.test(docker) && !/save: "Startplan speichern"/.test(docker));
+  ok('the run in the plan\'s order keeps its name in its toast', /flash\(t\("startorder"\) \+ "…"\)/.test(docker) && !/save: "Startplan speichern"/.test(docker));
 }
 
 console.log('\nThe run state speaks the interface language');

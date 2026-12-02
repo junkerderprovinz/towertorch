@@ -677,7 +677,8 @@
     else go();
   }
 
-  // the bar button, put next to "Check for updates" whenever docker.js arranges the bar
+  // The bar button follows the two update buttons, "Check for updates" and "Update all", whenever
+  // docker.js arranges the bar.
   function bar(barEl) {
     var b = barEl.querySelector(".tt-maintbtn");
     if (!b) {
@@ -688,8 +689,8 @@
       S.bars.push(b);
       if (!S.o) load();
     }
-    var check = barEl.querySelector('input[type=button][onclick^="checkAll("]');
-    if (check ? b.previousElementSibling !== check : b.parentElement !== barEl) barEl.insertBefore(b, check ? check.nextSibling : null);
+    var after = barEl.querySelector('input[type=button][onclick^="updateAll("]') || barEl.querySelector('input[type=button][onclick^="checkAll("]');
+    if (after ? b.previousElementSibling !== after : b.parentElement !== barEl) barEl.insertBefore(b, after ? after.nextSibling : null);
     paintBar(b);
   }
   function busyLabel() {

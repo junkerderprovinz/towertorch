@@ -120,6 +120,8 @@
         if (dr2.width > 0 && dr2.height > 0 && (ref == null || dr2.right > ref)) ref = dr2.right;
       }
     }
+    // A sidebar theme keeps these icons in its menu at the page's left, which is no edge for the tab row.
+    if (ref != null && ref < dr.left + dr.width / 2) ref = null;
     if (ref == null) { var tbl = document.querySelector("#plugin_table, table.tt-plug"); if (tbl) ref = tbl.getBoundingClientRect().right; }
     var pr = ref != null ? Math.max(0, Math.round(dr.right - ref)) : Math.round(parseFloat(getComputedStyle(db).paddingRight) || 16);
     if ((parseInt(host.style.right, 10) || -1) !== pr) host.style.setProperty("right", pr + "px", "important");

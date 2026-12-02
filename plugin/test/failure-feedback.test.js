@@ -83,7 +83,7 @@ console.log('\ndocker.js: flash() shakes the control it is given');
   flash('Error: y', true);
   ok('a failure with no control only toasts', shaken.length === 1);
 
-  ok('the start order in the bar menu runs through savePlan', /run: function \(\) \{ savePlan\(true\); \}/.test(docker));
+  ok('Alle starten with a plan runs through savePlan', /savePlan\(true\)\.then\(native\)/.test(docker));
   ok('savePlan reports with its control, also when the apply after it fails', /function savePlan\(thenApply, ctl\)[^\n]*return apply\(ctl\)[^\n]*flash\("Error: " \+ e\.message, true, ctl\)/.test(docker));
   ok('apply reports with its control', /function apply\(ctl\)[^\n]*flash\("Error: " \+ e\.message, true, ctl\)/.test(docker));
   ok('the editor save passes its button', /saveEditor\(name, readWatchdog\(\), readSchedules\(\), readNursery\(\), false, bSave\)/.test(docker));
