@@ -20,7 +20,7 @@ function grab(src, name) {
   for (let k = src.indexOf('{', i); k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } }
   throw new Error('unbalanced function: ' + name);
 }
-const vms = read('scripts/vms.js');
+const vms = read('scripts/vms.js'), plugins = read('scripts/plugins.js');
 const sheet = read('sheets/TowerTorch.VmTab.css');
 
 // Just enough of a DOM for the bar: a tree, classes, inline custom properties and rectangles.
@@ -103,6 +103,7 @@ console.log('\nWhere it docks');
   p.footer.position = 'relative';
   p.api.syncVmBar();
   ok('a footer in the page flow lifts nothing', root['--tt-footer-h'] === '0px');
+  ok('the Plugins bar is measured with the same function', grab(vms, 'dockMeasure') === grab(plugins, 'dockMeasure'));
 }
 
 console.log('\nWhen the area goes');

@@ -130,15 +130,17 @@
     var need = Math.round(cur + (anchorY - (rr.top + rr.height / 2)));
     if (Math.abs(need - cur) > 1) host.style.setProperty("top", need + "px", "important");
   }
-  // The docked bar sits on Unraid's footer where that is fixed, and the page keeps clear of it, as
-  // docker.js syncFooterDock() does for the Docker tab: the footer's and the bar's heights go
-  // into the same variables.
+  // The docked bar stands on Unraid's footer where that is fixed and spans the page content, so the
+  // menu of a sidebar theme never covers its start. The footer's and the bar's heights go into the
+  // variables that keep the page clear of it, as docker.js syncFooterDock() does on the Docker tab.
   function dockMeasure(host) {
-    var f = document.getElementById("footer"), root = document.documentElement;
+    var f = document.getElementById("footer"), db = document.getElementById("displaybox"), root = document.documentElement;
     var h = f && getComputedStyle(f).position === "fixed" ? f.offsetHeight : 0;
-    var bh = Math.round(host.getBoundingClientRect().height);
+    var bh = Math.round(host.getBoundingClientRect().height), dr = db.getBoundingClientRect(), ds = getComputedStyle(db);
     root.style.setProperty("--tt-footer-h", (h > 0 && h < 160 ? h : 0) + "px");
     if (bh > 0 && bh < 200) root.style.setProperty("--tt-actbar-h", bh + "px");
+    host.style.setProperty("--tt-dock-l", Math.round(dr.left + parseFloat(ds.paddingLeft)) + "px");
+    host.style.setProperty("--tt-dock-r", Math.max(0, Math.round(root.clientWidth - dr.right + parseFloat(ds.paddingRight))) + "px");
   }
   // Unraid shows Update All only from two pending plugin updates; one is reason enough. Unraid
   // hides it while an update runs, so a click on it keeps it hidden until the pending set changes.
