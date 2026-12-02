@@ -4401,8 +4401,9 @@
   }
   // The arrows rest in the bottom corner and show only while the page scrolls, so they never sit
   // over a card for long. Their floor is whatever is docked at the viewport's bottom edge, the
-  // fixed footer or the action bar of the Docker or Plugins tab, measured here rather than assumed,
-  // so a page without either keeps them in the corner.
+  // fixed footer or the action bar of the Docker, Plugins or VMs tab, measured here rather than
+  // assumed, so a page without one keeps them in the corner. The VMs tab docks Unraid's own
+  // div.js-actions, so it needs no selector of its own.
   var ttArrowsIdle = 0, ttArrowsFloor = -1;
   function ttArrowsFloorMeasure() {
     var vh = document.documentElement.clientHeight, floor = 0;
