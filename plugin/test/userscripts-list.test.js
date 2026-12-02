@@ -35,7 +35,9 @@ console.log('\nA script row in the list view');
   ok('the plugin\'s fixed cell widths are lifted', /min-width:\s*0\s*!important/.test(cells) && /max-width:\s*none\s*!important/.test(cells), cells);
   ok('a description keeps a readable line length', /max-width:\s*\d+ch/.test(decls(PAGE + ' .ca_descEdit')));
   ok('rows are parted by a hairline', /border-top:\s*1px solid/.test(decls(PAGE + ' .category-scripts.vm-list tr + tr')));
-  ok('on a narrow screen the controls wrap under the name', /@media \(max-width: \d+px\)\s*\{[^}]*\.category-scripts\.vm-list tr\s*\{[^}]*grid-template-columns:\s*1fr/.test(css.replace(/\s+/g, ' ')));
+  const tsel = decls(PAGE + ' .category-scripts td > .tt-tsel > .tt-tsel-trigger');
+  ok('the schedule select fits its column, clear of the custom cron field beside it', /min-width:\s*0\s*!important/.test(tsel) && /width:\s*100%\s*!important/.test(tsel) && /max-width:\s*100%\s*!important/.test(decls(PAGE + ' .category-scripts td > .tt-tsel')), tsel);
+  ok('on a narrow screen the controls wrap under the name',/@media \(max-width: \d+px\)\s*\{[^}]*\.category-scripts\.vm-list tr\s*\{[^}]*grid-template-columns:\s*1fr/.test(css.replace(/\s+/g, ' ')));
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
