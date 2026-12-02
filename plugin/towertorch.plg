@@ -29,18 +29,23 @@
 
 <CHANGES>
 ### 1.6.1
-TowerTorch moves to GlimStone 5.0.4 and gets a softer look. Docker and Plugins open with a summary of what wants your attention, the settings page gets a navigation of its own, and notifications move to a card of channels. Three new settings decide how light falls on the UI, how its glyphs are drawn and whether groups sit on cards of their own.
+TowerTorch moves to GlimStone 5.0.4 and gets a softer look. Docker, Plugins and VMs share one action bar at the foot of the page that says how things stand, the settings page gets a navigation of its own, and notifications move to a card of channels. Three new settings decide how light falls on the UI, how its glyphs are drawn and whether groups sit on cards of their own.
 
 ✨ **Added**
 - **Light, Glyphs and Layout in the Theming card.** Light puts a bright top edge on cards and buttons, which is the default, lets light fall in from above with a soft glow round the accent, a selection and a switch that is on, or leaves plain shadows. Glyphs draws every TowerTorch glyph filled or as a line drawing. Layout gives a group inside a card or a window a surface of its own, or lays it flat on what holds it.
 - **A navigation for the settings page.** With cards, the sections on the left are tiles you can drag into an order of your own, or move with Alt and the arrow keys, and Reset tile order puts them back. Without cards they are a plain list in three groups. On a phone the list and a section take turns.
-- **A summary at the top of Docker and Plugins.** One sentence says how things stand, such as "22 of 24 containers are running." Beside it stands only what wants something, each with its button: an unhealthy container to restart, a stopped container set to autostart, or waiting updates with Update all.
+- **A summary in the action bar.** Docker, Plugins and VMs keep their buttons in a bar docked at the foot of the page, and a sentence at its start says how things stand, such as "22 of 24 containers are running." Beside it stands only what wants something: an unhealthy container to restart or a stopped container set to autostart, each with its button, and waiting updates with their count, which the bar's Update all takes care of.
 - **Notification channels in a card.** The Notifications card lists your channels the way FireSquire and TollRoll do, each with a switch and a test, and every channel can pick which alerts it gets: watchdog restarts, a container running again, failed starts, schedule errors, auto-stop when idle, bandwidth limits that don't take effect and the maintenance plan's summary. Channels set up with the old Unraid switch or webhook field carry over.
+
+⚡ **Improved**
+- **Start all follows the start plan.** With a start plan set up, Start all starts the plan's containers in their order and then the rest, so the separate Start in order is gone. The start plan window saves when you close it, which replaces Save start plan.
 
 🎨 **Design**
 - **GlimStone 5.0.4.** The ground, the cards and the text move from grey to stone: steps of lightness with a faint share of your accent's hue, so a warm accent warms the page and a grey one leaves it grey. Cards, fields, lists and menus no longer draw a frame and stand apart by their step and a light top edge. OLED, the light themes and TowerTorch's own windows follow the same steps, and FireSquire, ShipLog and TollRoll take their colours from TowerTorch.
 - **One action per row.** Every container and VM row shows the action its state calls for, such as Start, Resume or its WebUI, with More beside it for everything else. Both buttons stay in view. On the row you point at they lift off it, and the one under the pointer fills with your colour. A click on a container's icon opens Unraid's own menu again.
-- **ShipLog's status on the Plugins tab is a badge**, as on the Docker tab: grey while a plugin is up to date and in the warning colour while an update waits, in the tile view too.
+- **One bar on Docker, Plugins and VMs.** The three bars have the same height, stay inside the page content and keep clear of a sidebar theme's menu. On Docker the maintenance plan's button follows Update all.
+- **Docker's view controls at the top.** List, Grid and Folder, a Basic and Advanced selector and the gear sit at the top right of the Docker tab, the way List and Tiles do on Plugins.
+- **Every plugin state on the Plugins tab is a badge**, as on the Docker tab: grey while a plugin is up to date and in the warning colour while an update waits, in the tile view too. A row shows one changelog, and the installed and the new version share a line, so every row has the same height.
 - **Softer state colours.** Running, warning and error come in softer hues, and a state button or pill is a light wash of its colour under its own words instead of a solid block. Stopped is a quiet grey.
 - **IBM Plex Sans.** With theming on, the web UI sets its words in GlimStone's typeface. It ships with the plugin for Latin, Cyrillic, Greek and Vietnamese, so it shows without internet too.
 - **Quieter controls.** Fields rest on a faint wash and brighten on focus, and a disabled control keeps a faint wash with dimmed words instead of turning see-through. A switch keeps the same room round its knob in every state, and corners are a step rounder.
@@ -52,6 +57,7 @@ TowerTorch moves to GlimStone 5.0.4 and gets a softer look. Docker and Plugins o
 - **Buttons on the settings page in the azure and gray themes.** Choose logo, Remove and Open showed Unraid's light button with a line round it on the dark settings card. They look like the other buttons again.
 - **A chosen option keeps its words under the pointer.** In a selector such as the colour mode, the chosen option's words turned white under the pointer and could vanish on a light accent.
 - **The spinner shows in a Windows contrast theme.** The theme dropped the gradients its arcs are drawn with, so it vanished.
+- **User Scripts schedules stay in their column.** With theming on, a script's schedule field reached over the fields beside it.
 - **Unraid shows the whole alert.** An alert with several lines, such as the maintenance plan's summary, reached Unraid's notifications cut off after its first line. Its lines arrive joined into one, and every other channel still gets them as written (ParleyPort 1.3.9).
 
 🌐 **Translations**
