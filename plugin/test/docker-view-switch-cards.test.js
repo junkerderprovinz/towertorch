@@ -62,7 +62,7 @@ const stubs = `
   function setTimeout(f) { timers.push(f); }
 `;
 const api = new Function('Node', 'document', 'window', 'colview',
-  stubs + [grabFn('isAdvancedView'), grabFn('isAdvancedViewReal'), grabFn('colOn'), grabFn('card'), grabFn('ensureBarToggle')].join('\n') +
+  stubs + [grabFn('isAdvancedView'), grabFn('isAdvancedViewReal'), grabFn('colOn'), grabFn('card'), grabFn('ensureBarToggle'), grabFn('markAdv')].join('\n') +
   '\nreturn { card: card, bar: ensureBarToggle, calls: calls, timers: timers, setMode: function (m) { mode = m; } };');
 
 function setup(colview) {
@@ -96,8 +96,12 @@ for (const m of ['grid', 'folder']) {
   a.setMode(m);
   const bar = Node('div', 'js-actions');
   a.bar(bar);
-  const tg = bar.querySelector('.tt-set-toggle');
-  tg.on.click({ preventDefault() {}, stopPropagation() {} });
+  const [basic, adv] = bar.querySelectorAll('.tt-seg-btn');
+  ok(m + ': a selector of two, Einfach chosen', basic.getAttribute('data-v') === 'basic' && basic.getAttribute('aria-pressed') === 'true' && adv.getAttribute('aria-pressed') === 'false');
+  basic.on.click({ preventDefault() {}, stopPropagation() {} });
+  ok(m + ': the chosen one does nothing', /docker_listview_mode=basic/.test(doc.cookie) && a.calls.render === 0);
+  adv.on.click({ preventDefault() {}, stopPropagation() {} });
+  ok(m + ': Erweitert takes the choice', adv.getAttribute('aria-pressed') === 'true' && basic.getAttribute('aria-pressed') === 'false');
   ok(m + ': the cookie says advanced', /docker_listview_mode=advanced/.test(doc.cookie), doc.cookie);
   ok(m + ': the view is drawn again', a.calls.render === 1, String(a.calls.render));
   a.timers.forEach((f) => f());
@@ -108,7 +112,7 @@ for (const m of ['grid', 'folder']) {
   doc.cookie = 'docker_listview_mode=basic';
   const bar = Node('div', 'js-actions');
   a.bar(bar);
-  bar.querySelector('.tt-set-toggle').on.click({ preventDefault() {}, stopPropagation() {} });
+  bar.querySelectorAll('.tt-seg-btn')[1].on.click({ preventDefault() {}, stopPropagation() {} });
   ok('list: no card view is drawn', a.calls.render === 0);
   a.timers.forEach((f) => f());
   ok('list: the fallback repaint still runs', a.calls.enhance === 1, String(a.calls.enhance));
