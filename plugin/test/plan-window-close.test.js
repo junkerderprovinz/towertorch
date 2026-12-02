@@ -1,7 +1,7 @@
 // A row's start plan window writes its plan fields to the page's working plan as they change. When
 // the window closes, a changed plan is saved, unless the window's own Save, which writes the plan
-// too, already did. The gear menu carries no start plan buttons, and starting in the plan's order
-// lives in the bar's Alle Container menu.
+// too, already did. The gear menu carries no start plan buttons, and Alle starten in the bar starts
+// the plan's containers in its order before the rest.
 const fs = require('fs');
 const path = require('path');
 const { DIR } = require('./cascade');
@@ -41,8 +41,8 @@ console.log('\nWhere the start order runs from');
 {
   const menu = grab('buildMenu');
   ok('the gear menu has no start plan buttons', !/t\("startorder"\)/.test(menu) && !/savePlan/.test(menu));
-  ok('the bar\'s Alle Container menu starts in the plan\'s order', /items\.push\(\{ glyph: "Sort", label: t\("startorder"\), run: function \(\) \{ savePlan\(true\); \} \}\)/.test(grab('foldBar')));
-  ok('but only while the engine runs', /if \(daemonUp !== false\) items\.push\(\{ glyph: "Sort"/.test(grab('foldBar')));
+  ok('Alle starten runs the plan first while the engine runs and a plan is set', /var inOrder = f2\[0\] === "startAll" && daemonUp !== false && Object\.keys\(workingPlan\)\.length > 0;/.test(grab('foldBar')) && /savePlan\(true\)\.then\(native\)/.test(grab('foldBar')));
+  ok('savePlan hands back its promise, so a start can follow it', /function savePlan\(thenApply, ctl\) \{ flash\(t\("saving"\)\); return api\(/.test(js));
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

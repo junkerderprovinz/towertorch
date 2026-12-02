@@ -1087,11 +1087,12 @@
         var items = [];
         BAR_FOLD.forEach(function (f2) {
           var nb = barNative(bar, f2[0]); if (!nb || nb.disabled) return;
-          items.push({ glyph: f2[2], label: own ? t(f2[1]) : nb.value, run: function () { var n2 = barNative(bar, f2[0]); if (n2 && !n2.disabled) n2.click(); } });
+          var native = function () { var n2 = barNative(bar, f2[0]); if (n2 && !n2.disabled) n2.click(); };
+          // With a start plan, starting everything starts the plan's containers in its order first,
+          // and Unraid's own start-all brings up the rest after them.
+          var inOrder = f2[0] === "startAll" && daemonUp !== false && Object.keys(workingPlan).length > 0;
+          items.push({ glyph: f2[2], label: own ? t(f2[1]) : nb.value, run: inOrder ? function () { savePlan(true).then(native); } : native });
         });
-        // Starting every container in the plan's order runs everything too, so it stands with the
-        // others. The engine does it, with the plan saved first.
-        if (daemonUp !== false) items.push({ glyph: "Sort", label: t("startorder"), run: function () { savePlan(true); } });
         if (items.length) window.TTTheme.menu(btn, items);
       };
       btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });
@@ -4522,7 +4523,7 @@
     // in the plan sticks.
     return { nodes: nodes };
   }
-  function savePlan(thenApply, ctl) { flash(t("saving")); api("PUT", "plan", collectPlan()).then(function () { if (thenApply) return apply(ctl); flash(t("saved")); if (ctl) confirmCheck(ctl, ctl.firstChild); }).catch(function (e) { flash("Error: " + e.message, true, ctl); }); }
+  function savePlan(thenApply, ctl) { flash(t("saving")); return api("PUT", "plan", collectPlan()).then(function () { if (thenApply) return apply(ctl); flash(t("saved")); if (ctl) confirmCheck(ctl, ctl.firstChild); }).catch(function (e) { flash("Error: " + e.message, true, ctl); }); }
   // Persist this container's automation, the watchdog and schedules, together with the start
   // plan, then optionally run the plan. The config is PUT whole, so other containers' entries
   // and the notify block from the settings page are preserved. It is saved first and on its
