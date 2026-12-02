@@ -38,12 +38,17 @@ console.log('\nWhen they show');
   ok('the down arrow still goes at the bottom of the page', val(down, 'opacity', ['tt-arrows-live', 'tt-footer-at-bottom']) === '0');
 }
 
-// A minimal browser around the scroll handler: the timer runs by hand.
+// A minimal browser around the scroll handler: the timer runs by hand. A box described by its tag,
+// id and classes is found only by a selector that names it.
+const named = (list, el) => list.split(',').some((s) => {
+  const m = /^(\w*)((?:[#.][-\w]+)*)$/.exec(s.trim());
+  return !!m && (!m[1] || m[1] === el.tag) && (m[2].match(/[#.][-\w]+/g) || []).every((p) => (p[0] === '#' ? el.id === p.slice(1) : el.classes.includes(p.slice(1))));
+});
 function load(docked) {
   const cls = new Set(), vars = {}, timers = [];
   const root = { clientHeight: 800, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), contains: (c) => cls.has(c) }, style: { setProperty: (k, v) => { vars[k] = v; } } };
   const ctx = vm.createContext({
-    document: { documentElement: root, querySelectorAll: () => docked },
+    document: { documentElement: root, querySelectorAll: (sel) => docked.filter((d) => !d.tag || named(sel, d)) },
     getComputedStyle: (el) => ({ position: el.position }),
     setTimeout: (f, ms) => { timers.push([f, ms]); return timers.length; },
     clearTimeout: () => {},
@@ -66,6 +71,13 @@ console.log('\nThe scroll handler');
   const flow = load([box('relative', 744, 56), box('fixed', 820, 40)]);
   flow.ctx.ttArrowsWake();
   ok('a footer in the page flow or below the fold lifts nothing', flow.vars['--tt-arrows-floor'] === '0px', flow.vars['--tt-arrows-floor']);
+  const tagged = (tag, id, classes, b) => Object.assign(b, { tag, id, classes });
+  const bars = [['Docker', tagged('div', '', ['js-actions'], box('fixed', 724, 76))], ['Plugins', tagged('div', 'tt-plugbtns', ['tt-dock'], box('fixed', 744, 56))], ['VMs', tagged('div', '', ['js-actions', 'tt-dock'], box('fixed', 754, 46))]];
+  for (const [tab, bar] of bars) {
+    const w2 = load([tagged('div', 'footer', [], box('fixed', 800, 0)), tagged('div', '', ['tt-bulkbar'], box('fixed', 600, 40)), bar]);
+    w2.ctx.ttArrowsWake();
+    ok(`the docked bar of the ${tab} tab lifts them, a floating window does not`, w2.vars['--tt-arrows-floor'] === (800 - bar.getBoundingClientRect().top) + 'px', w2.vars['--tt-arrows-floor']);
+  }
   ok('the scroll listener is passive', /window\.addEventListener\("scroll", ttArrowsWake, \{ passive: true \}\);/.test(header));
 }
 
