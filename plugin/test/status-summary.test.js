@@ -108,7 +108,7 @@ console.log('\nThe drawing');
   const build = new Function('document', 'window', 'function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }\n' + grab(docker, 'summaryBox') + '\nreturn summaryBox;')({ createElement: (t) => new N(t) }, window);
   const ran = [];
   const calmBox = build(DE.docker([ct('a', 'running')], true), (n) => ran.push(n.key));
-  ok('nothing waiting: the sentence and its mark alone', calmBox.getAttribute('data-tone') === 'ok' && !calmBox.find('tt-sum-needs') && calmBox.find('tt-sum-title').textContent === 'Der Container läuft.');
+  ok('nothing waiting: the sentence and its mark alone', calmBox.getAttribute('data-tone') === 'ok' && !calmBox.find('tt-sum-needs') && calmBox.find('tt-sum-long').textContent === 'Der Container läuft.' && calmBox.find('tt-sum-short').textContent === '1/1 laufen');
   ok('the mark is the check, hidden from a screen reader', calmBox.find('tt-sum-mark').innerHTML === '<svg>Check</svg>' && calmBox.find('tt-sum-mark').getAttribute('aria-hidden') === 'true');
   const box = build(DE.docker([ct('a', 'running', { unhealthy: true }), ct('b', 'running', { update: true })], false), (n) => ran.push(n.key));
   ok('a failure wears the failure\'s mark', box.getAttribute('data-tone') === 'fail' && box.find('tt-sum-mark').innerHTML === '<svg>Close</svg>');
@@ -126,10 +126,38 @@ console.log('\nThe drawing');
   ok('a warning wears the warning\'s mark', build(DE.docker([ct('a', 'running', { update: true })], true), () => {}).find('tt-sum-mark').innerHTML === '<svg>Warning</svg>');
 }
 
+console.log('\nIn the bar');
+{
+  ok('docker.js and plugins.js share the bar helpers word for word', grab(docker, 'barView') === grab(plugins, 'barView') && grab(docker, 'barCount') === grab(plugins, 'barCount'));
+  const bar = new Function(grab(docker, 'barView') + '\nreturn barView;')();
+  const v = DE.docker([ct('a', 'running', { unhealthy: true }), ct('b', 'running', { update: true }), ct('c', 'exited', { autostart: true })], true);
+  const b = bar(v);
+  ok('the summary in the bar leaves the update to the bar\'s own button', keys(b) === 'restart:1 start:1' && keys(v) === 'restart:1 start:1 update:1');
+  ok('and keeps its sentence, its short form and its tone', b.title === v.title && b.short === v.short && b.tone === v.tone);
+  ok('Docker: the short form counts the running ones', DE.docker([ct('a', 'running'), ct('b', 'exited')], true).short === '1/2 laufen' && EN.docker([ct('a', 'running'), ct('b', 'exited')], true).short === '1/2 running');
+  const up = [pl('update'), pl('current'), pl('current')];
+  ok('Plugins: the short form counts the updates', DE.plugins(up, true).short === '1/3 mit Update' && EN.plugins(up, true).short === '1/3 with an update');
+  ok('or says all is current', DE.plugins([pl('current')], true).short === 'Alle aktuell' && DE.plugins([pl('current'), pl('')], true).short === '1/2 aktuell');
+  const made = [];
+  const doc = { getElementById: () => null, createElement: (t) => { const n = { tagName: t, attrs: {}, kids: [], className: '', textContent: '', setAttribute(k, x) { this.attrs[k] = x; }, appendChild(c) { this.kids.push(c); return c; } }; made.push(n); return n; } };
+  const count = new Function('document', 'function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }\n' + grab(docker, 'barCount') + '\nreturn barCount;')(doc);
+  const placed = [];
+  const btn = { parentNode: { insertBefore: (c, ref) => placed.push([c, ref]) } };
+  count(btn, v);
+  const c = placed[0] && placed[0][0];
+  ok('the update count goes in front of the update-all button', !!c && placed[0][1] === btn && c.id === 'tt-sum-upd' && /\btt-sum-count\b/.test(c.className) && c.attrs['data-tone'] === 'warn');
+  ok('as the number, with the words for a screen reader', c.textContent === '1' && c.kids[0].className === 'tt-sum-sr' && c.kids[0].textContent === ' Update bereit');
+  const css = read('styles/docker.css') + read('sheets/TowerTorch.Plugins.css');
+  ok('in the bar it leads and the buttons stand at its far end', /:is\(div\.js-actions, #tt-plugbtns\) > \.tt-sum \{[^}]*margin: 0 auto 0 0;/.test(css));
+  ok('a narrow window shows the short form', /@media \(max-width: 1279px\)[^@]*\.tt-sum-title:has\(\.tt-sum-short\) \.tt-sum-long \{ display: none; }/.test(css));
+  ok('the Plugins bar docks at the page foot from 768px, like the Docker bar', /@media \(min-width: 768px\)[^@]*#tt-plugbtns\.tt-dock \{[^}]*position: fixed !important;[^}]*bottom: var\(--tt-footer-h, 0px\);/.test(css));
+}
+
 console.log('\nWhere it stands and what it runs');
 {
   const sync = grab(docker, 'syncSummary');
-  ok('Docker: it stands above the list, also above the card view', /insertBefore\(box, gridHolder && gridHolder\.parentNode === tb\.parentNode \? gridHolder : tb\)/.test(sync));
+  ok('Docker: it leads the action bar at the page foot', /jsa\.insertBefore\(box, jsa\.firstChild\)/.test(sync) && /summaryBox\(barView\(view\)/.test(sync));
+  ok('Docker: the update count stands at the bar\'s update-all', /barCount\(upd, view\)/.test(sync) && /barCount\(null\)/.test(sync) && /#tt-sum-upd/.test(grab(docker, 'teardown')));
   ok('Docker: it goes with the area or the engine', /if \(dead \|\| !themingOn\(\)/.test(sync) && /"#tt-docker-sum"|tt-docker-sum/.test(grab(docker, 'teardown')));
   ok('Docker: it is drawn again only when something changed', /dataset\.ttSig === sig\) return/.test(sync));
   ok('Docker: every load and every redraw of the rows updates it', /syncSummary\(\)/.test(grab(docker, 'syncStateBadges')) && /syncSummary\(\)/.test(grab(docker, 'injectAllRowBadges')) && /syncSummary\(\)/.test(grab(docker, 'applyMode')));
@@ -137,7 +165,7 @@ console.log('\nWhere it stands and what it runs');
   ok('Docker: Alle aktualisieren clicks Unraid\'s own update-all', /barNative\(jsa, "updateAll"\)/.test(run) && /\.click\(\)/.test(run));
   ok('Docker: Starten and Neu starten go through the bulk action', /runBulkAction\(need\.names, need\.key\)/.test(run));
   const psync = grab(plugins, 'plugSyncSummary');
-  ok('Plugins: it stands above the list and the tiles', /insertBefore\(box, at\)/.test(psync) && /closest\("\.TableContainer"\)/.test(psync));
+  ok('Plugins: it leads the bar with Unraid\'s check and update-all', /host\.insertBefore\(box, host\.firstChild\)/.test(psync) && /summaryBox\(barView\(view\)/.test(psync) && /barCount\(ua, view\)/.test(psync));
   ok('Plugins: Alle aktualisieren clicks Unraid\'s own update all', /#updateall input/.test(psync));
   ok('Plugins: paint draws it', /plugSyncSummary\(\)/.test(grab(plugins, 'paint')));
 }

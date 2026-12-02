@@ -4401,12 +4401,12 @@
   }
   // The arrows rest in the bottom corner and show only while the page scrolls, so they never sit
   // over a card for long. Their floor is whatever is docked at the viewport's bottom edge, the
-  // fixed footer or the Docker action bar, measured here rather than assumed so a page without
-  // either keeps them in the corner.
+  // fixed footer or the action bar of the Docker or Plugins tab, measured here rather than assumed,
+  // so a page without either keeps them in the corner.
   var ttArrowsIdle = 0, ttArrowsFloor = -1;
   function ttArrowsFloorMeasure() {
     var vh = document.documentElement.clientHeight, floor = 0;
-    var docked = document.querySelectorAll("#footer, div.js-actions");
+    var docked = document.querySelectorAll("#footer, div.js-actions, #tt-plugbtns.tt-dock");
     for (var i = 0; i < docked.length; i++) {
       if (getComputedStyle(docked[i]).position !== "fixed") continue;
       var r = docked[i].getBoundingClientRect();

@@ -212,6 +212,18 @@ html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419)))); color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
 }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-btn.tt-sum-btn:disabled { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: not-allowed; }
+/* In the bar at the page foot the summary leads and the bar's buttons stand at its far end. Its
+   sentence is set like the bar's words, and a narrow window takes its short form. */
+:where(html.tt-docker-on, html.tt-on-plugins) :is(div.js-actions, #tt-plugbtns) > .tt-sum { flex: 0 1 auto; gap: 4px 16px; margin: 0 auto 0 0; }
+:where(html.tt-docker-on, html.tt-on-plugins) :is(div.js-actions, #tt-plugbtns) .tt-sum-title { font-size: var(--tt-text-body); white-space: nowrap; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-short { display: none; }
+@media (max-width: 1279px) {
+  :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-title:has(.tt-sum-short) .tt-sum-long { display: none; }
+  :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-short { display: inline; }
+}
+/* The waiting updates counted at the bar's update-all button, the words for a screen reader only. */
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-count.tt-bar-count { margin-inline-end: 6px; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (forced-colors: active) {
   :where(html.tt-docker-on, html.tt-on-plugins) :is(.tt-sum-mark, .tt-sum-count) { border: 1px solid CanvasText; }
 }

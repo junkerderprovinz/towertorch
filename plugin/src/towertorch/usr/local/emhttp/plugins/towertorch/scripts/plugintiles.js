@@ -134,10 +134,10 @@
     h.addEventListener("keydown", onKey);
     return h;
   }
-  // The switch leads the group of Unraid's buttons that plugins.js pins to the right end of the
-  // tab bar, the place the switch takes on /Main and /Shares.
+  // The switch stands in the holder plugins.js pins to the right end of the tab bar, the place the
+  // switch takes on /Main and /Shares, while Unraid's buttons dock at the page foot.
   function pageSwitch() {
-    var host = document.getElementById("tt-plugbtns");
+    var host = document.getElementById("tt-plugtop");
     if (!host) return null;
     var sw = host.querySelector(":scope > .tt-plt-vsw");
     if (sw) return sw;
