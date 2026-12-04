@@ -123,6 +123,33 @@ func TestState(t *testing.T) {
 	}
 }
 
+func TestStateNamesTheKitsComponents(t *testing.T) {
+	_, h := newServer()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/state", nil))
+	var resp struct {
+		Components []struct {
+			Name       string `json:"name"`
+			Version    string `json:"version"`
+			RepoURL    string `json:"repoUrl"`
+			LicenseURL string `json:"licenseUrl"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	got := map[string]string{}
+	for _, c := range resp.Components {
+		if c.RepoURL == "" || c.LicenseURL == "" {
+			t.Errorf("%s comes without its repository or licence: %+v", c.Name, c)
+		}
+		got[c.Name] = c.Version
+	}
+	if !strings.HasPrefix(got["age"], "v1.") || !strings.HasPrefix(got["Yggdrasil"], "v0.") {
+		t.Errorf("components = %v, want age and Yggdrasil with the versions the build carries", got)
+	}
+}
+
 func TestPutPlanValid(t *testing.T) {
 	_, h := newServer()
 	plan := model.Plan{Nodes: []model.Node{{Name: "db"}, {Name: "app", After: []string{"db"}}}}

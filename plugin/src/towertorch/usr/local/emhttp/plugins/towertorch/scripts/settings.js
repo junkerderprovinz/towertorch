@@ -250,14 +250,24 @@
     available: "Update auf {version} verfügbar", failed: "Prüfung fehlgeschlagen", plugins: "Im Plugins-Tab aktualisieren",
     unreleased: "{version}, kein veröffentlichter Stand",
     components: "Komponenten", componentsHint: "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.", design: "Design-System",
-    engineHint: "Der Dienst, der auf dem Server läuft: Er startet die Container nach dem Startplan, misst ihre Last und setzt ihre Limits."
+    engineHint: "Der Dienst, der auf dem Server läuft: Er startet die Container nach dem Startplan, misst ihre Last und setzt ihre Limits.",
+    license: "Lizenz",
+    kit: {
+      Yggdrasil: "Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.",
+      age: "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."
+    }
   } : {
     title: "Version", hint: "The version of {app}, where its updates stand and what this version brought.",
     whatsNew: "What's new", check: "Check for updates", checking: "Checking …", unchecked: "Not checked yet", current: "Up to date", checked: "Last checked {when}",
     available: "Update to {version} available", failed: "Check failed", plugins: "Update in the Plugins tab",
     unreleased: "{version}, not a released build",
     components: "Components", componentsHint: "Everything {app} is made of or brings along, with its version.", design: "Design system",
-    engineHint: "The service that runs on the server: it starts the containers by their start plan, measures their load and sets their limits."
+    engineHint: "The service that runs on the server: it starts the containers by their start plan, measures their load and sets their limits.",
+    license: "Licence",
+    kit: {
+      Yggdrasil: "Used when devices connect directly through your own relay.",
+      age: "Seals calls for the device they are meant for, with post-quantum keys."
+    }
   };
 
   var COLS = [
@@ -3103,17 +3113,24 @@
   }
   // GlimStone's Components card: every other version TowerTorch is made of, what each is in its
   // (i), and GlimStone's row last. Every part ships with the plugin's own release, so there is no
-  // switch to update them on their own.
+  // switch to update them on their own. The engine names the parts ParleyPort brings, so they show
+  // the versions its build carries.
   function componentsCard() {
     var W = CARD_TEXT, c = card(W.components, fill(W.componentsHint, { app: "TowerTorch" }));
     var rows = el("ul", "tt-ver-rows"), engine = componentRow("Engine", W.engineHint, "", REPO);
+    var gls = componentRow("GlimStone", W.design, GLS_VER, GLS_REPO);
     rows.appendChild(engine.li);
-    rows.appendChild(componentRow("GlimStone", W.design, GLS_VER, GLS_REPO).li);
+    rows.appendChild(gls.li);
     c.appendChild(rows);
     // the version of the daemon that is running, so an update that did not restart it shows
     apiRead("state").then(function (st) {
       if (st && st.version) engine.number(String(st.version));
       else engine.status(T("unbekannt", "unknown"), "warn");
+      ((st && st.components) || []).forEach(function (k) {
+        var row = componentRow(k.name, W.kit[k.name] || k.hint[LANG] || k.hint.en, k.version, k.repoUrl);
+        row.license(k.license, k.licenseUrl);
+        rows.insertBefore(row.li, gls.li);
+      });
     }).catch(function () { engine.status(T("nicht erreichbar", "not reachable"), "fail"); });
     return c;
   }
@@ -3130,6 +3147,12 @@
     return {
       li: li,
       number: function (v) { put(verNumber(v, repo)); },
+      license: function (name, url) {
+        var a = el("a", "tt-ver-lic", CARD_TEXT.license);
+        a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.setAttribute("data-tip", name);
+        tail.insertBefore(a, num);
+      },
       // stands in place of a number the part could not give
       status: function (text, tone) {
         var s = el("span", "tt-ver-status", text); s.setAttribute("data-tone", tone);

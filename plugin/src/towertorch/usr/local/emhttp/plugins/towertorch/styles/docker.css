@@ -1775,6 +1775,10 @@ html.tt-state-mono:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
 /* a long build number, such as a branch build's, drops under the name on a phone */
 #tt-settings .tt-ver-head .tt-ver-num { flex-shrink: 1; min-width: 0; margin-left: auto; overflow-wrap: anywhere; }
 @media (hover: hover) { #tt-settings a.tt-ver-num:hover { color: var(--tt-accent-ink); } }
+/* a kit part's licence sits before its number, quieter than it, and lights the same way */
+#tt-settings a.tt-ver-lic, #tt-settings a.tt-ver-lic:link, #tt-settings a.tt-ver-lic:visited { font-size: var(--tt-text-meta); color: var(--tt-text-dim); text-decoration: none; padding-block: 2px; margin-block: -2px; }
+#tt-settings a.tt-ver-lic:focus-visible { color: var(--tt-accent-ink); }
+@media (hover: hover) { #tt-settings a.tt-ver-lic:hover { color: var(--tt-accent-ink); } }
 /* the last row: where the updates stand at its start, the buttons at its end, and the buttons
    drop under the words on a narrow card */
 #tt-settings .tt-ver-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
