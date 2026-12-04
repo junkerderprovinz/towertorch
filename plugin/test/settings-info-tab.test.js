@@ -234,6 +234,37 @@ console.log('\nEvery version reads as text and opens its newest release');
     ok('and has no switch, since every part ships with the plugin', !/components\.update|Update components/.test(settings));
   }
   {
+    const kit = [
+      { name: 'Yggdrasil', version: 'v0.5.15', repoUrl: 'https://github.com/yggdrasil-network/yggdrasil-go', license: 'LGPL-3.0 with a linking exception', licenseUrl: 'https://github.com/junkerderprovinz/parleyport/blob/main/kit/ygg/LICENSE.yggdrasil-go', hint: { en: 'kit', de: 'kit' } },
+      { name: 'age', version: 'v1.4.0', repoUrl: 'https://github.com/FiloSottile/age', license: 'BSD-3-Clause', licenseUrl: 'https://github.com/FiloSottile/age/blob/main/LICENSE', hint: { en: 'kit', de: 'kit' } },
+    ];
+    const t = load('en', { engine: Promise.resolve({ version: 'v1.5.3', components: kit }) });
+    const c = t.componentsCard(); await tick();
+    const rows = c.all().filter((n) => n.cls.has('tt-ver-row'));
+    const names = rows.map((r) => r.find('tt-ver-part').textContent);
+    ok('the engine names Yggdrasil and age, and they stand before GlimStone', names.join() === 'Engine,Yggdrasil,age,GlimStone', names.join());
+    const tip = (r) => r.find('tt-info').getAttribute('data-tip');
+    ok('Yggdrasil\'s (i) says when it is used', tip(rows[1]) === 'Used when devices connect directly through your own relay.', tip(rows[1]));
+    ok('age\'s (i) says what it seals', tip(rows[2]) === 'Seals calls for the device they are meant for, with post-quantum keys.', tip(rows[2]));
+    const num = (r) => r.find('tt-ver-tail').find('tt-ver-num');
+    ok('each shows the version the engine carries, opening its project\'s newest release', num(rows[1]).textContent === '0.5.15' && num(rows[1]).href === 'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest'
+      && num(rows[2]).textContent === '1.4.0' && num(rows[2]).href === 'https://github.com/FiloSottile/age/releases/latest');
+    const lic = (r) => r.find('tt-ver-lic');
+    ok('and links its licence, named in the tooltip', lic(rows[1]).href === kit[0].licenseUrl && lic(rows[1]).getAttribute('data-tip') === 'LGPL-3.0 with a linking exception'
+      && lic(rows[2]).href === kit[1].licenseUrl && lic(rows[2]).textContent === 'Licence' && lic(rows[2]).rel === 'noopener noreferrer');
+    ok('the engine\'s and GlimStone\'s rows carry no licence link', !lic(rows[0]) && !lic(rows[3]));
+    ok('the licence reads quieter than the number and lights like it', /#tt-settings a\.tt-ver-lic, #tt-settings a\.tt-ver-lic:link, #tt-settings a\.tt-ver-lic:visited \{ font-size: var\(--tt-text-meta\); color: var\(--tt-text-dim\);/.test(css)
+      && /@media \(hover: hover\) \{ #tt-settings a\.tt-ver-lic:hover \{ color: var\(--tt-accent-ink\); \} \}/.test(css));
+    const t2 = load('de', { engine: Promise.resolve({ version: 'v1.5.3', components: kit }) });
+    const c2 = t2.componentsCard(); await tick();
+    const rows2 = c2.all().filter((n) => n.cls.has('tt-ver-row'));
+    ok('German: both hints and Lizenz', tip(rows2[1]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
+      && tip(rows2[2]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.' && lic(rows2[2]).textContent === 'Lizenz', tip(rows2[2]));
+    const t3 = load('en');
+    const c3 = t3.componentsCard(); await tick();
+    ok('an engine that names no components adds no rows', c3.all().filter((n) => n.cls.has('tt-ver-row')).length === 2);
+  }
+  {
     const t = load('en', { engine: Promise.reject(new Error('down')) });
     const c = t.componentsCard(); await tick(); await tick();
     const st = c.find('tt-ver-status');

@@ -17,6 +17,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/components"
 	"github.com/junkerderprovinz/parleyport/kit/status"
 
 	"github.com/junkerderprovinz/towertorch/internal/bugreport"
@@ -634,6 +635,8 @@ type stateResp struct {
 	HostECores  []int             `json:"host_ecores,omitempty"`  // Intel hybrid E-core CPUs
 	HostMem     int64             `json:"host_mem,omitempty"`     // total RAM in bytes
 	Version     string            `json:"version,omitempty"`
+	// Components are the kit's parts the Components card lists beside the engine.
+	Components []components.Component `json:"components,omitempty"`
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -642,7 +645,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err)
 		return
 	}
-	resp := stateResp{Plan: plan, HostCPUs: hostcpu.Count(), HostCoreOf: hostcpu.CoreOf(), HostMem: s.hostMem(r.Context()), Version: s.Version}
+	resp := stateResp{Plan: plan, HostCPUs: hostcpu.Count(), HostCoreOf: hostcpu.CoreOf(), HostMem: s.hostMem(r.Context()), Version: s.Version, Components: components.List()}
 	resp.HostPCores, resp.HostECores = hostcpu.HybridPE()
 	containers, derr := s.Docker.List(r.Context())
 	if derr != nil {
