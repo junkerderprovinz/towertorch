@@ -52,20 +52,21 @@ html .tt-win .tt-give-addr {
 }
 .tt-give-nets { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tt-give-net {
-  padding: 4px 12px; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3); color: var(--tt-text-dim);
+  padding: 4px 12px; border-radius: var(--tt-radius-pill); background: var(--tt-surface-3); box-shadow: var(--tt-elev-control); color: var(--tt-text-dim);
   font-size: var(--tt-text-meta); font-weight: 500; line-height: 1.4; cursor: pointer; user-select: none;
 }
-.tt-give-net:hover { color: var(--tt-text); }
+.tt-give-net:not([aria-selected="true"]):hover { background: var(--tt-hover-raised); color: var(--tt-text); }
 html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: var(--tt-text-meta); text-align: center; }
 .tt-give-copysrc { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }
 
-/* The coins as square tiles, the mark half the tile. At rest each mark wears its coin's colour; under
-   the pointer the tile lights up in that colour and the mark turns its ink, and the picked one keeps
-   the page's colour. */
+/* The coins as square tiles, the mark half the tile, drawn as buttons with the quiet button's fill
+   and edge so they still read as something to press on a card of the same lightness. At rest each
+   mark wears its coin's colour; under the pointer the tile lights up in that colour and the mark
+   turns its ink, and the picked one keeps the page's colour. */
 .tt-give-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tt-give-coin {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 0; padding: 0 8px; border-radius: var(--tt-radius-control); background: var(--tt-surface-2); color: var(--tt-text-dim);
+  min-width: 0; padding: 0 8px; border-radius: var(--tt-radius-control); background: var(--tt-surface-3); box-shadow: var(--tt-elev-control); color: var(--tt-text-dim);
   font-size: var(--tt-text-meta); font-weight: 500; line-height: 1.4; cursor: pointer; user-select: none;
   transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
@@ -78,7 +79,7 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
 .tt-give :is(.tt-give-opt[aria-checked="true"], .tt-give-net[aria-selected="true"], .tt-give-coin[aria-selected="true"]) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)));
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
-  background-image: var(--tt-light-sheen); box-shadow: var(--tt-light-halo);
+  background-image: var(--tt-light-sheen); box-shadow: var(--tt-elev-accent), var(--tt-light-halo);
 }
 /* The tiles follow TowerTorch's label mode: the ticker alone, the mark alone, or the mark with the
    ticker opening under the pointer; a picked coin keeps its word. */
