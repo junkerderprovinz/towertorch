@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.6.2">
+  <!ENTITY version   "1.6.3">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,15 @@
 </ICON>
 
 <CHANGES>
+### 1.6.3
+TowerTorch moves to GlimStone 5.0.5, and the coins and networks in the crypto window look like buttons you can press.
+
+🎨 **Design**
+- **Coins and networks in the crypto window read as buttons.** On a card of the same lightness they used to stand there as flat tiles. Now they rest with a button's fill and edge, a network brightens under the pointer, and the one you picked carries the accent with the same depth as the other buttons.
+
+⚡ **Improved**
+- **Screen readers say the ticker first.** A coin is announced as "BTC, Bitcoin", starting with the word on its tile.
+
 ### 1.6.2
 Without a relay of your own, TowerTorch and your other apps link up over Yggdrasil too, and they find a direct path to each other behind more home routers and mobile networks.
 
