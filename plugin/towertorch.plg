@@ -28,6 +28,17 @@
 </ICON>
 
 <CHANGES>
+### 1.6.2
+Without a relay of your own, TowerTorch and your other apps link up over Yggdrasil too, and they find a direct path to each other behind more home routers and mobile networks.
+
+⚡ **Improved**
+- **Yggdrasil on the project relay.** TowerTorch and your other apps link up over Yggdrasil on the project relay as well and reach each other directly wherever your routers let them, so their calls can skip the relay. What still travels through the relay's own Yggdrasil node counts against the limits it sets for each group.
+- **Direct links behind strict routers.** Many mobile networks and some routers give every destination a port of its own, which kept apps behind them on the relay. Most of them get a direct path now. Two apps that are both behind such a router still go through the relay.
+
+🐛 **Fixed**
+- **An app stays on the relay when a call goes nowhere.** An app that sent many calls to one that had just left could be dropped from the relay. It is only slowed down now.
+- **Yggdrasil recovers faster after a restart.** A node that comes back with the same key fetches fresh signatures from its peers right away.
+
 ### 1.6.1
 TowerTorch moves to GlimStone 5.0.4 and gets a softer look. Docker, Plugins and VMs share one action bar at the foot of the page that says how things stand, the settings page gets a navigation of its own, and notifications move to a card of channels. Three new settings decide how light falls on the UI, how its glyphs are drawn and whether groups sit on cards of their own. Its calls to your other apps travel sealed with age, and with a relay of your own they reach those apps directly over Yggdrasil.
 
