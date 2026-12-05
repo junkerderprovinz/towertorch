@@ -213,13 +213,16 @@ html[data-tt-labels-buttons="reactive"] .tt-actbtn.tt-actmain:not(:hover, :focus
 }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-btn.tt-sum-btn:disabled { background: var(--tt-disabled-wash); color: var(--tt-disabled-ink); cursor: not-allowed; }
 /* In the bar at the page foot the summary leads and the bar's buttons stand at its far end. Its
-   sentence is set like the bar's words, and a narrow window takes its short form. */
+   sentence is set like the bar's words. The Docker bar takes the short words once docker.js has
+   measured that the long ones would wrap it, the Plugins bar in a narrow window. */
 :where(html.tt-docker-on, html.tt-on-plugins) :is(div.js-actions, #tt-plugbtns) > .tt-sum { flex: 0 1 auto; gap: 4px 16px; margin: 0 auto 0 0; }
 :where(html.tt-docker-on, html.tt-on-plugins) :is(div.js-actions, #tt-plugbtns) .tt-sum-title { font-size: var(--tt-text-body); white-space: nowrap; }
 :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-short { display: none; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum.tt-sum-tight .tt-sum-long { display: none; }
+:where(html.tt-docker-on, html.tt-on-plugins) .tt-sum.tt-sum-tight .tt-sum-short { display: inline; }
 @media (max-width: 1279px) {
-  :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-title:has(.tt-sum-short) .tt-sum-long { display: none; }
-  :where(html.tt-docker-on, html.tt-on-plugins) .tt-sum-short { display: inline; }
+  :where(html.tt-docker-on, html.tt-on-plugins) #tt-plugbtns .tt-sum-title:has(.tt-sum-short) .tt-sum-long { display: none; }
+  :where(html.tt-docker-on, html.tt-on-plugins) #tt-plugbtns .tt-sum-short { display: inline; }
 }
 @media (forced-colors: active) {
   :where(html.tt-docker-on, html.tt-on-plugins) :is(.tt-sum-mark, .tt-sum-count) { border: 1px solid CanvasText; }
@@ -1908,7 +1911,8 @@ div.js-actions input[type=button].tt-bar-primary {
 }
 div.js-actions input[type=button].tt-bar-primary:not(:disabled) { background-image: var(--tt-light-sheen) !important; }
 div.js-actions input[type=button].tt-bar-primary:not(:disabled, :focus-visible) { box-shadow: var(--tt-elev-accent), var(--tt-light-halo) !important; }
-div.js-actions input[type=button].tt-folded { display: none !important; }
+/* A folded button stays hidden, but Mehrfachauswahl shows while it is on, so it can be switched off. */
+div.js-actions .tt-folded:not(.tt-bulkmode-badge-on) { display: none !important; }
 div.js-actions :is(input[type=button]:disabled, .tt-allct[aria-disabled="true"]) { background: var(--tt-disabled-wash) !important; color: var(--tt-disabled-ink) !important; box-shadow: none !important; cursor: default; }
 /* docker.js builds the badge and the menu button as <span>s, so what an <input type=button> gets
    for free is spelled out here: a centred single-line text box and the input's 12px end margin,

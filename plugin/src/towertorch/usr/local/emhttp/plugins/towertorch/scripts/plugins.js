@@ -702,7 +702,10 @@
     view.needs.forEach(function (need) {
       var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count));
       count.setAttribute("data-tone", need.tone);
-      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label));
+      li.appendChild(count);
+      // A line with a short form carries both, and the sheet shows the one that fits.
+      var label = li.appendChild(el("span", "tt-sum-label", need.short ? null : need.label));
+      if (need.short) { label.appendChild(el("span", "tt-sum-long", need.label)); label.appendChild(el("span", "tt-sum-short", need.short)); }
       // The whole row leads there. Its button is its stop for the keyboard, and a bare need leaves
       // that to a button the bar already has.
       li.addEventListener("click", function () { if (!need.disabled) run(need); });

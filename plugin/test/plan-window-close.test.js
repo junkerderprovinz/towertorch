@@ -41,7 +41,7 @@ console.log('\nWhere the start order runs from');
 {
   const menu = grab('buildMenu');
   ok('the gear menu has no start plan buttons', !/t\("startorder"\)/.test(menu) && !/savePlan/.test(menu));
-  ok('Alle starten runs the plan first while the engine runs and a plan is set', /var inOrder = f2\[0\] === "startAll" && daemonUp !== false && Object\.keys\(workingPlan\)\.length > 0;/.test(grab('foldBar')) && /savePlan\(true\)\.then\(native\)/.test(grab('foldBar')));
+  ok('Alle starten runs the plan first while the engine runs and a plan is set', /f2\[0\] !== "startAll" \? native : function \(\) \{ if \(daemonUp !== false && Object\.keys\(workingPlan\)\.length > 0\) savePlan\(true\)\.then\(native\); else native\(\); \}/.test(grab('foldBar')) && /savePlan\(true\)\.then\(native\)/.test(grab('foldBar')));
   ok('savePlan hands back its promise, so a start can follow it', /function savePlan\(thenApply, ctl\) \{ flash\(t\("saving"\)\); return api\(/.test(js));
 }
 

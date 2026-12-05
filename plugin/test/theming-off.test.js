@@ -138,7 +138,7 @@ console.log('\nUnraid\'s action bar stays as Unraid draws it with theming off');
     ok('under Unraid\'s own labels', inputs.map((k) => k.value).join('|') === UNRAID_DE.map((x) => x[1]).join('|'), inputs.map((k) => k.value).join('|'));
     ok('the "Alle Container" menu and the replacement view switch are gone', !b.querySelector('.tt-allct') && !b.querySelector('.tt-bar-adv'));
     fns.foldBar(b);
-    ok('switched back on, the bar folds again', b.querySelectorAll('.tt-folded').length === 4 && !!b.querySelector('.tt-allct'));
+    ok('switched back on, the bar folds again', b.querySelectorAll('.tt-folded').length === 7 && !!b.querySelector('.tt-allct'));
   }
   const relocate = grab('relocateTopBar');
   ok('relocateTopBar folds the bar and hides the view toggle only with theming on', /if \(themed\) \{ foldBar\(jsa\); ensureBarToggle\(top \|\| jsa\); \} else unfoldBar\(jsa\);/.test(relocate) && /tv\.style\.removeProperty\("display"\)/.test(relocate), relocate.slice(0, 400));

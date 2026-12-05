@@ -60,6 +60,8 @@ console.log('\nDocker: only what wants something');
   const en = EN.docker([ct('a', 'exited', { autostart: true }), ct('b', 'exited', { autostart: true }), ct('c', 'running', { unhealthy: true, update: true })], true);
   ok('English words, plural and singular', en.needs.map((n) => n.label).join(' | ') === 'container reports unhealthy | containers set to autostart are stopped | update ready', en.needs.map((n) => n.label).join(' | '));
   ok('English buttons', en.needs.map((n) => n.action).join(' | ') === 'Restart | Start | Update all');
+  ok('each has a short form for a bar that runs out of room', v.needs.map((n) => n.short).join(' | ') === 'unhealthy | Autostart gestoppt | Updates' && w.needs[0].short === 'Update', v.needs.map((n) => n.short).join(' | '));
+  ok('in English too', en.needs.map((n) => n.short).join(' | ') === 'unhealthy | autostart stopped | update', en.needs.map((n) => n.short).join(' | '));
 }
 
 console.log('\nDocker: what it counts');
@@ -134,7 +136,10 @@ console.log('\nThe drawing');
   ok('a failure wears the failure\'s mark', box.getAttribute('data-tone') === 'fail' && box.find('tt-sum-mark').innerHTML === '<svg>Close</svg>');
   const rows = box.find('tt-sum-needs').kids;
   ok('one row per need, in a list', box.find('tt-sum-needs').tagName === 'UL' && rows.length === 2 && rows.every((r) => r.tagName === 'LI'));
-  ok('each row: the count in its tone, the words, the button', rows[0].kids[0].textContent === '1' && rows[0].kids[0].getAttribute('data-tone') === 'fail' && rows[0].kids[1].textContent === 'Container meldet unhealthy' && rows[0].kids[2].tagName === 'BUTTON' && rows[0].kids[2].textContent === 'Neu starten');
+  ok('each row: the count in its tone, the words, the button', rows[0].kids[0].textContent === '1' && rows[0].kids[0].getAttribute('data-tone') === 'fail' && rows[0].kids[1].find('tt-sum-long').textContent === 'Container meldet unhealthy' && rows[0].kids[2].tagName === 'BUTTON' && rows[0].kids[2].textContent === 'Neu starten');
+  ok('the words carry their short form beside them', rows[0].kids[1].find('tt-sum-short').textContent === 'unhealthy' && rows[1].kids[1].find('tt-sum-short').textContent === 'Update');
+  const plain = build({ tone: 'warn', title: 'x', needs: [{ key: 'k', count: 1, tone: 'warn', label: 'Wort', action: 'A', glyph: 'G' }] }, () => {}).find('tt-sum-label');
+  ok('words without a short form stay as they are', plain.textContent === 'Wort' && plain.kids.length === 0);
   ok('the button is a real button', rows[0].kids[2].type === 'button' && /\btt-btn\b/.test(rows[0].kids[2].className));
   rows[0].kids[2].click();
   ok('a press on the button runs its action once', ran.join() === 'restart', ran.join());
@@ -148,12 +153,13 @@ console.log('\nThe drawing');
 
 console.log('\nIn the bar');
 {
-  ok('docker.js, plugins.js and vms.js share the bar helper word for word', grab(docker, 'barView') === grab(plugins, 'barView') && grab(docker, 'barView') === grab(vms, 'barView') && !/function barCount/.test(docker + plugins + vms));
-  const bar = new Function(grab(docker, 'barView') + '\nreturn barView;')();
+  ok('plugins.js and vms.js share the bar helper word for word, docker.js has no use for it', grab(plugins, 'barView') === grab(vms, 'barView') && !/function barView/.test(docker) && !/function barCount/.test(docker + plugins + vms));
+  const bar = new Function(grab(plugins, 'barView') + '\nreturn barView;')();
+  const pv = DE.plugins([pl('update'), pl('update'), pl('current')], true);
+  const b = bar(pv);
+  ok('in the Plugins bar the update keeps its count and words, and leaves its button to the bar', keys(b) === 'update:2' && b.needs[0].bare === true);
+  ok('and keeps its sentence, its short form and its tone', b.title === pv.title && b.short === pv.short && b.tone === pv.tone);
   const v = DE.docker([ct('a', 'running', { unhealthy: true }), ct('b', 'running', { update: true }), ct('c', 'exited', { autostart: true })], true);
-  const b = bar(v);
-  ok('in the bar the update keeps its count and words, and leaves its button to the bar', keys(b) === 'restart:1 start:1 update:1' && b.needs[2].bare === true && !b.needs[0].bare && !b.needs[1].bare);
-  ok('and keeps its sentence, its short form and its tone', b.title === v.title && b.short === v.short && b.tone === v.tone);
   ok('Docker: the short form counts the running ones', DE.docker([ct('a', 'running'), ct('b', 'exited')], true).short === '1/2 laufen' && EN.docker([ct('a', 'running'), ct('b', 'exited')], true).short === '1/2 running');
   const up = [pl('update'), pl('current'), pl('current')];
   ok('Plugins: the short form counts the updates', DE.plugins(up, true).short === '1/3 mit Update' && EN.plugins(up, true).short === '1/3 with an update');
@@ -166,23 +172,81 @@ console.log('\nIn the bar');
     find(cls) { if ((' ' + this.className + ' ').includes(' ' + cls + ' ')) return this; for (const k of this.kids) { const r = k.find(cls); if (r) return r; } return null; }
   }
   const draw = new Function('document', 'window', 'function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }\n' + grab(docker, 'summaryBox') + '\nreturn summaryBox;')({ createElement: (t) => new N(t) }, { TTTheme: {} });
-  const rows = draw(b, () => {}).find('tt-sum-needs').kids;
-  ok('beside the sentence the update shows its count and its words', rows[2].kids.length === 2 && rows[2].kids[0].textContent === '1' && rows[2].kids[1].textContent === 'Update bereit');
-  ok('and no button, the others keep theirs', rows[0].kids.length === 3 && rows[1].kids.length === 3 && rows[0].kids[2].tagName === 'BUTTON');
+  const rows = draw(v, () => {}).find('tt-sum-needs').kids;
+  ok('in the Docker bar the update line brings its own Alle aktualisieren', rows[2].kids.length === 3 && rows[2].kids[2].tagName === 'BUTTON' && rows[2].kids[2].textContent === 'Alle aktualisieren' && rows.every((r) => r.kids.length === 3));
+  const prow = draw(b, () => {}).find('tt-sum-needs').kids[0];
+  ok('in the Plugins bar the update shows its count and its words alone', prow.kids.length === 2 && prow.kids[0].textContent === '2' && prow.kids[1].textContent === 'Updates bereit');
   const css = read('styles/docker.css') + read('sheets/TowerTorch.Plugins.css');
   ok('in the bar it leads and the buttons stand at its far end', /:is\(div\.js-actions, #tt-plugbtns\) > \.tt-sum \{[^}]*margin: 0 auto 0 0;/.test(css));
-  ok('a narrow window shows the short form', /@media \(max-width: 1279px\)[^@]*\.tt-sum-title:has\(\.tt-sum-short\) \.tt-sum-long \{ display: none; }/.test(css));
+  ok('a narrow window shows the Plugins bar\'s short form', /@media \(max-width: 1279px\)[^@]*#tt-plugbtns \.tt-sum-title:has\(\.tt-sum-short\) \.tt-sum-long \{ display: none; }/.test(css));
+  const media = (/@media \(max-width: 1279px\) \{([\s\S]*?)\n\}/.exec(read('styles/docker.css')) || [])[1] || '';
+  ok('the Docker bar is left out of that width', !!media && media.split('\n').filter((l) => /tt-sum/.test(l)).every((l) => /#tt-plugbtns/.test(l)), media.trim());
+  ok('the Docker bar takes the short words, in the sentence and in the lines, once it is marked tight', /\.tt-sum\.tt-sum-tight \.tt-sum-long \{ display: none; }/.test(css) && /\.tt-sum\.tt-sum-tight \.tt-sum-short \{ display: inline; }/.test(css));
   ok('the Plugins bar docks at the page foot from 768px, like the Docker bar', /@media \(min-width: 768px\)[^@]*#tt-plugbtns\.tt-dock \{[^}]*position: fixed !important;[^}]*bottom: var\(--tt-footer-h, 0px\);/.test(css));
   const plugDock = (/#tt-plugbtns\.tt-dock \{([^}]*)\}/.exec(read('sheets/TowerTorch.Plugins.css')) || [])[1] || '';
   ok('between the page content\'s edges, so a sidebar theme\'s menu covers none of it', /left: var\(--tt-dock-l, 0px\);/.test(plugDock) && /right: var\(--tt-dock-r, 0px\);/.test(plugDock), plugDock.trim());
   ok('its start and end as far in as the Docker bar\'s', /padding: 8px 16px;/.test(plugDock));
+  // A bar of four parts laid out in rows at its width: the sentence, one line, two buttons.
+  const layout = (box, w) => {
+    const tight = box.classList.contains('tt-sum-tight');
+    const widths = [tight ? 120 : 300, tight ? 100 : 200, 150, 150];
+    let x = 0, row = 0;
+    return widths.map((wd) => { if (x && x + wd > w) { row++; x = 0; } x += wd; return { width: wd, top: row * 40, bottom: row * 40 + 32 }; });
+  };
+  const fake = () => {
+    const cls = new Set(), reads = { n: 0 };
+    const box = { dataset: {}, classList: { add: (c) => cls.add(c), remove: (c) => { reads.n++; cls.delete(c); }, contains: (c) => cls.has(c) } };
+    const part = (i) => ({ getBoundingClientRect: () => layout(box, jsa.clientWidth)[i] });
+    const parts = [part(0), part(1), part(2), part(3)];
+    box.querySelectorAll = (sel) => (sel === '.tt-sum-line, .tt-sum-need' ? parts.slice(0, 2) : []);
+    const jsa = { clientWidth: 1000, children: [box, parts[2], parts[3]], querySelector: (sel) => (sel === '#tt-docker-sum' ? box : null), querySelectorAll: () => [] };
+    return { jsa, box, reads };
+  };
+  const doc = { fonts: { status: 'loaded' } };
+  const fit = new Function('ttBulkModeOn', 'document', grab(docker, 'barWraps') + '\n' + grab(docker, 'fitSummary') + '\nreturn fitSummary;')(false, doc);
+  const f = fake();
+  fit(f.jsa);
+  ok('with room for one line the summary keeps its long words', !f.box.classList.contains('tt-sum-tight'));
+  f.jsa.clientWidth = 600; fit(f.jsa);
+  ok('when the long words would push a button onto a second line it takes the short ones', f.box.classList.contains('tt-sum-tight'));
+  f.jsa.clientWidth = 1000; fit(f.jsa);
+  ok('and gives them back once the window is wide again', !f.box.classList.contains('tt-sum-tight'));
+  f.jsa.clientWidth = 400; fit(f.jsa);
+  ok('where even the short words wrap it keeps them, the shorter of the two', f.box.classList.contains('tt-sum-tight'));
+  const before = f.reads.n; fit(f.jsa);
+  ok('at the same width it tries nothing again', f.reads.n === before);
+  // labels.js gives Unraid's buttons their glyphs after the first pass, which makes them wider.
+  const k = fake(), btn = k.jsa.children[2], plainRect = btn.getBoundingClientRect, grown = { on: false };
+  btn.getBoundingClientRect = () => (grown.on ? { width: 190, top: 40, bottom: 72 } : plainRect());
+  fit(k.jsa);
+  grown.on = true; fit(k.jsa);
+  ok('a button that grows at the same width makes it measure again', k.box.classList.contains('tt-sum-tight'));
+  // Unraid's buttons stand unfolded until the fold's first pass, and the summary can be drawn before it.
+  const g = fake(), extra = { width: 400, folded: false };
+  g.jsa.children.push({ getBoundingClientRect: () => ({ width: extra.folded ? 0 : extra.width, top: 40, bottom: 72 }) });
+  g.jsa.querySelectorAll = (sel) => (sel === '.tt-folded' && extra.folded ? [g.jsa.children[3]] : []);
+  fit(g.jsa);
+  ok('a bar not folded yet makes it short', g.box.classList.contains('tt-sum-tight'));
+  extra.folded = true; fit(g.jsa);
+  ok('and once the fold has run at the same width it measures again', !g.box.classList.contains('tt-sum-tight'));
+  // The page's typeface can arrive after the first pass, and the stand-in it replaces runs wider.
+  const h = fake(), part = h.jsa.children[1], rect = part.getBoundingClientRect;
+  part.getBoundingClientRect = () => (doc.fonts.status === 'loading' ? { width: 150, top: 40, bottom: 72 } : rect());
+  doc.fonts.status = 'loading'; fit(h.jsa);
+  ok('words set in the stand-in font that wrap make it short', h.box.classList.contains('tt-sum-tight'));
+  doc.fonts.status = 'loaded'; fit(h.jsa);
+  ok('once the font is in at the same width it measures again', !h.box.classList.contains('tt-sum-tight'));
+  ok('and a font that finishes loading brings the dock round again', /document\.fonts\.addEventListener\("loadingdone", function \(\) \{ try \{ syncFooterDock\(\); \} catch \(e\) \{\} \}\)/.test(grab(docker, 'syncFooterDock')));
+  ok('the dock fits it before it measures the bar\'s height', /fitSummary\(bar\)[\s\S]*getBoundingClientRect\(\)\.height/.test(grab(docker, 'syncFooterDock')));
+  ok('a bar that changes its height by itself, as when a button grows after the last pass, brings the dock round again', /new ResizeObserver\(function \(\) \{ try \{ syncFooterDock\(\); \} catch \(e\) \{\} \}\)/.test(grab(docker, 'syncFooterDock')) && /\.observe\(bar\)/.test(grab(docker, 'syncFooterDock')));
+  ok('a summary drawn anew is fitted at once', /fitSummary\(jsa\)/.test(grab(docker, 'syncSummary')));
   ok('plugins.js measures those edges on every pass of the pin loop', /if \(!strip\) dockMeasure\(host\)/.test(grab(plugins, 'plugPinTick')) && /--tt-dock-l/.test(grab(plugins, 'dockMeasure')));
 }
 
 console.log('\nWhere it stands and what it runs');
 {
   const sync = grab(docker, 'syncSummary');
-  ok('Docker: it leads the action bar at the page foot', /jsa\.insertBefore\(box, jsa\.firstChild\)/.test(sync) && /summaryBox\(barView\(view\)/.test(sync));
+  ok('Docker: it leads the action bar at the page foot', /jsa\.insertBefore\(box, jsa\.firstChild\)/.test(sync) && /summaryBox\(view, runNeed\)/.test(sync));
   ok('Docker: the update in the bar is the bar\'s own update-all', !/barCount/.test(sync) && /runNeed/.test(sync));
   ok('Docker: it goes with the area or the engine', /if \(dead \|\| !themingOn\(\)/.test(sync) && /"#tt-docker-sum"|tt-docker-sum/.test(grab(docker, 'teardown')));
   ok('Docker: it is drawn again only when something changed', /dataset\.ttSig === sig\) return/.test(sync));
