@@ -391,7 +391,8 @@
         var tiles = COINS.map(function (c) {
           var b = control("tt-give-coin");
           b.setAttribute("role", "option");
-          b.setAttribute("aria-label", c.name + " (" + c.symbol + ")");
+          // The ticker first, as the tile shows it.
+          b.setAttribute("aria-label", c.symbol + ", " + c.name);
           b.setAttribute("data-tip", c.name);
           b.style.setProperty("--tt-give-tile", c.tile[0]);
           b.style.setProperty("--tt-give-tile-ink", c.tile[1]);
