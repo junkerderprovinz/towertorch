@@ -1051,7 +1051,7 @@
   function colorBarButtons() {
     try {
       var bar = document.querySelector("div.js-actions"); if (!bar) return;
-      var btns = Array.prototype.slice.call(bar.querySelectorAll("input[type=button]:not(.tt-folded), .tt-allct, .tt-bulkmode-badge"));
+      var btns = Array.prototype.slice.call(bar.querySelectorAll("input[type=button]:not(.tt-folded), .tt-allct, .tt-bulkmode-badge:not(.tt-folded), .tt-bulkmode-badge-on"));
       if (!themingOn() || localStorage.getItem("tt.rainbow") !== "1") { btns.forEach(function (b) { b.style.removeProperty("--tt-rb-c"); b.style.removeProperty("--tt-rb-ct"); }); return; }
       var pal = ttPalActive(RB_PAL);
       var off = localStorage.getItem("tt.rainbowrot") === "0" ? 0 : RB_OFFSET;
@@ -1061,12 +1061,14 @@
       });
     } catch (e) {}
   }
-  // The four run-everything buttons fold into one "Alle Container" menu, and the bar's labels
-  // read in sentence case from TowerTorch's own strings where it speaks the page's language.
-  // Unraid's other language packs keep their own labels. The natives stay in the bar, hidden, so
-  // Unraid keeps enabling and disabling them, and the menu clicks them.
+  // Everything but "Container hinzufügen" folds into one "Alle Container" menu, so the bar fits one
+  // line in a narrow window, and the bar's labels read in sentence case from TowerTorch's own
+  // strings where it speaks the page's language. Unraid's other language packs keep their own
+  // labels. The natives stay in the bar, hidden, so Unraid keeps enabling and disabling them, and
+  // the menu clicks them. Unraid's update-all is folded without an entry, since the summary's
+  // update line carries it, and TowerTorch's own two buttons are found by their class.
   var BAR_LABELS = { addContainer: "barAdd", checkAll: "barCheck", updateAll: "barUpdateAll", contSizes: "barSizes" };
-  var BAR_FOLD = [["startAll", "bulkStartAll", "Play"], ["stopAll", "bulkStopAll", "Stop"], ["pauseAll", "bulkPauseAll", "Pause"], ["resumeAll", "bulkResumeAll", "Resume"]];
+  var BAR_FOLD = [["startAll", "bulkStartAll", "Play"], ["stopAll", "bulkStopAll", "Stop"], ["pauseAll", "bulkPauseAll", "Pause"], ["resumeAll", "bulkResumeAll", "Resume"], ["checkAll", "barCheck", "Refresh"], [".tt-maintbtn", "", "Calendar"], ["contSizes", "barSizes", "Compute"], [".tt-bulkmode-badge", "", "SelectAll"]];
   function barNative(bar, fn) { return bar.querySelector('input[type=button][onclick^="' + fn + '("]'); }
   function foldBar(bar) {
     var own = /^(de|en)/i.test(document.documentElement.lang || "en");
@@ -1075,8 +1077,24 @@
       if (fn === "addContainer") b.classList.add("tt-bar-primary");
       if (own && b.value !== t(BAR_LABELS[fn])) { if (!b.hasAttribute("data-tt-label")) b.setAttribute("data-tt-label", b.value); b.value = t(BAR_LABELS[fn]); }
     });
-    var folded = BAR_FOLD.map(function (f2) { var b = barNative(bar, f2[0]); if (b) b.classList.add("tt-folded"); return b; });
+    var find = function (key) { return key.charAt(0) === "." ? bar.querySelector(key) : barNative(bar, key); };
+    var folded = BAR_FOLD.map(function (f2) { return find(f2[0]); }).concat(barNative(bar, "updateAll"));
+    folded.forEach(function (b) { if (b) b.classList.add("tt-folded"); });
     if (!folded.some(Boolean)) return;
+    var entries = function () {
+      var items = [];
+      BAR_FOLD.forEach(function (f2) {
+        var x = find(f2[0]); if (!x || x.disabled) return;
+        if (f2[0] === ".tt-bulkmode-badge") { items.push({ glyph: x.classList.contains("tt-bulkmode-badge-on") ? "ClearSelection" : f2[2], label: x.textContent.trim(), run: ttBulkModeToggle }); return; }
+        if (!f2[1]) { items.push({ glyph: f2[2], label: x.textContent.trim(), run: function () { x.click(); } }); return; }
+        var native = function () { var n2 = barNative(bar, f2[0]); if (n2 && !n2.disabled) n2.click(); };
+        // With a start plan, starting everything starts the plan's containers in its order first,
+        // and Unraid's own start-all brings up the rest after them.
+        var run = f2[0] !== "startAll" ? native : function () { if (daemonUp !== false && Object.keys(workingPlan).length > 0) savePlan(true).then(native); else native(); };
+        items.push({ glyph: f2[2], label: own ? t(f2[1]) : x.value, run: run });
+      });
+      return items;
+    };
     var btn = bar.querySelector(".tt-allct");
     if (!btn) {
       btn = ttLabelled(el("span", "tt-allct"), "Containers", t("allContainers")); btn.setAttribute(MARK, "1");
@@ -1084,22 +1102,15 @@
       var caret = el("span", "tt-allct-caret"); caret.setAttribute("aria-hidden", "true"); btn.appendChild(caret);
       var open = function () {
         if (btn.getAttribute("aria-disabled") === "true" || !window.TTTheme || !window.TTTheme.menu) return;
-        var items = [];
-        BAR_FOLD.forEach(function (f2) {
-          var nb = barNative(bar, f2[0]); if (!nb || nb.disabled) return;
-          var native = function () { var n2 = barNative(bar, f2[0]); if (n2 && !n2.disabled) n2.click(); };
-          // With a start plan, starting everything starts the plan's containers in its order first,
-          // and Unraid's own start-all brings up the rest after them.
-          var inOrder = f2[0] === "startAll" && daemonUp !== false && Object.keys(workingPlan).length > 0;
-          items.push({ glyph: f2[2], label: own ? t(f2[1]) : nb.value, run: inOrder ? function () { savePlan(true).then(native); } : native });
-        });
+        var items = entries();
         if (items.length) window.TTTheme.menu(btn, items);
       };
       btn.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); });
       btn.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") { e.preventDefault(); open(); } });
     }
-    // Unraid disables every native button while one of them runs, and the menu follows them.
-    var dead = folded.every(function (b) { return !b || b.disabled; });
+    // Unraid disables every native button while one of them runs, and the menu follows them
+    // unless TowerTorch's own two are still there to offer.
+    var dead = !entries().length;
     if (btn.getAttribute("aria-disabled") !== String(dead)) btn.setAttribute("aria-disabled", String(dead));
     var add = barNative(bar, "addContainer");
     if (add ? btn.previousElementSibling !== add : btn.parentElement !== bar) bar.insertBefore(btn, add ? add.nextSibling : bar.firstChild);
@@ -1560,6 +1571,7 @@
   // bottom: var(--tt-footer-h), sits on top of it. It docks only where #footer is genuinely
   // fixed; on a narrow portrait viewport the footer flows in the document and the bar has to
   // flow too, which clearing the var lets the media query do.
+  var dockWatch = null, dockWatched = null;
   function syncFooterDock() {
     try {
       // All the reads come first and the writes after, because a read following a write forces a
@@ -1574,6 +1586,15 @@
         return;
       }
       var lst = document.querySelector("#docker_list") || document.querySelector("table.tt-enh");
+      // The summary's fit can change the bar's height, so it settles first.
+      if (bar) fitSummary(bar);
+      // A button that takes its glyph after the last pass can wrap the bar, and the bar's new height
+      // brings the dock round again.
+      if (bar && bar !== dockWatched && window.ResizeObserver) {
+        dockWatched = bar;
+        if (!dockWatch) dockWatch = new ResizeObserver(function () { try { syncFooterDock(); } catch (e) {} });
+        dockWatch.observe(bar);
+      }
       // read phase
       var fixed = f && getComputedStyle(f).position === "fixed";
       // The var is always stamped: a hidden footer measures 0, a missing one counts as 0, and a
@@ -1607,6 +1628,7 @@
     if (!window.__ttDockResize) {
       window.__ttDockResize = true;
       window.addEventListener("resize", function () { try { syncFooterDock(); } catch (e) {} });
+      if (document.fonts) document.fonts.addEventListener("loadingdone", function () { try { syncFooterDock(); } catch (e) {} });
     }
   }
   // The view switch, the basic or advanced toggle and the gear stand at the top right of the list,
@@ -2032,12 +2054,13 @@
       : !run ? (n === 1 ? (de ? "Der Container läuft nicht." : "The container is not running.") : (de ? "Keiner der " + n + " Container läuft." : "None of the " + n + " containers is running."))
       : de ? run + " von " + n + " Containern " + (run === 1 ? "läuft." : "laufen.") : run + " of " + n + " containers " + (run === 1 ? "is running." : "are running.");
     var needs = [];
-    function need(key, who, tone, one, many, action, glyph, off) {
-      if (who.length) needs.push({ key: key, count: who.length, names: who, tone: tone, label: who.length === 1 ? one : many, action: action, glyph: glyph, disabled: !!off });
+    // Each line has a short form too, for a bar that would otherwise wrap.
+    function need(key, who, tone, one, many, short, action, glyph, off) {
+      if (who.length) needs.push({ key: key, count: who.length, names: who, tone: tone, label: who.length === 1 ? one : many, short: short, action: action, glyph: glyph, disabled: !!off });
     }
-    need("restart", sick, "fail", de ? "Container meldet unhealthy" : "container reports unhealthy", de ? "Container melden unhealthy" : "containers report unhealthy", de ? "Neu starten" : "Restart", "Retry");
-    need("start", halted, "warn", de ? "Container mit Autostart ist gestoppt" : "container set to autostart is stopped", de ? "Container mit Autostart sind gestoppt" : "containers set to autostart are stopped", de ? "Starten" : "Start", "Play");
-    need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", de ? "Alle aktualisieren" : "Update all", "Sync", !canUpdate);
+    need("restart", sick, "fail", de ? "Container meldet unhealthy" : "container reports unhealthy", de ? "Container melden unhealthy" : "containers report unhealthy", "unhealthy", de ? "Neu starten" : "Restart", "Retry");
+    need("start", halted, "warn", de ? "Container mit Autostart ist gestoppt" : "container set to autostart is stopped", de ? "Container mit Autostart sind gestoppt" : "containers set to autostart are stopped", de ? "Autostart gestoppt" : "autostart stopped", de ? "Starten" : "Start", "Play");
+    need("update", updates, "warn", de ? "Update bereit" : "update ready", de ? "Updates bereit" : "updates ready", updates.length === 1 ? (de ? "Update" : "update") : (de ? "Updates" : "updates"), de ? "Alle aktualisieren" : "Update all", "Sync", !canUpdate);
     var short = run + "/" + n + (de ? " laufen" : " running");
     return { tone: sick.length ? "fail" : needs.length ? "warn" : "ok", title: title, short: short, needs: needs };
   }
@@ -2071,7 +2094,10 @@
     view.needs.forEach(function (need) {
       var li = el("li", "tt-sum-need"), count = el("span", "tt-sum-count", String(need.count));
       count.setAttribute("data-tone", need.tone);
-      li.appendChild(count); li.appendChild(el("span", "tt-sum-label", need.label));
+      li.appendChild(count);
+      // A line with a short form carries both, and the sheet shows the one that fits.
+      var label = li.appendChild(el("span", "tt-sum-label", need.short ? null : need.label));
+      if (need.short) { label.appendChild(el("span", "tt-sum-long", need.label)); label.appendChild(el("span", "tt-sum-short", need.short)); }
       // The whole row leads there. Its button is its stop for the keyboard, and a bare need leaves
       // that to a button the bar already has.
       li.addEventListener("click", function () { if (!need.disabled) run(need); });
@@ -2084,13 +2110,6 @@
     });
     box.appendChild(list);
     return box;
-  }
-  // In a bar the waiting updates keep their count and words beside the sentence, and the bar's own
-  // update-all button stands for them, so that need brings no button.
-  function barView(view) {
-    return { tone: view.tone, title: view.title, short: view.short, needs: view.needs.map(function (n) {
-      return n.key !== "update" ? n : { key: n.key, count: n.count, names: n.names, tone: n.tone, label: n.label, action: n.action, glyph: n.glyph, disabled: n.disabled, bare: true };
-    }) };
   }
   function runNeed(need) {
     if (need.key !== "update") { runBulkAction(need.names, need.key); return; }
@@ -2108,12 +2127,33 @@
       if (!view) { if (old) old.remove(); return; }
       var sig = JSON.stringify(view);
       if (old && old.dataset.ttSig === sig) return;
-      var box = summaryBox(barView(view), runNeed);
+      var box = summaryBox(view, runNeed);
       box.id = "tt-docker-sum"; box.dataset.ttSig = sig;
       var at = old ? Array.prototype.indexOf.call(old.querySelectorAll("button"), document.activeElement) : -1;
       if (old) old.parentNode.replaceChild(box, old); else jsa.insertBefore(box, jsa.firstChild);
       if (at >= 0) { var again = box.querySelectorAll("button")[at]; if (again) again.focus(); }
+      fitSummary(jsa);
     } catch (e) {}
+  }
+  // The summary keeps its long words while the bar fits one line and takes the short ones only when
+  // the long ones would push a button onto a second. It is tried again only when the bar's width, its
+  // buttons, the multi-select mode, the fonts or the summary itself changed, since the buttons fold
+  // and take their glyphs over several passes.
+  function fitSummary(bar) {
+    var box = bar.querySelector("#tt-docker-sum"); if (!box) return;
+    var widths = Array.prototype.map.call(bar.children, function (k) { return k === box ? "" : Math.round(k.getBoundingClientRect().width); });
+    var key = [bar.clientWidth, ttBulkModeOn, document.fonts && document.fonts.status].concat(widths).join("|");
+    if (box.dataset.ttFit === key) return;
+    box.dataset.ttFit = key;
+    box.classList.remove("tt-sum-tight");
+    if (barWraps(bar, box)) box.classList.add("tt-sum-tight");
+  }
+  // The summary can wrap inside itself before the bar does, so its sentence and lines are measured
+  // with the bar's buttons: a part that starts below another's foot is on a second line.
+  function barWraps(bar, box) {
+    var parts = Array.prototype.filter.call(bar.children, function (k) { return k !== box; }).concat(Array.prototype.slice.call(box.querySelectorAll(".tt-sum-line, .tt-sum-need")));
+    var rects = parts.map(function (k) { return k.getBoundingClientRect(); }).filter(function (r) { return r.width > 0; });
+    return rects.some(function (a) { return rects.some(function (b) { return a.top >= b.bottom - 1; }); });
   }
   function ttBulkRun(action) {
     runBulkAction(Object.keys(ttBulkSel), action, function () { ttBulkSel = {}; ttBulkClearMarks(); ttBulkBarSync(); });

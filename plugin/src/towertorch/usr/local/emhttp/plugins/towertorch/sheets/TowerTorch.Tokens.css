@@ -969,8 +969,8 @@ html.tt-page-on div.title span.left i.fa { color: oklab(from var(--tt-rbaccent, 
 /* The section badge and the page's action control share a line, so they share the md tier, the same
    one every other section badge in TowerTorch uses. plugins.js stamps this button inline with !important,
    which outranks this rule, so the two have to stay on the same token. */
-html.tt-page-on #displaybox input[type="button"][value*="ktualisierung" i],
-html.tt-page-on #displaybox input[type="button"][value*="update" i] {
+html.tt-page-on #displaybox input[type="button"][value*="ktualisierung" i]:not(.tt-folded),
+html.tt-page-on #displaybox input[type="button"][value*="update" i]:not(.tt-folded) {
   height: var(--tt-md-h, 30px) !important; min-height: var(--tt-md-h, 30px) !important; padding: var(--tt-md-pad, 0 20px) !important;
   font-size: var(--tt-md-fs) !important;
   display: inline-flex !important; align-items: center !important; box-sizing: border-box !important;
