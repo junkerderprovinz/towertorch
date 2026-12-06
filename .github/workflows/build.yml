@@ -31,6 +31,21 @@ jobs:
       - name: Unit tests
         run: go test ./...
 
+      # Unraid compares plugin versions with strcmp, so 1.6.10 counts as older
+      # than 1.6.9 and installed servers never see it as an update. The plg is
+      # already bumped when the release build runs, so the last tag is the bar.
+      - name: Check that Unraid sees the version as newer
+        if: inputs.version && inputs.version != '0.0.0-ci'
+        env:
+          LC_ALL: C
+          VERSION: ${{ inputs.version }}
+        run: |
+          cur=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/v||' | sort -V | tail -n 1)
+          if [[ "$VERSION" < "$cur" ]]; then
+            echo "::error::Unraid compares versions as text and takes $VERSION for older than $cur. Pick a number that sorts after it"
+            exit 1
+          fi
+
       - name: Package plugin (.txz and sha)
         env:
           VERSION: ${{ inputs.version || '0.0.0-ci' }}
