@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.6.5">
+  <!ENTITY version   "1.6.6">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,12 @@
 </ICON>
 
 <CHANGES>
+### 1.6.6
+The crypto window on the Info tab takes Lightning too.
+
+**✨ Added**
+- **Lightning under Bitcoin.** Pick Bitcoin in the crypto window and switch its network to Lightning to send to the Lightning address junkerderprovinz@cake.cash, with a QR code and a copy button like every other network.
+
 ### 1.6.5
 TowerTorch moves to ParleyPort 1.4.9, which fixes a stall when joining a fortress.
 
