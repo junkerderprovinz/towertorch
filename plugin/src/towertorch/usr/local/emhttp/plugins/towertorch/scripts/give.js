@@ -26,7 +26,7 @@
   var SOL = "GrTyhSbZVArdaZAr3TqWDrkEGahomLtNZJ41qPLm3dHd";
   var SUI = "0xa76677f71d107c9a957c2d1814b68027cbd4ad9dbf28d911a97fad5d2fc3a414";
   var XRP = "rwMK2nXqChT4JYWVypMypnpctDcM9jgWmG";
-  // A Lightning address (LUD-16): the donor's wallet asks the domain for an invoice.
+  // A Lightning address: the donor's wallet asks its domain for an invoice.
   var LN = "junkerderprovinz@cake.cash";
   var ETHEREUM = { name: "Ethereum", address: EVM };
   var BASE = { name: "Base", address: EVM };
