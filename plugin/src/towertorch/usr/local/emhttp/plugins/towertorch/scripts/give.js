@@ -26,13 +26,15 @@
   var SOL = "GrTyhSbZVArdaZAr3TqWDrkEGahomLtNZJ41qPLm3dHd";
   var SUI = "0xa76677f71d107c9a957c2d1814b68027cbd4ad9dbf28d911a97fad5d2fc3a414";
   var XRP = "rwMK2nXqChT4JYWVypMypnpctDcM9jgWmG";
+  // A Lightning address (LUD-16): the donor's wallet asks the domain for an invoice.
+  var LN = "junkerderprovinz@cake.cash";
   var ETHEREUM = { name: "Ethereum", address: EVM };
   var BASE = { name: "Base", address: EVM };
   var OPTIMISM = { name: "Optimism", address: EVM };
   var BSC = { name: "BNB Smart Chain", address: EVM };
   var SOLANA = { name: "Solana", address: SOL };
   var COINS = [
-    { id: "btc", symbol: "BTC", name: "Bitcoin", tile: ["#f7931a", "#ffffff"], networks: [{ name: "Bitcoin", address: BTC }] },
+    { id: "btc", symbol: "BTC", name: "Bitcoin", tile: ["#f7931a", "#ffffff"], networks: [{ name: "Bitcoin", address: BTC }, { name: "Lightning", address: LN }] },
     // Native ETH only; on BNB Smart Chain it is a bridged token.
     { id: "eth", symbol: "ETH", name: "Ethereum", tile: ["#627eea", "#ffffff"], networks: [ETHEREUM, BASE, OPTIMISM] },
     { id: "usdt", symbol: "USDT", name: "Tether", tile: ["#26a17b", "#ffffff"], networks: [ETHEREUM, BSC, SOLANA] },

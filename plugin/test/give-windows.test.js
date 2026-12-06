@@ -58,6 +58,7 @@ console.log('\nThe crypto window');
   ok('the code is black on white in every theme', /bg\.setAttribute\("fill", "#ffffff"\)/.test(give) && /path\.setAttribute\("fill", "#000000"\)/.test(give) && /\.tt-give-qr \{[^}]*background: #fff;/.test(css));
   ok('a new coin starts on its own first network', /coin = c; net = c\.networks\[0\]; show\(\);/.test(give));
   ok('the address is shown whole', /addr\.textContent = net\.address;/.test(give) && !/address\.slice|address\.substr/.test(give));
+  ok('Lightning sits under Bitcoin with a name@domain address', /id: "btc".*networks: \[\{ name: "Bitcoin", address: BTC \}, \{ name: "Lightning", address: LN \}\]/.test(give) && /var LN = "([a-z0-9._-]+@[a-z0-9-]+(\.[a-z0-9-]+)+)";/.test(give));
   ok('XRP says no tag is needed', /address: XRP, notag: true/.test(give) && /note\.hidden = !net\.notag;/.test(give));
   ok('a coin mark wears its coin colour at rest and the tile ink when lit or picked', /b\.style\.setProperty\("--tt-give-mark", c\.rest \|\| c\.tile\[0\]\);/.test(give) && /\.tt-give-coinmark \{[^}]*color: var\(--tt-give-mark\);/.test(css) && /\.tt-give-coin:is\(:hover, :focus-visible, \[aria-selected="true"\]\) \.tt-give-coinmark \{ color: inherit; \}/.test(css));
   ok('XRP rests in white, since its near-black vanishes on the dark tile', /id: "xrp"[^}]*rest: "#ffffff"/.test(give));
