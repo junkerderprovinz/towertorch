@@ -10,7 +10,7 @@
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&slug;">
   <!ENTITY plgPath   "/boot/config/plugins/&slug;">
   <!ENTITY txz       "&slug;-&version;-x86_64-1.txz">
-  <!ENTITY sha256    "b83daf66d495442018be5c4294d03b681d473310636a2980ee0f5f8d0c041c45">
+  <!ENTITY sha256    "21360dda7038bade9cde9aad661e3520928624305baf272c061b540380a23224">
 ]>
 
 <PLUGIN name="&name;"
