@@ -4,7 +4,7 @@ go 1.26.10
 
 toolchain go1.27.4
 
-require github.com/junkerderprovinz/parleyport v1.4.7
+require github.com/junkerderprovinz/parleyport v1.4.9
 
 require (
 	filippo.io/age v1.4.0 // indirect
@@ -18,12 +18,12 @@ require (
 	github.com/google/btree v1.1.3 // indirect
 	github.com/hjson/hjson-go/v4 v4.7.1 // indirect
 	github.com/huin/goupnp v1.3.1 // indirect
-	github.com/junkerderprovinz/ironwood v0.0.0-20261205154333-0f3b27212df6 // indirect
-	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261204003708-324425816798 // indirect
-	github.com/junkerderprovinz/yggstack v0.0.0-20261205015839-ecb745d562d1 // indirect
+	github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 // indirect
+	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d // indirect
+	github.com/junkerderprovinz/yggstack v0.0.0-20261205174214-d93c1f39d1b9 // indirect
 	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/exp v0.0.0-20250711185948-6ae5c78190dc // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
