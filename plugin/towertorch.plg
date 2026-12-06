@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.6.4">
+  <!ENTITY version   "1.6.5">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,12 @@
 </ICON>
 
 <CHANGES>
+### 1.6.5
+TowerTorch moves to ParleyPort 1.4.9, which fixes a stall when joining a fortress.
+
+🐛 **Fixed**
+- **Joining a fortress no longer stalls.** If a member left the group while it was being asked about a newcomer, every join waited out the full 15-second timeout. ParleyPort 1.4.9 stops waiting for a member that has left.
+
 ### 1.6.4
 The action bar at the foot of the Docker tab fits on one line, even in a narrower window.
 
