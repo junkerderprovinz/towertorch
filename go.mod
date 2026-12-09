@@ -2,9 +2,9 @@ module github.com/junkerderprovinz/towertorch
 
 go 1.26.10
 
-toolchain go1.27.4
+toolchain go1.27.5
 
-require github.com/junkerderprovinz/parleyport v1.4.9
+require github.com/junkerderprovinz/parleyport v1.5.0
 
 require (
 	filippo.io/age v1.4.0 // indirect
