@@ -48,8 +48,7 @@
       // What a search shows when no setting matches, in the place the cards would take and dark
       // like them on every theme: Tokens.css counts it among the dark token islands. Its glyph
       // stands bare and, with the title, in the muted ink, as every empty state does.
-      "#tt-settings .tt-set-empty{display:flex;align-items:center;gap:14px;max-width:420px;box-sizing:border-box;padding:18px;background:var(--tt-surface-2);border-radius:var(--tt-radius-card);box-shadow:var(--tt-elev-1)}" +
-      "#tt-settings .tt-set-empty svg{flex:none;width:20px;height:20px;color:var(--tt-text-dim)}" +
+      "#tt-settings .tt-set-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:420px;box-sizing:border-box;padding:18px;background:var(--tt-surface-2);border-radius:var(--tt-radius-card);box-shadow:var(--tt-elev-1)}" +
       "#tt-settings .tt-set-empty-t{font-size:var(--tt-text-body);color:var(--tt-text-dim)}" +
       "#tt-settings .tt-set-empty-h{margin-top:2px;font-size:var(--tt-text-meta);color:var(--tt-text-dim)}" +
       // The country picker stands at the end of its row, wide enough for "Bosnien und Herzegowina".
@@ -2889,7 +2888,7 @@
     // explanations in its bubbles, so a word that only stands in an (i) still finds its row. An
     // empty query restores the tabbed view.
     var searchEmpty = el("div", "tt-set-empty"); searchEmpty.style.display = "none";
-    searchEmpty.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3.072a8 8 0 0 1 2.32 11.834l5.387 5.387a1 1 0 0 1 -1.414 1.414l-5.388 -5.387a8 8 0 1 1 -.905 -13.249" /></svg>';
+    searchEmpty.innerHTML = '<span class="glim-empty-art" aria-hidden="true">' + window.TTPictures.emptyArt.search + '</span>';
     var emptyText = el("div"), emptyTitle = el("div", "tt-set-empty-t", T("Keine Treffer", "No matches")), emptyHint = el("div", "tt-set-empty-h");
     emptyText.appendChild(emptyTitle); emptyText.appendChild(emptyHint); searchEmpty.appendChild(emptyText);
     main.appendChild(searchEmpty);

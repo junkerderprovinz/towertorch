@@ -11,9 +11,10 @@ const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
 
 // GlimStone's own parts stay as GlimStone ships them, which fortress-card-source.test.js checks,
-// and the notification card's sheet as the sibling plugins ship it, on its own fallbacks.
+// and the notification card's and the house pictures' sheets as the sibling plugins ship them, on
+// their own fallbacks.
 const COPIES = new Set(require('../../glimstone.json').targets.filter((t) => t.mode === 'copy').flatMap((t) => t.files).map((f) => path.join(__dirname, '..', '..', f.to))
-  .concat(path.join(DIR, 'styles', 'notify-card.css')));
+  .concat(path.join(DIR, 'styles', 'notify-card.css'), path.join(DIR, 'styles', 'glim-art.css')));
 let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { cond ? (pass++, console.log('  PASS  ' + name)) : (fail++, console.log('  FAIL  ' + name + (extra ? '  -> ' + extra : ''))); };
 

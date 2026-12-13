@@ -245,12 +245,61 @@
     return api;
   }
 
+  // The pictures of the areas' empty cards in GlimStone's house style (styles/glim-art.css).
+  // empty(kind, title) draws one over its title, as GlimStone's empty state stands.
+  var EMPTY = {
+    // No unassigned disks: an empty drive bay with a drive drawn half out of it.
+    disks:
+      '<svg viewBox="22 4 156 140" class="glim-art glim-art-scene" focusable="false">' +
+      '<g data-part="plinth"><rect x="51" y="137.2" width="112" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+      '<g data-part="bay" class="glim-art-l1"><rect x="30" y="52" width="140" height="84" rx="12" class="glim-art-fill-stone-shade"/><path d="M165.55 54.67A12 12 0 0 0 158 52H42A12 12 0 0 0 30 64V124A12 12 0 0 0 34.45 133.33Z" class="glim-art-fill-stone"/><rect x="42" y="64" width="116" height="26" rx="7" class="glim-art-fill-deep"/><rect x="42" y="98" width="116" height="26" rx="7" class="glim-art-fill-deep"/><rect x="52" y="108" width="36" height="6" rx="3" class="glim-art-fill-detail"/><rect x="146" y="108" width="6" height="6" rx="3" class="glim-art-fill-detail"/></g>' +
+      '<g data-part="drive" class="glim-art-l2"><g class="glim-art-pop glim-art-idle"><rect x="46" y="12" width="108" height="30" rx="7" class="glim-art-fill-stone-shade"/><path d="M150.54 12.96A7 7 0 0 0 147 12H53A7 7 0 0 0 46 19V35A7 7 0 0 0 49.46 41.04Z" class="glim-art-fill-stone"/><rect x="58" y="20" width="34" height="14" rx="4" class="glim-art-fill-accent"/><rect x="138" y="24" width="6" height="6" rx="3" class="glim-art-fill-detail"/></g></g>' +
+      '</svg>',
+    // No shares: the house folder and a plus for the first one.
+    shares:
+      '<svg viewBox="30 18 158 120" class="glim-art glim-art-scene" focusable="false">' +
+      '<g data-part="plinth"><rect x="52" y="131.6" width="96" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+      '<g data-part="folder" class="glim-art-l1"><g transform="translate(36 42.92) scale(0.43)"><g><path d="M0 16Q0 0 16 0H86Q96 0 102 10L110 24H244Q260 24 260 40V184Q260 200 244 200H16Q0 200 0 184Z" class="glim-art-fill-accent-shade"/></g><g><rect x="36" y="30" width="196" height="120" rx="8" class="glim-art-fill-stone-shade"/><path d="M229.06 31.8A8 8 0 0 0 224 30H44A8 8 0 0 0 36 38V142A8 8 0 0 0 38.94 148.2Z" class="glim-art-fill-stone"/><rect x="22" y="42" width="200" height="120" rx="8" class="glim-art-fill-stone-shade"/><path d="M219.03 43.78A8 8 0 0 0 214 42H30A8 8 0 0 0 22 50V154A8 8 0 0 0 24.97 160.22Z" class="glim-art-fill-stone"/><rect x="42" y="60" width="96" height="8" rx="4" class="glim-art-fill-detail"/><rect x="42" y="76" width="140" height="8" rx="4" class="glim-art-fill-detail"/></g><g><rect x="0" y="72" width="260" height="128" rx="16" class="glim-art-fill-accent-shade"/><path d="M253.56 75.17A16 16 0 0 0 244 72H16A16 16 0 0 0 0 88V184A16 16 0 0 0 6.44 196.83Z" class="glim-art-fill-accent"/><rect x="96" y="116" width="68" height="10" rx="5" class="glim-art-fill-accent-shade"/></g></g></g>' +
+      '<g data-part="add" class="glim-art-l2"><g class="glim-art-pop glim-art-idle"><clipPath id="tt-art-shares-c1"><path d="M163.5 23H172.5V31.5H181V40.5H172.5V49H163.5V40.5H155V31.5H163.5Z"/></clipPath><path d="M163.5 23H172.5V31.5H181V40.5H172.5V49H163.5V40.5H155V31.5H163.5Z" class="glim-art-fill-accent-shade"/><path d="M155 23H181L155 49Z" clip-path="url(#tt-art-shares-c1)" class="glim-art-fill-accent"/></g></g>' +
+      '</svg>',
+    // No plugins: a puzzle piece and a plus where the next one goes.
+    plugins:
+      '<svg viewBox="40 22 144 120" class="glim-art glim-art-scene" focusable="false">' +
+      '<g data-part="plinth"><rect x="56.8" y="135.76" width="89.6" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+      '<g data-part="piece" class="glim-art-l1"><path d="M50 50H78Q78 34 92 34Q106 34 106 50H134V76Q150 76 150 90Q150 104 134 104V130H50V104Q66 104 66 90Q66 76 50 76Z" class="glim-art-fill-stone-shade"/><clipPath id="tt-art-plugins-c"><path d="M50 50H78Q78 34 92 34Q106 34 106 50H134V76Q150 76 150 90Q150 104 134 104V130H50V104Q66 104 66 90Q66 76 50 76Z"/></clipPath><path d="M50 34H150L50 130Z" clip-path="url(#tt-art-plugins-c)" class="glim-art-fill-stone"/></g>' +
+      '<g data-part="add" class="glim-art-l2"><g class="glim-art-pop glim-art-idle"><clipPath id="tt-art-plugins-c1"><path d="M159.5 33H168.5V41.5H177V50.5H168.5V59H159.5V50.5H151V41.5H159.5Z"/></clipPath><path d="M159.5 33H168.5V41.5H177V50.5H168.5V59H159.5V50.5H151V41.5H159.5Z" class="glim-art-fill-accent-shade"/><path d="M151 33H177L151 59Z" clip-path="url(#tt-art-plugins-c1)" class="glim-art-fill-accent"/></g></g>' +
+      '</svg>',
+    // A search that finds no setting: a sheet under a magnifier that sees nothing.
+    search:
+      '<svg viewBox="34 6 136 140" class="glim-art glim-art-scene" focusable="false">' +
+      '<g data-part="plinth"><rect x="61" y="140" width="80" height="6" rx="3" class="glim-art-fill-stone-shade"/></g>' +
+      '<g data-part="sheet" class="glim-art-l1"><clipPath id="tt-art-search-c1"><path d="M44 21Q44 12 53 12H108.4L136 39.599999999999994V127Q136 136 127 136H53Q44 136 44 127Z"/></clipPath><path d="M44 21Q44 12 53 12H108.4L136 39.599999999999994V127Q136 136 127 136H53Q44 136 44 127Z" class="glim-art-fill-stone-shade"/><path d="M44 12H136L44 136Z" clip-path="url(#tt-art-search-c1)" class="glim-art-fill-stone"/><path d="M108.4 12L136 39.599999999999994H116.4Q108.4 39.599999999999994 108.4 31.599999999999994Z" class="glim-art-fill-detail"/><rect x="58" y="44" width="44" height="6" rx="3" class="glim-art-fill-detail"/><rect x="58" y="60" width="56" height="6" rx="3" class="glim-art-fill-detail"/><rect x="58" y="76" width="36" height="6" rx="3" class="glim-art-fill-detail"/><rect x="58" y="92" width="52" height="6" rx="3" class="glim-art-fill-detail"/></g>' +
+      '<g data-part="lens" class="glim-art-l2"><g class="glim-art-pop glim-art-idle"><g transform="rotate(45 134 106)"><rect x="126" y="118" width="16" height="34" rx="8" class="glim-art-fill-accent-shade"/><path d="M140.46 121.28A8 8 0 0 0 134 118H134A8 8 0 0 0 126 126V144A8 8 0 0 0 127.54 148.72Z" class="glim-art-fill-accent"/></g><circle cx="118" cy="88" r="26" stroke-width="10" class="glim-art-fill-deep glim-art-stroke-stone"/><path d="M106 86h24" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="glim-art-stroke-detail"/></g></g>' +
+      '</svg>'
+  };
+  function empty(kind, title) {
+    var box = document.createElement("div");
+    box.className = "glim-empty";
+    var art = document.createElement("span");
+    art.className = "glim-empty-art";
+    art.setAttribute("aria-hidden", "true");
+    art.innerHTML = EMPTY[kind];
+    box.appendChild(art);
+    var p = document.createElement("p");
+    p.className = "glim-empty-title";
+    p.textContent = title;
+    box.appendChild(p);
+    return box;
+  }
+
   window.TTPictures = {
     sloshBar: window.TTTheme && window.TTTheme.slosh,
     vessel: vessel,
     drawCheck: drawCheck,
     flow: flow,
     ring: ring,
-    still: still
+    still: still,
+    empty: empty,
+    emptyArt: EMPTY
   };
 })();

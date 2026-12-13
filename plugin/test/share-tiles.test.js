@@ -172,6 +172,9 @@ console.log('\nThe folder looks like the logo tiles of Docker and Plugins');
   ok('the tile size follows tt.sgsize like the other areas', /function logoSizes\(\) \{ return \(\{ s: \["48px", "62px"\], m: \["62px", "78px"\], l: \["76px", "94px"\] \}\)\[g\("tt\.sgsize", "m"\)\]/.test(js));
   ok('the folder takes the card\'s colour and rests grey in the reactive mode', /--tt-sht-fold: var\(--tt-sht-c, var\(--tt-shr-accent, #FCC419\)\);/.test(css) && /\.tt-shares-rbneutral #displaybox \.tt-sht-card:not\(:hover\):not\(:focus-within\) \.tt-sht-pic \{ --tt-sht-fold: var\(--tt-text-dim\); \}/.test(css));
   ok('its corners follow the shape setting', /\.tt-sht-folder rect \{ rx: var\(--tt-pic-corner, 3px\);/.test(css));
+  ok('the folder is a house picture: its front lit on the upper left half in the card colour, the rest in its shade', /class="tt-sht-flit" d="M6 17Q6 14 9 14H56L6 50Z"/.test(js) && /\.tt-sht-ffront \{\s*fill: color-mix\(in oklab, var\(--tt-sht-fold\) 76%, black\);/.test(css) && /\.tt-sht-flit \{[^}]*fill: var\(--tt-sht-fold\);/.test(css));
+  ok('the sheet in the folder carries two lines of writing', (js.match(/class="tt-sht-fline"/g) || []).length === 2);
+  ok('the lit half goes down with the front, so the light stays on it', /\.tt-sht-flit \{[^}]*transform-origin: 0 52px;/.test(css) && /\.tt-sht-card:is\(:hover, :focus-within\) \.tt-sht-flit \{ scale: 1 \.737; \}/.test(css));
   ok('the folder rests closed and opens while the card has the pointer or the focus', /tt-sht-ffront" x="6" y="14" width="52" height="38"/.test(js) && /\.tt-sht-card:is\(:hover, :focus-within\) \.tt-sht-ffront \{ y: 24px; height: 28px; \}/.test(css));
 }
 

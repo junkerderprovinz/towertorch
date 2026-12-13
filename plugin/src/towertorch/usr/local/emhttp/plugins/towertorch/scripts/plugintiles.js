@@ -218,7 +218,12 @@
     if (!data.plugins.length) {
       var grid0 = host.querySelector(":scope > .tt-plt-grid"); if (grid0) host.removeChild(grid0);
       if (!empty) empty = host.appendChild(el("div", "tt-plt-empty"));
-      setHtml(empty, esc(data.notice));
+      // Drawn once per notice, so the picture comes together only when it first shows.
+      if (empty.__ttNotice !== data.notice) {
+        empty.textContent = "";
+        empty.appendChild(window.TTPictures.empty("plugins", data.notice));
+        empty.__ttNotice = data.notice;
+      }
       return;
     }
     if (empty) host.removeChild(empty);

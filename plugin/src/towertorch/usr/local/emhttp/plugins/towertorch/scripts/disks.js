@@ -307,45 +307,56 @@
   }
   var INFO = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.3" /><circle cx="8" cy="4.6" r="0.9" fill="currentColor" /><path d="M8 7v4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>';
 
-  // One drawing per kind of drive, its label in the card colour naming the kind; the capacity
-  // stands in the card's badge. A parity disk wears the shield beside its label. The gradients
-  // live once in the page, see defs(). The platter is an HTML layer between the case and the arm,
-  // since the compositor turns only HTML: on an SVG node the turn waits for every task Unraid and
-  // the other scripts run on /Main, and stalls each second while they do.
+  // One drawing per kind of drive, in GlimStone's house style: flat bodies in the picture palette,
+  // each lit on the half above the diagonal from its top right to its bottom left corner, a sticker
+  // in the card colour and the LED; the capacity stands in the card's badge. A parity disk wears
+  // the shield on its sticker. The platter is an HTML layer between the case and the arm, since
+  // the compositor turns only HTML: on an SVG node the turn waits for every task Unraid and the
+  // other scripts run on /Main, and stalls each second while they do.
+  function lit(tone, x, y, w, h, r) {
+    var k = (r * (w + h - Math.sqrt(2 * w * h))) / (w * w + h * h);
+    var n = function (v) { return +v.toFixed(2); };
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" class="glim-art-fill-' + tone + '-shade"/>' +
+      '<path d="M' + n(x + w - k * w) + " " + n(y + k * h) + "A" + r + " " + r + " 0 0 0 " + (x + w - r) + " " + y + "H" + (x + r) + "A" + r + " " + r + " 0 0 0 " + x + " " + (y + r) +
+      "V" + (y + h - r) + "A" + r + " " + r + " 0 0 0 " + n(x + k * w) + " " + n(y + h - k * h) + 'Z" class="glim-art-fill-' + tone + '"/>';
+  }
+  function litDisc(tone, cx, cy, r) {
+    var k = +(r / Math.SQRT2).toFixed(2);
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" class="glim-art-fill-' + tone + '-shade"/>' +
+      '<path d="M' + (cx - k) + " " + (cy + k) + "A" + r + " " + r + " 0 0 1 " + (cx + k) + " " + (cy - k) + 'Z" class="glim-art-fill-' + tone + '"/>';
+  }
   function drawHdd(d) {
-    var sticker = d.parity
-      ? '<rect class="tt-dk-st" x="124" y="15" width="62" height="22" rx="3"/><svg class="tt-dk-ink" x="130" y="19" width="14" height="14" viewBox="' + OWN.ShieldOn[0] + '">' + OWN.ShieldOn[1] + '</svg><text class="tt-dk-ink" x="180" y="30.5" font-size="12" font-weight="800" letter-spacing="1.5" text-anchor="end">HDD</text>'
-      : '<rect class="tt-dk-st" x="132" y="15" width="54" height="22" rx="3"/><text class="tt-dk-ink" x="159.75" y="30.5" font-size="12" font-weight="800" letter-spacing="1.5" text-anchor="middle">HDD</text>';
+    var shield = d.parity ? '<svg class="tt-dk-ink" x="148" y="19" width="14" height="14" viewBox="' + OWN.ShieldOn[0] + '">' + OWN.ShieldOn[1] + "</svg>" : "";
     var streaks = "";
-    [44, 36, 28, 20].forEach(function (r, i) { streaks += '<path d="M ' + (78 + r) + " 68 A " + r + " " + r + " 0 0 1 " + (78 + r * Math.cos(1.1 + i * 0.25)).toFixed(2) + " " + (68 + r * Math.sin(1.1 + i * 0.25)).toFixed(2) + '" fill="none" stroke="var(--tt-dk-sheen)" stroke-width="' + (2.6 - i * 0.4).toFixed(1) + '" stroke-linecap="round"/>'; });
-    [40, 24].forEach(function (r) { streaks += '<path d="M ' + (78 - r) + " 68 A " + r + " " + r + " 0 0 1 " + (78 - r * Math.cos(0.7)).toFixed(2) + " " + (68 - r * Math.sin(0.7)).toFixed(2) + '" fill="none" stroke="var(--tt-dk-sheen)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>'; });
+    [44, 36, 28, 20].forEach(function (r, i) { streaks += '<path d="M ' + (78 + r) + " 68 A " + r + " " + r + " 0 0 1 " + (78 + r * Math.cos(1.1 + i * 0.25)).toFixed(2) + " " + (68 + r * Math.sin(1.1 + i * 0.25)).toFixed(2) + '" fill="none" stroke-width="' + (3 - i * 0.4).toFixed(1) + '" stroke-linecap="round" class="glim-art-stroke-cut tt-dk-streak"/>'; });
     var screws = "";
-    for (var i = 0; i < 6; i++) screws += '<circle cx="' + (78 + 8.5 * Math.cos(i * Math.PI / 3)).toFixed(2) + '" cy="' + (68 + 8.5 * Math.sin(i * Math.PI / 3)).toFixed(2) + '" r="1.5" fill="#555"/>';
-    return '<div class="tt-dk-drive tt-dk-hdd" aria-hidden="true"><svg viewBox="3 3 194 130">' +
-      '<rect x="6" y="6" width="188" height="124" rx="10" fill="url(#tt-dk-metal)"/>' +
-      '<rect x="12" y="10" width="176" height="116" rx="8" fill="var(--tt-dk-well)"/>' +
-      '<circle cx="78" cy="68" r="55" fill="var(--tt-dk-metal-b)"/></svg>' +
-      '<div class="tt-dk-plat"><svg viewBox="25 15 106 106"><circle cx="78" cy="68" r="53" fill="url(#tt-dk-plat)"/>' + streaks +
-      '<circle cx="78" cy="68" r="13" fill="var(--tt-dk-hub)"/>' + screws + '<circle cx="78" cy="68" r="4" fill="#3a3a3a"/></svg></div>' +
-      '<svg viewBox="3 3 194 130">' + sticker +
-      '<path d="M168 84 L186 92 L186 124 L160 124 Z" fill="var(--tt-dk-metal-b)"/>' +
+    for (var i = 0; i < 6; i++) screws += '<circle cx="' + (78 + 9 * Math.cos(i * Math.PI / 3)).toFixed(2) + '" cy="' + (68 + 9 * Math.sin(i * Math.PI / 3)).toFixed(2) + '" r="1.6" class="glim-art-fill-detail"/>';
+    return '<div class="tt-dk-drive tt-dk-hdd" aria-hidden="true"><svg viewBox="3 3 194 130" class="glim-art">' +
+      '<g data-part="case" class="glim-art-l1">' + lit("stone", 6, 6, 188, 124, 12) +
+      [[16, 16], [184, 16], [16, 120], [184, 120]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" class="glim-art-fill-detail"/>'; }).join("") +
+      '<circle cx="78" cy="68" r="55" class="glim-art-fill-deep"/></g></svg>' +
+      '<div class="tt-dk-plat"><svg viewBox="25 15 106 106" class="glim-art"><circle cx="78" cy="68" r="53" class="glim-art-fill-detail"/>' +
+      '<path d="M40.52 105.48A53 53 0 0 1 115.48 30.52Z" class="glim-art-fill-cut tt-dk-gleam"/>' + streaks +
+      litDisc("stone", 78, 68, 14) + screws + '<circle cx="78" cy="68" r="4" class="glim-art-fill-deep"/></svg></div>' +
+      '<svg viewBox="3 3 194 130" class="glim-art">' +
+      '<g data-part="sticker" class="glim-art-l2"><rect class="tt-dk-st" x="136" y="15" width="38" height="22" rx="6"/>' + shield + "</g>" +
+      '<g data-part="arm" class="glim-art-l3">' + lit("stone", 156, 90, 30, 32, 7) +
       '<g class="tt-dk-arm" style="transform-origin:168px 106px"><g class="tt-dk-seek" style="transform-origin:168px 106px"><g transform="translate(168 106) rotate(-134)">' +
-      '<path d="M0 -8 L78 -2.6 L94 -1.6 L94 1.6 L78 2.6 L0 8 Z" fill="var(--tt-dk-arm)"/><path d="M0 -8 L78 -2.6 L94 -1.6 L94 0 L0 0 Z" fill="var(--tt-dk-arm-hi)" opacity=".6"/>' +
-      '<rect x="88" y="-3.2" width="9" height="6.4" rx="1.2" fill="#6a6a6a"/></g></g>' +
-      '<circle cx="168" cy="106" r="11" fill="#9a9a9a"/><circle cx="168" cy="106" r="4" fill="#4a4a4a"/></g>' +
-      '<circle class="tt-dk-led" cx="24" cy="118" r="3.2"/></svg></div>';
+      '<path d="M0 -8 L78 -2.6 L94 -1.6 L94 1.6 L78 2.6 L0 8 Z" class="glim-art-fill-detail"/><path d="M0 -8 L78 -2.6 L94 -1.6 L94 0 L0 0 Z" class="glim-art-fill-cut tt-dk-armlit"/>' +
+      '<rect x="88" y="-3.5" width="10" height="7" rx="2" class="glim-art-fill-deep"/></g></g>' +
+      litDisc("stone", 168, 106, 11) + '<circle cx="168" cy="106" r="4" class="glim-art-fill-deep"/></g></g>' +
+      '<circle class="tt-dk-led" cx="24" cy="118" r="3.4"/></svg></div>';
   }
   var clipN = 0;
   function drawSsd() {
     var id = "tt-dk-clip" + (++clipN), pins = "";
-    for (var i = 0; i < 9; i++) pins += '<rect x="22" y="' + (42 + i * 6) + '" width="6" height="3" fill="var(--tt-dk-gold)"/>';
-    return '<svg class="tt-dk-drive" viewBox="0 0 200 136" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="44" y="28" width="122" height="80" rx="5"/></clipPath></defs>' +
-      '<rect x="30" y="16" width="150" height="104" rx="9" fill="url(#tt-dk-metal)"/><rect x="20" y="38" width="10" height="60" rx="2" fill="#1b1b1b"/>' + pins +
-      '<rect x="44" y="28" width="122" height="80" rx="5" fill="#141414"/>' +
-      '<rect class="tt-dk-st" x="44" y="28" width="122" height="24" rx="5"/><rect class="tt-dk-st" x="44" y="44" width="122" height="8"/>' +
-      '<text class="tt-dk-ink" x="54" y="45" font-size="12" font-weight="800" letter-spacing="1.5">SSD</text>' +
-      '<rect class="tt-dk-bar" x="54" y="64" width="70" height="5" rx="2.5"/><rect class="tt-dk-bar tt-dk-n2" x="54" y="76" width="96" height="5" rx="2.5"/><rect class="tt-dk-bar tt-dk-n3" x="54" y="88" width="52" height="5" rx="2.5"/>' +
-      '<g clip-path="url(#' + id + ')"><rect class="tt-dk-sweep" x="44" y="28" width="56" height="80" fill="url(#tt-dk-sweep)"/></g>' +
+    for (var i = 0; i < 9; i++) pins += '<rect x="22" y="' + (42 + i * 6) + '" width="6" height="3" rx="1" class="glim-art-fill-detail"/>';
+    return '<svg class="tt-dk-drive glim-art" viewBox="0 0 200 136" aria-hidden="true"><defs><clipPath id="' + id + '"><rect x="44" y="58" width="122" height="50" rx="7"/></clipPath></defs>' +
+      '<g data-part="case" class="glim-art-l1"><rect x="18" y="36" width="14" height="64" rx="4" class="glim-art-fill-deep"/>' + pins + lit("stone", 30, 16, 150, 104, 12) +
+      '<rect x="44" y="58" width="122" height="50" rx="7" class="glim-art-fill-deep"/></g>' +
+      '<g data-part="label" class="glim-art-l2"><rect class="tt-dk-st" x="44" y="28" width="122" height="22" rx="6"/>' +
+      '<rect class="tt-dk-bar" x="54" y="66" width="70" height="6" rx="3"/><rect class="tt-dk-bar tt-dk-n2" x="54" y="79" width="96" height="6" rx="3"/><rect class="tt-dk-bar tt-dk-n3" x="54" y="92" width="52" height="6" rx="3"/>' +
+      '<g clip-path="url(#' + id + ')" class="glim-art-fill-cut"><rect class="tt-dk-sweep" x="44" y="58" width="28" height="50" rx="7"/></g></g>' +
       '<circle class="tt-dk-led" cx="166" cy="112" r="3"/></svg>';
   }
   // Dots in the card colour that run into a flash drive one after another while it reads or writes.
@@ -354,35 +365,23 @@
   }
   function drawNvme() {
     var fingers = "";
-    for (var i = 0; i < 12; i++) if (i !== 8) fingers += '<rect x="12" y="' + (49 + i * 3.3).toFixed(1) + '" width="9" height="2.2" fill="var(--tt-dk-gold)"/>';
-    return '<svg class="tt-dk-drive" viewBox="2 24 196 88" aria-hidden="true"><rect x="10" y="46" width="182" height="44" rx="3" fill="var(--tt-dk-pcb)"/>' + fingers +
-      '<circle cx="190" cy="68" r="5.5" fill="var(--tt-dk-inset)"/><path d="M24 60 H44 M24 68 H44 M24 76 H44" stroke="#3b3b3b" stroke-width="1.2"/>' +
-      '<rect x="44" y="55" width="24" height="26" rx="2" fill="var(--tt-dk-nand)"/><rect x="49" y="60" width="14" height="16" rx="1" fill="#222"/>' +
-      '<rect class="tt-dk-st" x="74" y="51" width="104" height="34" rx="2"/>' +
-      '<text class="tt-dk-ink" x="126" y="72.5" font-size="12" font-weight="800" letter-spacing="1" text-anchor="middle">NVMe</text>' +
-      flowDots(22, [60, 68, 76]) + '<circle class="tt-dk-led" cx="186" cy="84" r="2.4"/></svg>';
+    for (var i = 0; i < 12; i++) if (i !== 8) fingers += '<rect x="12" y="' + (49 + i * 3.3).toFixed(1) + '" width="9" height="2.2" rx="1" class="glim-art-fill-detail"/>';
+    return '<svg class="tt-dk-drive glim-art" viewBox="2 24 196 88" aria-hidden="true">' +
+      '<g data-part="board" class="glim-art-l1">' + lit("stone", 10, 46, 182, 44, 6) + fingers +
+      '<circle cx="190" cy="68" r="5.5" class="glim-art-fill-deep"/><path d="M26 60 H42 M26 68 H42 M26 76 H42" fill="none" stroke-width="1.4" stroke-linecap="round" class="glim-art-stroke-detail"/>' +
+      '<rect x="46" y="55" width="22" height="26" rx="3" class="glim-art-fill-deep"/><rect x="51" y="60" width="12" height="16" rx="2" class="glim-art-fill-detail"/></g>' +
+      '<g data-part="label" class="glim-art-l2"><rect class="tt-dk-st" x="76" y="53" width="100" height="30" rx="5"/></g>' +
+      flowDots(22, [60, 68, 76]) + '<circle class="tt-dk-led" cx="184" cy="84" r="2.4"/></svg>';
   }
   function drawUsb() {
-    return '<svg class="tt-dk-drive" viewBox="10 22 174 92" aria-hidden="true"><rect x="22" y="52" width="46" height="32" rx="2" fill="url(#tt-dk-conn)"/>' +
-      '<rect x="34" y="60" width="8" height="6" fill="#2a2a2a"/><rect x="50" y="60" width="8" height="6" fill="#2a2a2a"/>' +
-      '<rect x="62" y="44" width="110" height="48" rx="10" fill="url(#tt-dk-plastic)"/><circle cx="160" cy="68" r="6" fill="var(--tt-dk-inset)"/>' +
-      '<rect class="tt-dk-st" x="76" y="56" width="66" height="24" rx="3"/>' +
-      '<text class="tt-dk-ink" x="109.75" y="72.5" font-size="12" font-weight="800" letter-spacing="1.5" text-anchor="middle">USB</text>' +
+    return '<svg class="tt-dk-drive glim-art" viewBox="10 22 174 92" aria-hidden="true">' +
+      '<g data-part="plug" class="glim-art-l1">' + lit("stone", 22, 52, 46, 32, 4) +
+      '<rect x="34" y="60" width="8" height="6" rx="1.5" class="glim-art-fill-deep"/><rect x="50" y="60" width="8" height="6" rx="1.5" class="glim-art-fill-deep"/></g>' +
+      '<g data-part="stick" class="glim-art-l2">' + lit("stone", 62, 44, 110, 48, 12) + '<circle cx="160" cy="68" r="6" class="glim-art-fill-deep"/>' +
+      '<rect class="tt-dk-st" x="76" y="56" width="66" height="24" rx="5"/></g>' +
       flowDots(66, [50, 86, 50]) + '<circle class="tt-dk-led" cx="150" cy="54" r="2.6"/></svg>';
   }
   var DRAW = { hdd: drawHdd, ssd: drawSsd, nvme: drawNvme, usb: drawUsb };
-  function defs() {
-    if (document.getElementById("tt-dk-defs")) return;
-    var box = document.createElement("div");
-    box.innerHTML = '<svg id="tt-dk-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-      '<linearGradient id="tt-dk-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--tt-dk-metal-a)"/><stop offset="1" style="stop-color:var(--tt-dk-metal-b)"/></linearGradient>' +
-      '<radialGradient id="tt-dk-plat" cx=".42" cy=".38" r=".7"><stop offset="0" style="stop-color:var(--tt-dk-plat-a)"/><stop offset=".55" style="stop-color:color-mix(in srgb, var(--tt-dk-plat-a) 55%, var(--tt-dk-plat-b))"/><stop offset="1" style="stop-color:var(--tt-dk-plat-b)"/></radialGradient>' +
-      '<linearGradient id="tt-dk-conn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6d6d6"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#c4c4c4"/></linearGradient>' +
-      '<linearGradient id="tt-dk-plastic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tt-dk-plastic)"/><stop offset="1" style="stop-color:var(--tt-dk-plastic-b)"/></linearGradient>' +
-      '<linearGradient id="tt-dk-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      "</defs></svg>";
-    document.body.appendChild(box.firstChild);
-  }
 
   function actions(d) {
     var a = "";
@@ -839,7 +838,7 @@
     if (S.key === "pools") { drawPools(host, data.pools); return; }
     if (S.key === "ud" && !data.disks.length) {
       host.innerHTML = "";
-      host.appendChild(el("div", "tt-dk-empty", "<b>" + esc(data.notice) + "</b>"));
+      host.appendChild(el("div", "tt-dk-empty")).appendChild(window.TTPictures.empty("disks", data.notice));
       return;
     }
     var empty = host.querySelector(":scope > .tt-dk-empty"); if (empty) host.removeChild(empty);
@@ -889,7 +888,6 @@
     var root = document.documentElement, tiles = view() === "tiles", all = sections();
     root.classList.add("tt-dk-on");
     if (window.TTTheme && window.TTTheme.stampUdTables) window.TTTheme.stampUdTables();
-    defs();
     all.forEach(function (S) { try { S.data = readSection(S); } catch (e) { S.data = { offline: true }; } });
     // A stopped array shows the assignment dropdowns, which only the list can hold.
     var open = all.filter(function (S) { return !S.data.offline; });

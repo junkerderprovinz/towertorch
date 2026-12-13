@@ -7,6 +7,8 @@ Link="tt-pictures-hook"
 /* Menu="Buttons" makes Unraid auto-inject sheets/TowerTorch.Pictures.css into the <head> of
    every page; the script below loads pictures.js, the animated pictures the areas share as
    window.TTPictures. At :96 it runs before the area scripts at :97 and later, so they find it the
-   first time they draw. Link="tt-pictures-hook" renders a bare <div>, no icon. */
+   first time they draw. Link="tt-pictures-hook" renders a bare <div>, no icon. GlimStone's house
+   pictures (styles/glim-art.css) load here as well, for every area that draws one. */
 ?>
+<link type="text/css" rel="stylesheet" href="<?autov('/plugins/towertorch/styles/glim-art.css')?>">
 <script defer src="<?autov('/plugins/towertorch/scripts/pictures.js')?>"></script>
