@@ -166,12 +166,13 @@
       glyph({ ok: "ShieldOn", warn: "ShieldAlert", idle: "Shield" }[sh.prot]) + "</span>";
   }
   function cornerBtn(kind, label) { return '<span class="tt-sht-cb" role="button" tabindex="0" data-act="' + kind + '">' + esc(label) + "</span>"; }
-  // The folder in the hand of the picture kit: filled shapes whose corners follow the shape
-  // setting through the sheet's rx. The back with its tab, a sheet of paper, the front, which
-  // covers the paper until hovering the card lowers it.
+  // The folder in GlimStone's house style: filled shapes whose corners follow the shape setting
+  // through the sheet's rx. The back with its tab, a sheet with two lines of writing, the front,
+  // lit on its upper left half, which covers the sheet until hovering the card lowers it.
   var FOLDER = '<svg class="tt-sht-folder" viewBox="3 2 58 58" aria-hidden="true">' +
     '<rect class="tt-sht-fback" x="6" y="10" width="24" height="10"/><rect class="tt-sht-fback" x="6" y="14" width="52" height="38"/>' +
-    '<rect class="tt-sht-fsheet" x="11" y="18" width="42" height="24"/><rect class="tt-sht-ffront" x="6" y="14" width="52" height="38"/></svg>';
+    '<rect class="tt-sht-fsheet" x="11" y="18" width="42" height="24"/><rect class="tt-sht-fline" x="16" y="22" width="20" height="3"/><rect class="tt-sht-fline" x="16" y="28" width="30" height="3"/>' +
+    '<rect class="tt-sht-ffront" x="6" y="14" width="52" height="38"/><path class="tt-sht-flit" d="M6 17Q6 14 9 14H56L6 50Z"/></svg>';
   // Laid out like a plugin card. The head holds the folder in the logo tile of the Docker and Plugins
   // cards, the shield, the name with its size and the comment beside it, all on its top edge, and
   // the actions in the top corner; below come the bar and the per-disk split, and
@@ -325,7 +326,12 @@
       if (!data.shares.length) {
         var grid0 = host.querySelector(":scope > .tt-sht-grid"); if (grid0) host.removeChild(grid0);
         if (!empty) empty = host.appendChild(el("div", "tt-sht-empty"));
-        setHtml(empty, "<b>" + esc(data.notice) + "</b>");
+        // Drawn once per notice, so the picture comes together only when it first shows.
+        if (empty.__ttNotice !== data.notice) {
+          empty.textContent = "";
+          empty.appendChild(window.TTPictures.empty("shares", data.notice));
+          empty.__ttNotice = data.notice;
+        }
         return;
       }
       if (empty) host.removeChild(empty);

@@ -8,16 +8,12 @@ html.tt-dk-on {
   --tt-dk-card: var(--tt-surface-2);
   --tt-dk-card-hover: var(--tt-hover);
   --tt-dk-inset: var(--tt-surface-base);
-  --tt-dk-metal-a: #5c5c5c; --tt-dk-metal-b: #2c2c2c; --tt-dk-well: #1e1e1e; --tt-dk-plat-a: #c4c4c4; --tt-dk-plat-b: #3a3a3a; --tt-dk-hub: #8e8e8e;
-  --tt-dk-pcb: #1a1a1a; --tt-dk-nand: #0b0b0b; --tt-dk-gold: #c9a24a; --tt-dk-plastic: #2b2b2b; --tt-dk-plastic-b: #1c1c1c;
-  --tt-dk-led-off: #3a3a3a; --tt-dk-sheen: rgba(255, 255, 255, .22); --tt-dk-arm: #b8b8b8; --tt-dk-arm-hi: #d8d8d8;
+  --tt-dk-led-off: #3a3a3a;
   --tt-dk-rest: #4a4a4a; --tt-dk-rest-ink: #e6e6e6; --tt-dk-bar-off: #333;
 }
 html.tt-dk-on:is(.Theme--white, .Theme--azure) {
   --tt-dk-inset: var(--tt-surface-4);
-  --tt-dk-metal-a: #d9d9d9; --tt-dk-metal-b: #a9a9a9; --tt-dk-well: #bdbdbd; --tt-dk-plat-a: #f4f4f4; --tt-dk-plat-b: #9c9c9c; --tt-dk-hub: #7a7a7a;
-  --tt-dk-pcb: #2a2a2a; --tt-dk-nand: #151515; --tt-dk-gold: #c79b34; --tt-dk-plastic: #3a3a3a; --tt-dk-plastic-b: #262626;
-  --tt-dk-led-off: #9a9a9a; --tt-dk-sheen: rgba(255, 255, 255, .5); --tt-dk-arm: #7a7a7a; --tt-dk-arm-hi: #9a9a9a;
+  --tt-dk-led-off: #9a9a9a;
   --tt-dk-rest: #8d8d8d; --tt-dk-rest-ink: #ffffff; --tt-dk-bar-off: #4a4a4a;
 }
 html.tt-dk-on #displaybox .tt-dk-hidden { display: none !important; }
@@ -225,7 +221,6 @@ html.tt-dk-on #displaybox .tt-dk-hdd { container-type: size; }
 html.tt-dk-on #displaybox .tt-dk-hdd > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 html.tt-dk-on #displaybox .tt-dk-plat { --tt-dk-u: min(100cqw / 194, 100cqh / 130); position: absolute; left: calc(50% - 75 * var(--tt-dk-u)); top: calc(50% - 53 * var(--tt-dk-u)); width: calc(106 * var(--tt-dk-u)); height: calc(106 * var(--tt-dk-u)); }
 html.tt-dk-on #displaybox .tt-dk-plat > svg { display: block; width: 100%; height: 100%; }
-html.tt-dk-on #displaybox .tt-dk-art text { font-family: inherit; }
 html.tt-dk-on #displaybox .tt-dk-card.tt-dk-down .tt-dk-drive { opacity: .62; }
 /* The array's own card stands first among its disks, its vessel where a disk has its drawing. It
    opens nothing, so it keeps the plain cursor and its surface under the pointer. */
@@ -323,10 +318,9 @@ html.tt-dk-on #displaybox .tt-dk-sum {
 html.tt-dk-on #displaybox .tt-dk-sum b { color: var(--tt-text); }
 html.tt-dk-on #displaybox .tt-dk-sumbar { width: 220px; max-width: 100%; }
 html.tt-dk-on #displaybox .tt-dk-empty {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px; text-align: center;
   background: var(--tt-dk-card); border-radius: var(--tt-radius-card); color: var(--tt-text-dim); font-size: var(--tt-text-subline);
 }
-html.tt-dk-on #displaybox .tt-dk-empty b { color: var(--tt-text-dim); font-weight: 600; }
 
 /* The drawings. The sticker carries the card colour, the LED and the label lines light up in it
    while the disk reads or writes. */
@@ -344,6 +338,11 @@ html.tt-dk-on #displaybox .tt-dk-card.tt-dk-down .tt-dk-led { opacity: .45; }
 /* The light over an SSD and the dots in an NVMe or USB stick show only while they travel, so a
    still frame has none of them. */
 html.tt-dk-on #displaybox :is(.tt-dk-sweep, .tt-dk-flow) { opacity: 0; }
+/* The platter is metal a step lighter than the case; its lit half, its streaks and the lit edge
+   of the arm catch the light faintly. */
+html.tt-dk-on #displaybox .tt-dk-gleam { opacity: .16; }
+html.tt-dk-on #displaybox .tt-dk-streak { opacity: .3; }
+html.tt-dk-on #displaybox .tt-dk-armlit { opacity: .45; }
 html.tt-dk-on #displaybox .tt-dk-bar { fill: var(--tt-dk-bar-off); transform-box: fill-box; transform-origin: left center; }
 html.tt-dk-on #displaybox .tt-dk-card.tt-dk-busy .tt-dk-bar { fill: var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); }
 
@@ -366,7 +365,7 @@ html.tt-dk-on.tt-shares-rbneutral #displaybox .tt-dk-card.tt-dk-busy:not(:hover)
   80% { rotate: calc(var(--tt-motion-disk-swing, 0deg) * .9); }
 }
 @keyframes tt-dk-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-@keyframes tt-dk-sweep { from { transform: translateX(-60px); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateX(130px); opacity: 0; } }
+@keyframes tt-dk-sweep { from { transform: translateX(-40px); opacity: 0; } 15%, 85% { opacity: .3; } to { transform: translateX(130px); opacity: 0; } }
 @keyframes tt-dk-bars { 0%, 100% { scale: .25 1; opacity: .55; } 50% { scale: 1 1; opacity: 1; } }
 @keyframes tt-dk-flow { from { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 1; } to { transform: translateX(46px); opacity: 0; } }
 @keyframes tt-dk-in { from { transform: translateY(var(--tt-motion-disk-rise, 0px)); opacity: .001; } to { transform: none; opacity: 1; } }

@@ -1815,12 +1815,19 @@ html.tt-shares-on.tt-sht-on #displaybox .tt-sht-pic {
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-folder { display: block; width: var(--tt-logo-img, 62px); height: var(--tt-logo-img, 62px); }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-folder rect { rx: var(--tt-pic-corner, 3px); transition: fill var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-ffront {
-  fill: var(--tt-sht-fold);
+  fill: color-mix(in oklab, var(--tt-sht-fold) 76%, black);
   transition: fill var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), y var(--tt-motion-shape-dur) var(--tt-motion-spring), height var(--tt-motion-shape-dur) var(--tt-motion-spring);
 }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-card:is(:hover, :focus-within) .tt-sht-ffront { y: 24px; height: 28px; }
-html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fback { fill: color-mix(in srgb, var(--tt-sht-fold) 70%, #000); }
+/* The front's lit half shrinks toward its bottom edge as the front goes down, so it stays on it. */
+html.tt-shares-on.tt-sht-on #displaybox .tt-sht-flit {
+  fill: var(--tt-sht-fold); transform-box: view-box; transform-origin: 0 52px;
+  transition: fill var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), scale var(--tt-motion-shape-dur) var(--tt-motion-spring);
+}
+html.tt-shares-on.tt-sht-on #displaybox .tt-sht-card:is(:hover, :focus-within) .tt-sht-flit { scale: 1 .737; }
+html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fback { fill: color-mix(in oklab, var(--tt-sht-fold) 58%, black); }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fsheet { fill: var(--tt-sht-paper); }
+html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fline { fill: var(--tt-text-dim); }
 
 /* Beside the folder and level with its top edge the shield and the name, with the size following on
    their line and dropping below it only when the card is too narrow, and the comment under them.
@@ -1888,10 +1895,9 @@ html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fill.tt-sht-warn { background: v
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-fill.tt-sht-err { background: var(--tt-err); }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-parts { display: flex; flex-wrap: wrap; gap: 5px; }
 html.tt-shares-on.tt-sht-on #displaybox .tt-sht-empty {
-  display: flex; justify-content: center; padding: 28px 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; padding: 12px 16px; text-align: center;
   background: var(--tt-sht-card); border-radius: var(--tt-radius-card); color: var(--tt-text-dim); font-size: var(--tt-text-subline);
 }
-html.tt-shares-on.tt-sht-on #displaybox .tt-sht-empty b { color: var(--tt-text-hint); font-weight: 600; }
 
 /* Reactive mode: a card rests grey and takes its colour while it is hovered or focused. */
 html.tt-shares-on.tt-sht-on.tt-shares-rbneutral #displaybox .tt-sht-card:not(:hover):not(:focus-within) :is(.tt-sht-nb, .tt-sht-ib) { background: var(--tt-chip); color: var(--tt-text); }
