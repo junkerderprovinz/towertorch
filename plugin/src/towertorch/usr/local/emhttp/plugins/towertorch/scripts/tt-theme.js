@@ -698,8 +698,12 @@
   function onIconsResolved(fn) { if (typeof fn === "function" && icoListeners.indexOf(fn) < 0) icoListeners.push(fn); }
   function iconResult(name) { return icoRes[icoNorm(name)] || null; }
   // The engine serves its cached artwork as image/svg+xml through the same-origin proxy, so an
-  // <img> can point at it and the canvas heuristic can read it back without tainting.
-  function iconSvgUrl(name) { var k = icoNorm(name); return ICON_PROXY + "?path=iconsvg&name=" + encodeURIComponent(icoApp[k] || k); }
+  // <img> can point at it and the canvas heuristic can read it back without tainting. The browser
+  // keeps that artwork for a day, so the URL names the answer and a corrected one is not hidden.
+  function iconSvgUrl(name) {
+    var k = icoNorm(name), r = icoRes[k], url = ICON_PROXY + "?path=iconsvg&name=" + encodeURIComponent(icoApp[k] || k);
+    return r && r.slug ? url + "&v=" + encodeURIComponent(r.source + "/" + r.slug) : url;
+  }
 
   // Step 1: draw the icon small and take the standard deviation of luminance over its opaque
   // pixels, cached per URL. Until a measurement lands the caller uses the safe tint, and the
