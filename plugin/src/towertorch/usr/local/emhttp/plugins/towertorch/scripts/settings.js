@@ -812,8 +812,19 @@
     if (!fortressEl && window.GlimFortressCard) {
       fortressEl = el("div");
       window.GlimFortressCard.mount(fortressEl, fortressAdapter, { lang: fortressLang, app: { id: "towertorch", name: "TowerTorch" } });
+      // The card comes unchanged from GlimStone and draws its empty state with a glyph, so the
+      // gatehouse takes the glyph's place each time the card draws itself again.
+      new MutationObserver(fortressPicture).observe(fortressEl, { childList: true, subtree: true });
     }
     return fortressEl;
+  }
+  function fortressPicture() {
+    var g = fortressEl.querySelector('.glim-fc-empty[data-fortress="out"] > .glim-fc-g');
+    if (!g || !window.TTPictures) return;
+    var art = el("span", "glim-empty-art");
+    art.setAttribute("aria-hidden", "true");
+    art.innerHTML = window.TTPictures.emptyArt.fortress;
+    g.parentNode.replaceChild(art, g);
   }
 
   // Writes fields of Unraid's display settings the way its own form does: a post to update.php

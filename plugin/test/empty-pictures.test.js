@@ -1,6 +1,6 @@
 // Every empty card of TowerTorch's areas shows a house picture over its title, from pictures.js:
-// the unassigned disks on Main, the shares, the plugins, the Docker and VM grids and a settings
-// search that finds nothing.
+// the unassigned disks on Main, the shares, the plugins, the Docker and VM grids, a settings
+// search that finds nothing and the fortress card outside a fortress.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -16,7 +16,7 @@ vm.runInNewContext(read('scripts/pictures.js'), { window, document, MutationObse
 const P = window.TTPictures;
 
 console.log('\nThe pictures');
-ok('the kit draws the empty pictures', typeof P.empty === 'function' && ['disks', 'shares', 'plugins', 'search', 'docker', 'vms'].every((k) => k in P.emptyArt));
+ok('the kit draws the empty pictures', typeof P.empty === 'function' && ['disks', 'shares', 'plugins', 'search', 'docker', 'vms', 'fortress'].every((k) => k in P.emptyArt));
 for (const [kind, svg] of Object.entries(P.emptyArt)) {
   const parts = [...svg.matchAll(/<g data-part="([\w-]+)"( class="([^"]*)")?>/g)];
   ok(`${kind} comes together on the motion engine`, /^<svg viewBox="[\d. ]+" class="glim-art glim-art-scene" focusable="false">/.test(svg) && parts.length > 1);
@@ -39,6 +39,10 @@ const settings = read('scripts/settings.js');
 ok('a settings search that finds nothing shows the magnifier and keeps naming the query', /searchEmpty\.innerHTML = '<span class="glim-empty-art" aria-hidden="true">' \+ window\.TTPictures\.emptyArt\.search \+ '<\/span>';/.test(settings) && /emptyHint\.textContent = T\("Keine Einstellung enthält/.test(settings));
 ok('it is a flat card like the other empty cards, with no edge or ring around it', /#tt-settings \.tt-set-empty\{[^}]*\}/.test(settings) && !/box-shadow/.test(/#tt-settings \.tt-set-empty\{[^}]*\}/.exec(settings)[0]));
 ok('it stands as a column, the picture over its words', /#tt-settings \.tt-set-empty\{display:flex;flex-direction:column;align-items:center;/.test(settings) && !/#tt-settings \.tt-set-empty svg\{/.test(settings));
+ok('the fortress card outside a fortress shows the gatehouse in place of its glyph, each time it draws itself', /new MutationObserver\(fortressPicture\)\.observe\(fortressEl, \{ childList: true, subtree: true \}\)/.test(settings) && /fortressEl\.querySelector\('\.glim-fc-empty\[data-fortress="out"\] > \.glim-fc-g'\)/.test(settings) && /art\.innerHTML = window\.TTPictures\.emptyArt\.fortress;/.test(settings) && /g\.parentNode\.replaceChild\(art, g\)/.test(settings));
+ok('on a light theme the fortress card stays dark like the cards around it, so its picture and button keep their dark-ramp inks', /html:is\(\.Theme--white, \.Theme--azure\) #tt-settings :is\(\.tt-set-card, \.glim-fc\) \{/.test(read('styles/docker.css')));
+ok('the fortress card stays GlimStone\'s own copy', !/emptyArt|glim-empty-art/.test(read('scripts/fortress-card.js')));
+ok('its badge stands on the content edge with the (i) as far off as on every card', /#tt-settings \.glim-fc-card > \.glim-fc-h \{ inset-inline-start: 18px; gap: 6px; \}/.test(read('styles/docker.css')) && /\.tt-set-h \{[^}]*gap: 6px;/.test(read('styles/docker.css')) && /\.glim-fc-card \{[^}]*padding: 22px 18px 12px;/.test(read('styles/fortress-card.css')));
 for (const [sheet, cls] of [['sheets/TowerTorch.Disks.css', 'tt-dk-empty'], ['sheets/TowerTorch.Shares.css', 'tt-sht-empty'], ['sheets/TowerTorch.Plugins.css', 'tt-plt-empty'], ['styles/docker.css', 'tt-grid-empty'], ['sheets/TowerTorch.VmTab.css', 'tt-vm-grid-empty']]) {
   ok(`.${cls} is a card that centres its picture`, new RegExp('\\.' + cls + ' \\{[^}]*flex-direction: column;[^}]*align-items: center;').test(read(sheet)));
 }

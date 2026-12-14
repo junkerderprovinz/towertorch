@@ -50,7 +50,7 @@ ok('mono rule follows the window rule', rules.indexOf(monoRule) > rules.indexOf(
 console.log('\nThe settings cards stay dark on a light theme and still follow the switch');
 {
   const dockerRules = parseRules(read('styles/docker.css'));
-  const cardSel = 'html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card';
+  const cardSel = 'html:is(.Theme--white, .Theme--azure) #tt-settings :is(.tt-set-card, .glim-fc)';
   const cardRule = dockerRules.find((r) => norm(r.selector) === cardSel);
   const monoCard = dockerRules.find((r) => norm(r.selector) === 'html.tt-state-mono' + cardSel.slice(4));
   ok('the dark card rule is there', !!cardRule);

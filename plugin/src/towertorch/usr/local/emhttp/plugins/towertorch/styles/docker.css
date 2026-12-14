@@ -1621,8 +1621,9 @@ html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-tiles {
    the surfaces and the text ramp, a grey chip such as an idle tab in an area's preview, a lock
    line's "Folgt", a hint, the colour mode's groove, a field, an off switch's track and knob and the
    hover, the text on a button, the state colours of the update line and the accent's ink on a
-   version number. */
-html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
+   version number. GlimStone's fortress cards stand among them and stay dark as well, their own
+   colours drawn from these tokens on the box around them. */
+html:is(.Theme--white, .Theme--azure) #tt-settings :is(.tt-set-card, .glim-fc) {
   --tt-surface-1: var(--tt-dark-1); --tt-surface-2: var(--tt-dark-2); --tt-surface-3: var(--tt-dark-3); --tt-surface-4: var(--tt-dark-2);
   --tt-surface-base: var(--tt-dark-base); --tt-surface-window: var(--tt-dark-window); --tt-surface-card: var(--tt-dark-1);
   --tt-text: var(--tt-dark-text); --tt-text-chip: var(--tt-dark-text-chip); --tt-text-dim: var(--tt-dark-text-dim); --tt-text-hint: var(--tt-dark-text-chip);
@@ -1636,7 +1637,7 @@ html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
   --tt-light-edge: var(--tt-dark-light-edge); --tt-elev-1: var(--tt-dark-elev-1); --tt-elev-2: var(--tt-dark-elev-2); --tt-elev-3: var(--tt-dark-elev-3); --tt-elev-control: var(--tt-dark-elev-control);
 }
 /* the card declares its own state inks, so the state colours switch has to reach it too */
-html.tt-state-mono:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
+html.tt-state-mono:is(.Theme--white, .Theme--azure) #tt-settings :is(.tt-set-card, .glim-fc) {
   --tt-ok-ink: var(--tt-accent-ink); --tt-warn-ink: var(--tt-accent-ink); --tt-err-ink: var(--tt-accent-ink);
 }
 /* The cards stand under each other at the width of their column. A row keeps its name at the start
@@ -1657,6 +1658,10 @@ html.tt-state-mono:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
   text-transform: uppercase; letter-spacing: var(--tt-sec-ls, 1.2px);
 }
 .tt-set-h .tt-info { color: inherit; opacity: 1; }
+/* GlimStone's fortress card wears the same badge, with its (i) as far from the title. Outside a
+   fortress the card lays its empty state out as a grid, and there an absolute child's static
+   position is the padding edge, so the badge names the content edge itself. */
+#tt-settings .glim-fc-card > .glim-fc-h { inset-inline-start: 18px; gap: 6px; }
 .tt-set-card .tt-set-row, .tt-set-card .tt-set-swatches, .tt-set-card .tt-set-lbl { margin-top: 12px; }
 .tt-set-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; flex-wrap: wrap; }
 .tt-set-card .tt-set-inline { justify-content: space-between; flex-wrap: nowrap; } /* label left, toggle flush right, so the toggles line up */
