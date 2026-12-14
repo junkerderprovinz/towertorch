@@ -1,7 +1,8 @@
 // Picking rows and switching a setting are two different questions, and GlimStone gives each its
 // own control. In the Docker list a row's logo tile is its selection: picked, it fills with the
 // row's colour and shows a filled tick over the faded logo in that colour's ink. An on/off setting
-// (the Startplan window's watchdog and idle rows, the badge-visibility matrix) is the switch.
+// (the Startplan window's watchdog and idle rows) is the switch, and the badge-visibility matrix,
+// a grid of choices, ticks GlimStone's slim checkbox.
 // What can quietly break it:
 //   · a separate selection mark or checkbox coming back beside the logo
 //   · the tick's ink baked into the CSS, so it vanishes on a light palette slot
@@ -147,13 +148,24 @@ console.log('\nAn on/off setting is the switch');
   ok('a TowerTorch window\'s checkbox is the same switch', rule(docker, '.tt-pop input[type="checkbox"]') === base);
 }
 
-console.log('\nThe square box and its tick stamp are gone');
+console.log('\nThe switch carries no tick stamp of its own');
 for (const f of ['styles/docker.css', 'scripts/docker.js', 'scripts/settings.js']) {
   const src = read(f);
   ok(f + ': no --tt-cb-tick', !/--tt-cb-tick/.test(src));
 }
 ok('docker.js: no ttTickURL', !/ttTickURL/.test(js));
-ok('settings.js: the matrix cells carry colour and ink only', /function chkCell[^\n]*if \(rainbow && color\) \{ cb\.style\.setProperty\("--tt-rb-c", color\); cb\.style\.setProperty\("--tt-rb-ct", idealText\(color\)\); \} cb\.addEventListener/.test(read('scripts/settings.js')));
+
+console.log('\nThe badge-visibility matrix ticks GlimStone\'s slim checkbox');
+{
+  const settings = read('scripts/settings.js');
+  ok('each cell is a named checkbox in its badge\'s colour and ink', /function chkCell\(key, v, color, name\) \{ var td = el\("td", "tt-set-chk"\); var cb = el\("input", "tt-checkbox"\); cb\.type = "checkbox"; cb\.setAttribute\("aria-label", name\);[^\n]*if \(rainbow && color\) \{ cb\.style\.setProperty\("--tt-rb-c", color\); cb\.style\.setProperty\("--tt-rb-ct", idealText\(color\)\); \} cb\.addEventListener/.test(settings));
+  ok('the row and the column heading name it', /chkCell\(c\.key, "s", hue, c\.label \+ ", " \+ basic\)/.test(settings) && /chkCell\(c\.key, "a", hue, c\.label \+ ", " \+ advanced\)/.test(settings));
+  const box = rule(docker, '#tt-settings .tt-checkbox');
+  ok('an 18px box at a third of the control radius', /width:\s*18px/.test(box) && /height:\s*18px/.test(box) && /border-radius:\s*calc\(var\(--tt-radius-control\) \/ 3\)/.test(box), box);
+  ok('ticked, the box takes the colour chain', rule(docker, '#tt-settings .tt-checkbox:checked').includes('background: ' + CHAIN));
+  ok('and the tick its ink', rule(docker, '#tt-settings .tt-checkbox::after').includes('background: ' + INK));
+  ok('it is no switch: no knob', rule(docker, '#tt-settings .tt-checkbox::before') === '');
+}
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
 process.exit(fail ? 1 : 0);

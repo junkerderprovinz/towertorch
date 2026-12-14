@@ -57,7 +57,7 @@ console.log('\nThe run state speaks the interface language');
 console.log('\nThe two Docker views have one name each');
 {
   ok('the selector calls them Einfach and Erweitert, Basic and Advanced in English', /LANG === "de" \? "Einfach" : "Basic"/.test(docker) && /LANG === "de" \? "Erweitert" : "Advanced"/.test(docker));
-  ok('the badge matrix heads say Einfach and Erweitert in German, Basic and Advanced in English', /thc\(T\("Einfach", "Basic"\)\)/.test(settings) && /thc\(T\("Erweitert", "Advanced"\)\)/.test(settings));
+  ok('the badge matrix heads say Einfach and Erweitert in German, Basic and Advanced in English', /var basic = T\("Einfach", "Basic"\), advanced = T\("Erweitert", "Advanced"\);/.test(settings) && /thr\.appendChild\(thc\(basic\)\); thr\.appendChild\(thc\(advanced\)\);/.test(settings));
 }
 
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));

@@ -2380,11 +2380,12 @@
 
     var c3 = card(T("Spalten / Badges je Ansicht", "Columns / badges per view"), T("Welche Badges in der einfachen und in der erweiterten Ansicht erscheinen.", "Which badges appear in the basic and the advanced view."));
     var tbl = el("table", "tt-set-tbl");
-    var thr = el("tr"); thr.appendChild(el("th")); thr.appendChild(thc(T("Einfach", "Basic"))); thr.appendChild(thc(T("Erweitert", "Advanced"))); tbl.appendChild(thr);
+    var basic = T("Einfach", "Basic"), advanced = T("Erweitert", "Advanced");
+    var thr = el("tr"); thr.appendChild(el("th")); thr.appendChild(thc(basic)); thr.appendChild(thc(advanced)); tbl.appendChild(thr);
     COLS.forEach(function (c, i) {
       var tr = el("tr"), hue = window.TTTheme ? window.TTTheme.rbColor(i, accent) : accent;   // one palette position per column
       tr.appendChild(el("td", "tt-set-cname", c.label)).appendChild(infoIcon(c.help));
-      tr.appendChild(chkCell(c.key, "s", hue)); tr.appendChild(chkCell(c.key, "a", hue)); tbl.appendChild(tr);
+      tr.appendChild(chkCell(c.key, "s", hue, c.label + ", " + basic)); tr.appendChild(chkCell(c.key, "a", hue, c.label + ", " + advanced)); tbl.appendChild(tr);
     });
     c3.appendChild(tbl);
     wrap.appendChild(c3);
@@ -3048,9 +3049,9 @@
     });
   }
   function thc(t) { var e = el("th", null, t); return e; }
-  // The badge-visibility matrix is a grid of on/off settings, so each cell is the shared .tt-cb
-  // switch, carrying its own badge's colour and the ink for its knob.
-  function chkCell(key, v, color) { var td = el("td", "tt-set-chk"); var cb = el("input", "tt-cb"); cb.type = "checkbox"; cb.checked = !!(colview[key] && colview[key][v]); if (rainbow && color) { cb.style.setProperty("--tt-rb-c", color); cb.style.setProperty("--tt-rb-ct", idealText(color)); } cb.addEventListener("change", function () { var cur = colview[key] || { s: true, a: true }; colview[key] = { s: cur.s, a: cur.a }; colview[key][v] = cb.checked; set("tt.colview2", JSON.stringify(colview)); }); td.appendChild(cb); return td; }
+  // Each cell of the badge-visibility matrix is GlimStone's slim checkbox in its badge's colour,
+  // drawn on the input so the code keeps reading .checked. The row and the column heading name it.
+  function chkCell(key, v, color, name) { var td = el("td", "tt-set-chk"); var cb = el("input", "tt-checkbox"); cb.type = "checkbox"; cb.setAttribute("aria-label", name); cb.checked = !!(colview[key] && colview[key][v]); if (rainbow && color) { cb.style.setProperty("--tt-rb-c", color); cb.style.setProperty("--tt-rb-ct", idealText(color)); } cb.addEventListener("change", function () { var cur = colview[key] || { s: true, a: true }; colview[key] = { s: cur.s, a: cur.a }; colview[key][v] = cb.checked; set("tt.colview2", JSON.stringify(colview)); }); td.appendChild(cb); return td; }
   function fill(s, vals) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in vals ? vals[k] : m; }); }
   // "3 minutes ago" or "yesterday" in the page's language, the way GlimStone's timeAgo says it.
   function timeAgo(at, now) {

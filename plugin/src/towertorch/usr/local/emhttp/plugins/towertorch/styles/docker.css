@@ -847,10 +847,10 @@ html.tt-scrolllock body { padding-right: var(--tt-sbw, 0px); }   /* the width th
   -webkit-appearance: none; appearance: none; outline: none; box-shadow: none !important;
   font-family: inherit; text-transform: none !important; letter-spacing: normal; min-width: 0;
 }
-/* An on/off setting in a TowerTorch window or in the badge-visibility matrix is GlimStone's switch, drawn
-   on the checkbox itself so the code behind it keeps reading .checked: the 44x24 track and 18px
-   knob of .tt-set-toggle. The track takes the colour chain when on and the knob the chain's ink,
-   since a white knob vanishes on a light palette slot such as a white flag stripe. */
+/* An on/off setting in a TowerTorch window is GlimStone's switch, drawn on the checkbox itself so
+   the code behind it keeps reading .checked: the 44x24 track and 18px knob of .tt-set-toggle. The
+   track takes the colour chain when on and the knob the chain's ink, since a white knob vanishes
+   on a light palette slot such as a white flag stripe. */
 .tt-cb, .tt-pop input[type="checkbox"] {
   -webkit-appearance: none !important; appearance: none !important; position: relative;
   width: 44px; height: 24px; box-sizing: border-box; flex: none; padding: 0;
@@ -1855,16 +1855,41 @@ button.tt-hgear[data-tip], .tt-b[data-tip], .tt-badge[data-tip], .tt-pill[data-t
 .tt-set-toggle-on .tt-set-knob { left: 23px; background: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
 /* the hint under a gated toggle, naming its precondition */
 .tt-set-hint { margin-top: 3px; font-size: var(--tt-text-meta); line-height: 1.3; color: var(--tt-text-dim); max-width: 320px; }
-/* The column matrix spans its card like any row: the names at the start, and the two switch
-   columns as narrow as their heads, each switch at the end of its column, so the last one is
-   flush with the card's right edge. */
+/* The column matrix spans its card like any row: the names at the start, and the two checkbox
+   columns as narrow as their heads, each box centred under its head. */
 .tt-set-tbl { width: 100%; border-collapse: collapse; font-size: var(--tt-text-subline); margin-top: 4px; }
-.tt-set-tbl th { color: var(--tt-text-dim); font-size: var(--tt-text-meta); font-weight: 500; padding: 4px 0 4px 28px; text-align: right; width: 1%; white-space: nowrap; }
+.tt-set-tbl th { color: var(--tt-text-dim); font-size: var(--tt-text-meta); font-weight: 500; padding: 4px 0 4px 28px; text-align: center; width: 1%; white-space: nowrap; }
 .tt-set-tbl td { padding: 5px 0 5px 28px; box-shadow: inset 0 1px 0 var(--tt-shade-line); }
 .tt-set-tbl th:first-child { width: auto; padding-left: 0; }
 .tt-set-tbl td.tt-set-cname { padding-left: 0; text-align: left; }
-.tt-set-chk { text-align: right; }
-#tt-settings .tt-set-tbl .tt-cb { margin: 0; vertical-align: middle; }   /* Unraid gives every checkbox a right margin */
+.tt-set-chk { text-align: center; }
+/* GlimStone's slim checkbox, the box alone for a cell of a dense list, at the third of the control
+   radius every TowerTorch checkbox takes so it stays a box. Faint at rest, ticked it takes the
+   colour chain with the tick in its ink. The tick wipes in on the motion engine's shape time and
+   the box gives a little under the press. The id outweighs Unraid's checkbox margin. */
+#tt-settings .tt-checkbox {
+  -webkit-appearance: none; appearance: none; position: relative; display: inline-block; vertical-align: middle;
+  width: 18px; height: 18px; box-sizing: border-box; flex: none; margin: 0; padding: 0; border: none; outline: none;
+  border-radius: calc(var(--tt-radius-control) / 3); background: color-mix(in srgb, var(--tt-surface-3) 60%, transparent); cursor: pointer;
+  transition: background-color var(--tt-motion-shape-dur, 0s) var(--tt-motion-ease), scale var(--tt-motion-check-dur, 0s) var(--tt-motion-spring);
+}
+#tt-settings .tt-checkbox::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 12px;
+  background: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M3 7.4 5.7 10 11 4.2' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M3 7.4 5.7 10 11 4.2' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+  clip-path: inset(0 100% 0 0); transition: clip-path var(--tt-motion-shape-dur, 0s) var(--tt-motion-ease);
+}
+#tt-settings .tt-checkbox:not(:checked):hover { background: var(--tt-hover); }
+#tt-settings .tt-checkbox:checked { background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))); }
+#tt-settings .tt-checkbox:checked::after { clip-path: inset(0); }
+#tt-settings .tt-checkbox:active { scale: .92; }
+#tt-settings .tt-checkbox:focus-visible { box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
+@media (forced-colors: active) {
+  #tt-settings .tt-checkbox { forced-color-adjust: none; background: Canvas; box-shadow: inset 0 0 0 1px ButtonText; }
+  #tt-settings .tt-checkbox:checked { background: Highlight; box-shadow: none; }
+  #tt-settings .tt-checkbox::after { background: HighlightText; }
+}
 .tt-set-foot { color: var(--tt-text-dim); font-size: var(--tt-text-meta); margin-top: 20px; }
 /* A one-line field beside its name, filled like the dropdowns and as tall as them, and like them it
    wraps under the name only once its narrowest width no longer fits beside it. The id keeps
@@ -2694,7 +2719,7 @@ html.tt-docker-on.tt-on-addct .ui-dialog select:focus-visible { outline: none !i
    sheet loads only on TowerTorch-governed pages, so the page-level selector is safe, and the field rules
    above already give focus a fill. The (i) and TowerTorch's own buttons, badges and fields keep their halo
    from Tokens.css, which this rule would outweigh by coming later. */
-:where(html.tt-docker-on, html.tt-on-plugins) :is(a, button, input, select, [tabindex]):where(:not(.tt-info, .tt-b, .tt-badge, .tt-btn, .tt-abtn, .tt-actbtn, .tt-limbtn, .tt-bulkbtn, .tt-bulkmode-badge, .tt-b-copy, .tt-b-del, .tt-badge-toggle, .tt-plan, .tt-card-movebtn, .tt-folder-act, .tt-hgear, .tt-win-btn, .tt-win-x, .tt-seg-btn, .tt-set-tab, .tt-day, .tt-sched-x, .tt-plugsup, .tt-plugicm, .tt-in, .tt-set-toggle, .tt-set-sw, .tt-colpick, .tt-core, .tt-toast)):focus-visible { outline: none !important; box-shadow: none !important; filter: brightness(1.18); }
+:where(html.tt-docker-on, html.tt-on-plugins) :is(a, button, input, select, [tabindex]):where(:not(.tt-info, .tt-b, .tt-badge, .tt-btn, .tt-abtn, .tt-actbtn, .tt-limbtn, .tt-bulkbtn, .tt-bulkmode-badge, .tt-b-copy, .tt-b-del, .tt-badge-toggle, .tt-plan, .tt-card-movebtn, .tt-folder-act, .tt-hgear, .tt-win-btn, .tt-win-x, .tt-seg-btn, .tt-set-tab, .tt-day, .tt-sched-x, .tt-plugsup, .tt-plugicm, .tt-in, .tt-set-toggle, .tt-set-sw, .tt-checkbox, .tt-colpick, .tt-core, .tt-toast)):focus-visible { outline: none !important; box-shadow: none !important; filter: brightness(1.18); }
 
 /* The reactive rainbow on /Docker, gated on the html.tt-shares-rbneutral shares.js stamps on
    every page, the same contract as /Main. Every TowerTorch-painted control rests grey and takes its

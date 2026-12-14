@@ -1725,7 +1725,7 @@ html.tt-shares-on.tt-on-main #displaybox table.array_status.tt-dens-airy td:not(
    feedback. The filter is not !important, so the :hover and :disabled filters still outrank it.
    The (i) and TowerTorch's own buttons, badges and fields keep the halo Tokens.css gives them, and the
    :where() leaves this rule's weight as it is. */
-html.tt-shares-on :is(a, button, input, select, textarea, summary, [tabindex]):where(:not(.tt-info, .tt-b, .tt-badge, .tt-btn, .tt-abtn, .tt-actbtn, .tt-limbtn, .tt-bulkbtn, .tt-bulkmode-badge, .tt-b-copy, .tt-b-del, .tt-badge-toggle, .tt-plan, .tt-card-movebtn, .tt-folder-act, .tt-hgear, .tt-win-btn, .tt-win-x, .tt-seg-btn, .tt-set-tab, .tt-day, .tt-sched-x, .tt-plugsup, .tt-plugicm, .tt-in, .tt-set-toggle, .tt-set-sw, .tt-colpick, .tt-core, .tt-toast)):focus-visible {
+html.tt-shares-on :is(a, button, input, select, textarea, summary, [tabindex]):where(:not(.tt-info, .tt-b, .tt-badge, .tt-btn, .tt-abtn, .tt-actbtn, .tt-limbtn, .tt-bulkbtn, .tt-bulkmode-badge, .tt-b-copy, .tt-b-del, .tt-badge-toggle, .tt-plan, .tt-card-movebtn, .tt-folder-act, .tt-hgear, .tt-win-btn, .tt-win-x, .tt-seg-btn, .tt-set-tab, .tt-day, .tt-sched-x, .tt-plugsup, .tt-plugicm, .tt-in, .tt-set-toggle, .tt-set-sw, .tt-checkbox, .tt-colpick, .tt-core, .tt-toast)):focus-visible {
   outline: none !important; box-shadow: none !important; filter: brightness(1.18);
 }
 

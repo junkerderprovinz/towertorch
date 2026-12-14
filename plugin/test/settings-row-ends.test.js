@@ -35,14 +35,15 @@ console.log('\nNo control waits under a name of its own');
   ok('the backup buttons stand together at the end of their row', /bend\.appendChild\(ex\); bend\.appendChild\(im\); bend\.appendChild\(rs\);\s*brow\.appendChild\(lblw\); brow\.appendChild\(bend\);/.test(settings));
 }
 
-console.log('\nThe column matrix ends its switches at the card\'s right edge');
+console.log('\nThe column matrix centres its checkboxes under their heads');
 {
   const tbl = { tag: 'table', classes: ['tt-set-tbl'], inside: ['#tt-settings', '.tt-set-card'] };
+  const head = { tag: 'th', classes: [], inside: ['#tt-settings', '.tt-set-card', '.tt-set-tbl'] };
   const cell = { tag: 'td', classes: ['tt-set-chk'], inside: ['#tt-settings', '.tt-set-card', '.tt-set-tbl'] };
-  const sw = { tag: 'input', classes: ['tt-cb'], attrs: { type: 'checkbox' }, inside: ['#tt-settings', '.tt-set-card', '.tt-set-tbl', '.tt-set-chk'] };
+  const box = { tag: 'input', classes: ['tt-checkbox'], attrs: { type: 'checkbox' }, inside: ['#tt-settings', '.tt-set-card', '.tt-set-tbl', '.tt-set-chk'] };
   ok('the table spans the card', val(win(page, tbl, 'width')) === '100%' && val(win(page, tbl, 'max-width')) === '(none)');
-  ok('a switch cell has no padding on its right and sets its switch at its end', /^5px 0 5px 28px/.test(val(win(page, cell, 'padding'))) && val(win(page, cell, 'text-align')) === 'right');
-  ok('the switch drops the margin Unraid gives a checkbox', val(win(page, sw, 'margin')) === '0');
+  ok('a head and its cells share the padding and centre their content', /^4px 0 4px 28px/.test(val(win(page, head, 'padding'))) && val(win(page, head, 'text-align')) === 'center' && /^5px 0 5px 28px/.test(val(win(page, cell, 'padding'))) && val(win(page, cell, 'text-align')) === 'center');
+  ok('the checkbox drops the margin Unraid gives a checkbox', val(win(page, box, 'margin')) === '0');
 }
 
 console.log('\nA preview closes its card, across the card\'s width');
