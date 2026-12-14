@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.6.6">
+  <!ENTITY version   "1.6.7">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,21 @@
 </ICON>
 
 <CHANGES>
+### 1.6.7
+TowerTorch draws its drives, the share folder and every empty card in GlimStone's house style, and a container gets the icon of its own app.
+
+🎨 **Design**
+- **Drives in the house style.** The hard drives, SSDs, NVMe drives and USB sticks on the Main tab are flat stone shapes, lit on their upper half, with a sticker in the card colour. A parity disk still wears the shield on its sticker.
+- **A share folder to match.** Every card on the Shares tab shows its folder in the same style. When you point at the card, the sheet that comes out carries two lines of writing.
+- **A picture on every empty card.** When there is nothing to list, the card shows a picture above its line: an empty drive bay for unassigned disks, a folder for shares, a puzzle piece for plugins, an empty shipping container in the Docker grid, a computer in the VM grid, a bell for notification channels and a magnifier when a settings search finds nothing. Each picture comes together as the card appears and follows your motion setting.
+
+⚡ **Improved**
+- **Fresh building blocks.** ParleyPort 1.5.2 and Go 1.27.5.
+
+🐛 **Fixed**
+- **A container gets the icon of its own app.** TowerTorch tried every shorter form of a name in Simple Icons before it asked dashboard-icons for the full name, so Pocket ID got the glyph of Pocket, an unrelated app. Both icon sets get the full name first now.
+- **A corrected icon shows right away.** The browser kept a container's artwork for a day under the container's name, so a corrected icon still showed the old glyph. The artwork's address now names the icon, so a corrected one loads at once.
+
 ### 1.6.6
 The crypto window on the Info tab takes Lightning too.
 
