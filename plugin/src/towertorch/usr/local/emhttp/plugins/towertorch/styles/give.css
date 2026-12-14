@@ -10,8 +10,9 @@
 .tt-give [hidden] { display: none !important; }
 .tt-give-body { display: flex; flex-direction: column; gap: 14px; font-size: var(--tt-text-body); }
 .tt-give-coffee .tt-give-body { overflow: hidden; }
-/* Unraid justifies every paragraph. */
-html .tt-win.tt-give p { text-align: start; }
+/* Unraid justifies every paragraph. Held at the weight of the rules below, so the address, the
+   note and the state that centre their lines still win. */
+html .tt-win.tt-give :where(p) { text-align: start; }
 html .tt-win .tt-give-sub { color: var(--tt-text-dim); }
 
 .tt-give-frame { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px; border-radius: var(--tt-radius-card); background: var(--tt-surface-2); }
