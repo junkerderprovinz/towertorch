@@ -1127,6 +1127,15 @@
       prev = card;
     }
     Object.keys(have).forEach(function (n) { if (!seen[n] && have[n].parentNode) grid.removeChild(have[n]); });
+    // Unraid fills the list after the page, so an empty list is only no VM once it holds its own notice row.
+    var none = !Object.keys(seen).length && !!document.querySelector("#kvm_list tr");
+    var empty = vmGridHolder.querySelector(".tt-vm-grid-empty");
+    if (none && !empty && window.TTPictures) {
+      empty = vmGridHolder.appendChild(el("div", "tt-vm-grid-empty"));
+      empty.appendChild(window.TTPictures.empty("vms", LANG === "de" ? "Keine virtuellen Maschinen installiert" : "No virtual machines installed"));
+    } else if (!none && empty) {
+      empty.remove();
+    }
   }
   function enhanceCells() {
     try {

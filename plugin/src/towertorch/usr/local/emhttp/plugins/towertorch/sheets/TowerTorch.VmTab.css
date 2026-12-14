@@ -386,6 +386,7 @@ html.tt-vms-on.tt-vm-rbneutral #displaybox .tt-vm-vsw:hover .tt-vm-seg .tt-seg-b
 html.tt-vms-on.tt-vmgrid #displaybox #kvm_table { display: none !important; }
 html.tt-vms-on .tt-vm-grid-holder { --tt-card-space: 12px; margin: 6px 0 14px; color: var(--tt-text, #e6e6e6); font-size: var(--tt-text-subline); line-height: 1.45; }
 html.tt-vms-on .tt-vm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: var(--tt-card-space); }
+html.tt-vms-on .tt-vm-grid-empty { display: flex; flex-direction: column; align-items: center; padding: 12px 16px; text-align: center; background: var(--tt-surface-2); border-radius: var(--tt-radius-card); color: var(--tt-text-dim); }
 html.tt-vms-on .tt-vmc {
   background: var(--tt-surface-1, #1e1e1e); border: none; border-radius: var(--tt-radius-card); box-shadow: var(--tt-elev-1); padding: var(--tt-card-space);
   display: flex; flex-direction: column; gap: var(--tt-card-space); min-width: 0; transition: transform var(--tt-motion-shape-dur, 0s) var(--tt-motion-spring), box-shadow var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);

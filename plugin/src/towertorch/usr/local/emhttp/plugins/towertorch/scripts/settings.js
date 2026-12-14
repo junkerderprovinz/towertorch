@@ -48,7 +48,7 @@
       // What a search shows when no setting matches, in the place the cards would take and dark
       // like them on every theme: Tokens.css counts it among the dark token islands. Its glyph
       // stands bare and, with the title, in the muted ink, as every empty state does.
-      "#tt-settings .tt-set-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:420px;box-sizing:border-box;padding:18px;background:var(--tt-surface-2);border-radius:var(--tt-radius-card);box-shadow:var(--tt-elev-1)}" +
+      "#tt-settings .tt-set-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:420px;box-sizing:border-box;padding:18px;background:var(--tt-surface-2);border-radius:var(--tt-radius-card)}" +
       "#tt-settings .tt-set-empty-t{font-size:var(--tt-text-body);color:var(--tt-text-dim)}" +
       "#tt-settings .tt-set-empty-h{margin-top:2px;font-size:var(--tt-text-meta);color:var(--tt-text-dim)}" +
       // The country picker stands at the end of its row, wide enough for "Bosnien und Herzegowina".
