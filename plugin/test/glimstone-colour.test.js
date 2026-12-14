@@ -78,9 +78,9 @@ console.log('\nRainbow colours glyphs, never text');
 
 console.log('\nThe state colours are GlimStone\'s, with light-theme variants');
 const STATES = {
-  ok:   { dark: ['oklch(0.8 0.13 152)', '#161616', 'oklch(0.8 0.13 152)'], light: ['oklch(0.5 0.12 152)', '#fff', 'oklch(0.46 0.11 152)'] },
-  warn: { dark: ['oklch(0.78 0.14 55)', '#161616', 'oklch(0.78 0.14 55)'], light: ['oklch(0.56 0.14 52)', '#fff', 'oklch(0.48 0.12 52)'] },
-  err:  { dark: ['oklch(0.74 0.14 22)', '#161616', 'oklch(0.78 0.12 22)'], light: ['oklch(0.53 0.18 25)', '#fff', 'oklch(0.48 0.17 25)'] },
+  ok:   { dark: ['oklch(0.8 0.13 152)', '#161616', 'oklch(0.8 0.13 152)'], light: ['oklch(0.5 0.12 152)', '#fff', 'oklch(0.435 0.11 152)'] },
+  warn: { dark: ['oklch(0.78 0.14 55)', '#161616', 'oklch(0.79 0.14 55)'], light: ['oklch(0.56 0.14 52)', '#fff', 'oklch(0.46 0.12 52)'] },
+  err:  { dark: ['oklch(0.74 0.14 22)', '#161616', 'oklch(0.78 0.12 22)'], light: ['oklch(0.53 0.18 25)', '#fff', 'oklch(0.46 0.17 25)'] },
 };
 for (const [s, v] of Object.entries(STATES)) {
   for (const [theme, block] of [['dark', dark], ['light', light]]) {
@@ -89,7 +89,9 @@ for (const [s, v] of Object.entries(STATES)) {
     ok(`--tt-${s}-fg on ${theme} is ${fg}`, (decl(block, '--tt-' + s + '-fg') || '').toLowerCase() === fg, decl(block, '--tt-' + s + '-fg'));
     ok(`--tt-${s}-ink on ${theme} is ${ink}`, (decl(block, '--tt-' + s + '-ink') || '').toLowerCase() === ink, decl(block, '--tt-' + s + '-ink'));
   }
+  ok(`--tt-${s}-wash-hover deepens the wash by the theme's step`, decl(dark, '--tt-' + s + '-wash-hover') === `color-mix(in srgb, var(--tt-${s}) var(--tt-wash-hover-mix), transparent)`, decl(dark, '--tt-' + s + '-wash-hover'));
 }
+ok('a state wash deepens to 22% on dark and 24% on light under the pointer', decl(dark, '--tt-wash-hover-mix') === '22%' && decl(light, '--tt-wash-hover-mix') === '24%');
 {
   // a state fill with a literal ink beside it is the bug the -fg tokens exist for: white on #6fdc8c
   const off = [];

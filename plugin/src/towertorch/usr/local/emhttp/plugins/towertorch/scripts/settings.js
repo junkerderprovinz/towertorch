@@ -234,7 +234,7 @@
   function T(d, e) { return de ? d : e; }
   var TT_VER = "@@TTVER@@"; if (TT_VER.indexOf("@@") === 0) TT_VER = "dev";
   // the GlimStone version this UI is built against, bumped by hand whenever its files are recopied
-  var GLS_VER = "5.0.5";
+  var GLS_VER = "5.1.2";
   var REPO = "https://github.com/junkerderprovinz/towertorch";
   var DISCORD = "https://discord.gg/avtvQmvwED";
   var GLS_REPO = "https://github.com/junkerderprovinz/glimstone";
@@ -250,7 +250,6 @@
     unreleased: "{version}, kein veröffentlichter Stand",
     components: "Komponenten", componentsHint: "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.", design: "Design-System",
     engineHint: "Der Dienst, der auf dem Server läuft: Er startet die Container nach dem Startplan, misst ihre Last und setzt ihre Limits.",
-    license: "Lizenz",
     kit: {
       Yggdrasil: "Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.",
       age: "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."
@@ -262,7 +261,6 @@
     unreleased: "{version}, not a released build",
     components: "Components", componentsHint: "Everything {app} is made of or brings along, with its version.", design: "Design system",
     engineHint: "The service that runs on the server: it starts the containers by their start plan, measures their load and sets their limits.",
-    license: "Licence",
     kit: {
       Yggdrasil: "Used when devices connect directly through your own relay.",
       age: "Seals calls for the device they are meant for, with post-quantum keys."
@@ -3118,6 +3116,7 @@
     var W = CARD_TEXT, c = card(W.components, fill(W.componentsHint, { app: "TowerTorch" }));
     var rows = el("ul", "tt-ver-rows"), engine = componentRow("Engine", W.engineHint, "", REPO);
     var gls = componentRow("GlimStone", W.design, GLS_VER, GLS_REPO);
+    gls.license("AGPL-3.0", GLS_REPO + "/blob/main/LICENSE");
     rows.appendChild(engine.li);
     rows.appendChild(gls.li);
     c.appendChild(rows);
@@ -3133,12 +3132,13 @@
     }).catch(function () { engine.status(T("nicht erreichbar", "not reachable"), "fail"); });
     return c;
   }
-  // A row's end holds its status, then its button and number on one line, so on a narrow card
-  // they move under the name together and a long status takes a line of its own above them.
+  // A row's end holds its status, then its licence, button and number on one line, so on a narrow
+  // card they move under the name together and a long status takes a line of its own above them.
+  // Every (i) on the card reads as a sentence, so a hint without its closing mark gets a full stop.
   function componentRow(name, hint, ver, repo) {
     var li = el("li", "tt-ver-row"), nm = el("span", "tt-ver-name"), end = el("span", "tt-ver-end"), tail = el("span", "tt-ver-tail");
     var num = el("span", "tt-ver-num", "…");
-    nm.appendChild(el("span", "tt-ver-part", name)); nm.appendChild(infoIcon(hint));
+    nm.appendChild(el("span", "tt-ver-part", name)); nm.appendChild(infoIcon(/\p{P}$/u.test(hint) ? hint : hint + "."));
     tail.appendChild(num); end.appendChild(tail);
     li.appendChild(nm); li.appendChild(end);
     function put(n) { tail.replaceChild(n, num); num = n; }
@@ -3147,9 +3147,8 @@
       li: li,
       number: function (v) { put(verNumber(v, repo)); },
       license: function (name, url) {
-        var a = el("a", "tt-ver-lic", CARD_TEXT.license);
+        var a = el("a", "tt-ver-lic", name);
         a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.setAttribute("data-tip", name);
         tail.insertBefore(a, num);
       },
       // stands in place of a number the part could not give

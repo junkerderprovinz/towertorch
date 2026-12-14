@@ -272,7 +272,7 @@ html.tt-dash-on ul.dropdown-menu.dropdown-context > li > span {
   border-radius: var(--tt-radius-control) !important; padding: 7px 10px !important; font-size: var(--tt-text-subline); white-space: nowrap;
 }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-visible) {
-  background: var(--tt-rbaccent, var(--tt-accent, #FCC419)) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
+  background: var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419))) !important; color: var(--tt-rbaccent-text, var(--tt-accent-text, #161616)) !important;
 }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li > a i { color: inherit !important; }
 html.tt-dash-on ul.dropdown-menu.dropdown-context > li.divider { height: 0; margin: 2px 0 !important; background: none !important; border: none !important; }

@@ -821,7 +821,7 @@ html .tt-menu .tt-set-mode .tt-seg-btn.tt-seg-on { background-color: var(--tt-rb
 .tt-menu-sep { height: 6px; background: transparent; margin: 0; }   /* spacing, not a line */
 .tt-menu-link { color: var(--tt-accent); font-size: var(--tt-text-meta); padding: 6px 8px; display: block; text-decoration: none; border-radius: var(--tt-radius-control); cursor: pointer; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease); }
 /* a colour-mode fill on hover and on keyboard focus, and no underline */
-.tt-menu-link:is(:hover, :focus-visible) { outline: none; text-decoration: none; background: var(--tt-rb-c, var(--tt-accent, #FCC419)); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
+.tt-menu-link:is(:hover, :focus-visible) { outline: none; text-decoration: none; background: var(--tt-rb-c, var(--tt-accent-raised, var(--tt-accent, #FCC419))); color: var(--tt-rb-ct, var(--tt-accent-text, #161616)); }
 
 /* The editor windows follow the .tt-win template in Tokens.css: the dark frame, the title badge
    across the top, the content in .tt-pop-mid straight on the frame, its one surface, and the button
@@ -1627,7 +1627,7 @@ html:is(.Theme--white, .Theme--azure) #tt-settings .tt-set-card {
   --tt-surface-base: var(--tt-dark-base); --tt-surface-window: var(--tt-dark-window); --tt-surface-card: var(--tt-dark-1);
   --tt-text: var(--tt-dark-text); --tt-text-chip: var(--tt-dark-text-chip); --tt-text-dim: var(--tt-dark-text-dim); --tt-text-hint: var(--tt-dark-text-chip);
   --tt-field-placeholder: var(--tt-dark-text-chip); --tt-line-solid: var(--tt-dark-line);
-  --tt-ok-ink: oklch(0.8 0.13 152); --tt-warn-ink: oklch(0.78 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); --tt-accent-ink: var(--tt-ink-on-dark);
+  --tt-ok-ink: oklch(0.8 0.13 152); --tt-warn-ink: oklch(0.79 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); --tt-accent-ink: var(--tt-ink-on-dark);
   --tt-toggle-track-off: var(--tt-dark-track-off); --tt-toggle-knob: var(--tt-dark-knob); --tt-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, .5);
   --tt-field-rest: rgba(255, 255, 255, .075); --tt-field-hover: rgba(255, 255, 255, .095); --tt-field-focus: rgba(255, 255, 255, .13); --tt-field-sink: inset 0 1px 0 rgba(0, 0, 0, .28);
   --tt-disabled-wash: rgb(255 255 255 / .06); --tt-disabled-ink: color-mix(in oklab, var(--tt-dark-text) 38%, transparent);

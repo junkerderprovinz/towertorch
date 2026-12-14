@@ -104,7 +104,7 @@ const face = (c) => ({
 console.log('\nEvery version reads as text and opens its newest release');
 {
   const pins = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'glimstone.json'), 'utf8')).targets.map((t) => t.version);
-  ok('GlimStone is 5.0.5, and both pins name it', /var GLS_VER = "5\.0\.5";/.test(settings) && pins.join() === '5.0.5,5.0.5', pins.join());
+  ok('GlimStone is 5.1.2, and both pins name it', /var GLS_VER = "5\.1\.2";/.test(settings) && pins.join() === '5.1.2,5.1.2', pins.join());
   const { verNumber, verCmp } = load('en');
   const ui = verNumber('1.2.3', 'https://github.com/junkerderprovinz/towertorch');
   ok('a release number is a link and shows without a v', ui.tag === 'a' && ui.textContent === '1.2.3' && verNumber('v0.9.0', 'R').textContent === '0.9.0');
@@ -227,9 +227,11 @@ console.log('\nEvery version reads as text and opens its newest release');
     ok('each with what it is in its (i), never under its name', rows.every((r) => r.find('tt-info') && r.find('tt-info').getAttribute('data-tip')) && !c.all().some((n) => n.cls.has('tt-ver-sub')));
     const num = (r) => r.find('tt-ver-tail').find('tt-ver-num');
     ok('the engine shows the version that runs, opening the newest release', num(rows[0]).textContent === '1.5.3' && num(rows[0]).href === 'https://github.com/junkerderprovinz/towertorch/releases/latest');
-    ok('GlimStone shows 5.0.5 and opens its newest release', num(rows[1]).textContent === '5.0.5' && num(rows[1]).href === 'https://github.com/junkerderprovinz/glimstone/releases/latest');
+    ok('GlimStone shows 5.1.2 and opens its newest release', num(rows[1]).textContent === '5.1.2' && num(rows[1]).href === 'https://github.com/junkerderprovinz/glimstone/releases/latest');
     ok('a row ends in one part that holds its status, button and number', rows.every((r) => r.kids.length === 2 && r.kids[1].cls.has('tt-ver-end') && r.kids[1].find('tt-ver-tail')));
-    ok('GlimStone\'s (i) calls it the design system', rows[1].find('tt-info').getAttribute('data-tip') === 'Design system');
+    ok('GlimStone\'s (i) calls it the design system, as a sentence', rows[1].find('tt-info').getAttribute('data-tip') === 'Design system.');
+    const glsLic = rows[1].find('tt-ver-lic');
+    ok('GlimStone names its licence, AGPL-3.0, and opens its text', glsLic && glsLic.textContent === 'AGPL-3.0' && glsLic.href === 'https://github.com/junkerderprovinz/glimstone/blob/main/LICENSE');
     ok('the card is called Components', /card\(W\.components, fill\(W\.componentsHint, \{ app: "TowerTorch" \}\)\)/.test(settings));
     ok('and has no switch, since every part ships with the plugin', !/components\.update|Update components/.test(settings));
   }
@@ -250,16 +252,16 @@ console.log('\nEvery version reads as text and opens its newest release');
     ok('each shows the version the engine carries, opening its project\'s newest release', num(rows[1]).textContent === '0.5.15' && num(rows[1]).href === 'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest'
       && num(rows[2]).textContent === '1.4.0' && num(rows[2]).href === 'https://github.com/FiloSottile/age/releases/latest');
     const lic = (r) => r.find('tt-ver-lic');
-    ok('and links its licence, named in the tooltip', lic(rows[1]).href === kit[0].licenseUrl && lic(rows[1]).getAttribute('data-tip') === 'LGPL-3.0 with a linking exception'
-      && lic(rows[2]).href === kit[1].licenseUrl && lic(rows[2]).textContent === 'Licence' && lic(rows[2]).rel === 'noopener noreferrer');
-    ok('the engine\'s and GlimStone\'s rows carry no licence link', !lic(rows[0]) && !lic(rows[3]));
+    ok('and shows its licence by name before the number, opening its text', lic(rows[1]).href === kit[0].licenseUrl && lic(rows[1]).textContent === 'LGPL-3.0 with a linking exception'
+      && lic(rows[2]).href === kit[1].licenseUrl && lic(rows[2]).textContent === 'BSD-3-Clause' && lic(rows[2]).rel === 'noopener noreferrer');
+    ok('the engine\'s row carries no licence link', !lic(rows[0]));
     ok('the licence reads quieter than the number and lights like it', /#tt-settings a\.tt-ver-lic, #tt-settings a\.tt-ver-lic:link, #tt-settings a\.tt-ver-lic:visited \{ font-size: var\(--tt-text-meta\); color: var\(--tt-text-dim\);/.test(css)
       && /@media \(hover: hover\) \{ #tt-settings a\.tt-ver-lic:hover \{ color: var\(--tt-accent-ink\); \} \}/.test(css));
     const t2 = load('de', { engine: Promise.resolve({ version: 'v1.5.3', components: kit }) });
     const c2 = t2.componentsCard(); await tick();
     const rows2 = c2.all().filter((n) => n.cls.has('tt-ver-row'));
-    ok('German: both hints and Lizenz', tip(rows2[1]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
-      && tip(rows2[2]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.' && lic(rows2[2]).textContent === 'Lizenz', tip(rows2[2]));
+    ok('German: both hints', tip(rows2[1]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
+      && tip(rows2[2]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.', tip(rows2[2]));
     const t3 = load('en');
     const c3 = t3.componentsCard(); await tick();
     ok('an engine that names no components adds no rows', c3.all().filter((n) => n.cls.has('tt-ver-row')).length === 2);
@@ -272,7 +274,7 @@ console.log('\nEvery version reads as text and opens its newest release');
     ok('the status stands in the row\'s end before its tail, and no number waits there', st.parent.cls.has('tt-ver-end') && st.parent.kids[1].cls.has('tt-ver-tail') && !st.parent.find('tt-ver-num'));
     const t2 = load('de');
     const c2 = t2.componentsCard(); await tick();
-    ok('German: Komponenten, Design-System', c2.find('tt-set-h').textContent === 'Komponenten' && c2.all().filter((n) => n.cls.has('tt-ver-row'))[1].find('tt-info').getAttribute('data-tip') === 'Design-System');
+    ok('German: Komponenten, Design-System', c2.find('tt-set-h').textContent === 'Komponenten' && c2.all().filter((n) => n.cls.has('tt-ver-row'))[1].find('tt-info').getAttribute('data-tip') === 'Design-System.');
   }
 
   console.log('\nA component row breaks before its end on a narrow card');

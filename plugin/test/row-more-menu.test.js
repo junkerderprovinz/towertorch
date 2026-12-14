@@ -197,8 +197,8 @@ console.log('\nThe sheet and the rows');
 {
   const tokens = read('sheets/TowerTorch.Tokens.css').replace(/\/\*[\s\S]*?\*\//g, '');
   ok('the menu stays dark on a light theme, in the window token island', /\n\.tt-pop, \.tt-menu, \.tt-win, \.tt-rowmenu[, ]/.test(tokens));
-  ok('an item takes the mode colour under the pointer and the keyboard focus',
-    /\.tt-rowmenu-it:is\(:hover, :focus-visible\) \{\s*background: var\(--tt-rb-c, var\(--tt-rbaccent, var\(--tt-accent, #FCC419\)\)\);\s*color: var\(--tt-rb-ct, var\(--tt-rbaccent-text, var\(--tt-accent-text, #161616\)\)\);/.test(tokens));
+  ok('an item takes the mode colour, a step past the accent where it stands close to the menu, under the pointer and the keyboard focus',
+    /\.tt-rowmenu-it:is\(:hover, :focus-visible\) \{\s*background: var\(--tt-rb-c, var\(--tt-rbaccent, var\(--tt-accent-raised, var\(--tt-accent, #FCC419\)\)\)\);\s*color: var\(--tt-rb-ct, var\(--tt-rbaccent-text, var\(--tt-accent-text, #161616\)\)\);/.test(tokens));
   const docker = read('scripts/docker.js'), vms = read('scripts/vms.js');
   for (const [name, src] of [['docker.js', docker], ['vms.js', vms]]) {
     ok(name + ': More opens the shared menu', /actBtn\("More", [^\n]*(\n[^\n]*){0,6}window\.TTTheme\.menu\(moreBtn, extras\)/.test(src));

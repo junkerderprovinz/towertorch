@@ -43,8 +43,13 @@ html .tt-win .tt-give-state.tt-give-err { color: var(--tt-err-ink); font-size: v
 
 .tt-give-well { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: var(--tt-radius-card); background: var(--tt-surface-2); }
 /* The code's white plate takes the card radius; the quiet zone keeps the rounded corners white by
-   the standard. */
-.tt-give-qr { flex: none; box-sizing: border-box; width: 192px; height: 192px; padding: 12px; border-radius: var(--tt-radius-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+   the standard. On a short screen the code gives up height first, so the window fits without
+   scrolling, and stops at a size a phone camera still reads. 608px is what the window takes
+   around the code, with the screen's edge above and below it. */
+.tt-give-qr {
+  flex: none; box-sizing: border-box; width: clamp(128px, 100vh - 608px, 240px); max-width: 100%; height: auto; aspect-ratio: 1;
+  padding: 12px; border-radius: var(--tt-radius-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
 .tt-give-qr svg { display: block; width: 100%; height: 100%; }
 html .tt-win .tt-give-addr {
   width: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; word-break: break-all;
@@ -62,7 +67,7 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
 /* The coins as square tiles, the mark half the tile, drawn as buttons with the quiet button's fill
    and edge so they still read as something to press on a card of the same lightness. At rest each
    mark wears its coin's colour; under the pointer the tile lights up in that colour and the mark
-   turns its ink, and the picked one keeps the page's colour. */
+   turns its ink, and the picked one stays lit. */
 .tt-give-coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tt-give-coin {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -75,11 +80,17 @@ html .tt-win .tt-give-note { margin: 0; color: var(--tt-warn-ink); font-size: va
 .tt-give-tick { max-height: 1.4em; overflow: hidden; }
 .tt-give-coin:is(:hover, :focus-visible):not([aria-selected="true"]) { background: var(--tt-give-tile); color: var(--tt-give-tile-ink); }
 .tt-give-coin:is(:hover, :focus-visible, [aria-selected="true"]) .tt-give-coinmark { color: inherit; }
-/* A picked option, network or coin wears the accent, or its own rainbow position. */
-.tt-give :is(.tt-give-opt[aria-checked="true"], .tt-give-net[aria-selected="true"], .tt-give-coin[aria-selected="true"]) {
+/* A picked option or network wears the accent, or its own rainbow position. */
+.tt-give :is(.tt-give-opt[aria-checked="true"], .tt-give-net[aria-selected="true"]) {
   background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419)));
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616)));
   background-image: var(--tt-light-sheen); box-shadow: var(--tt-elev-accent), var(--tt-light-halo);
+}
+/* A picked coin keeps its own colour in every colour mode, so the tile still names the coin. The
+   accent's halo would ring it in a second colour. */
+.tt-give .tt-give-coin[aria-selected="true"] {
+  background: var(--tt-give-tile); color: var(--tt-give-tile-ink);
+  background-image: var(--tt-light-sheen); box-shadow: var(--tt-elev-accent);
 }
 /* The tiles follow TowerTorch's label mode: the ticker alone, the mark alone, or the mark with the
    ticker opening under the pointer; a picked coin keeps its word. */

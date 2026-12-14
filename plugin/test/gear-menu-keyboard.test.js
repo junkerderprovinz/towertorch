@@ -111,7 +111,7 @@ console.log('\nThe sheet');
 {
   const link = { tag: 'div', classes: ['tt-menu-link'], attrs: { role: 'button', tabindex: '0' }, inside: ['.tt-menu'], html: ['tt-docker-on'], states: { 'focus-visible': true, focus: true } };
   const bg = candidates(withUnraid('docker'), link, 'background').pop();
-  ok('a focused entry fills like a hovered one, never a ring', bg && /^var\(--tt-rb-c, var\(--tt-accent, #FCC419\)\)$/.test(bg.value) && /:focus-visible/.test(bg.selector), bg && bg.selector);
+  ok('a focused entry fills like a hovered one, never a ring', bg && /^var\(--tt-rb-c, var\(--tt-accent-raised, var\(--tt-accent, #FCC419\)\)\)$/.test(bg.value) && /:focus-visible/.test(bg.selector), bg && bg.selector);
   const btn = (states) => ({ tag: 'a', classes: ['tt-btn', 'tt-menu-settings'], attrs: { href: '/Settings/TowerTorch' }, inside: ['.tt-menu', '.tt-menu-plain'], html: ['tt-docker-on'], states: states || {} });
   const rest = candidates(withUnraid('docker'), btn(), 'background').pop(), hover = candidates(withUnraid('docker'), btn({ hover: true }), 'background').pop();
   ok('the settings button rests like its neighbours and fills in the colour chain on hover', rest && rest.value.indexOf('var(--tt-surface-3)') === 0 && hover && /var\(--tt-rb-c/.test(hover.value), (rest && rest.value) + ' | ' + (hover && hover.value));

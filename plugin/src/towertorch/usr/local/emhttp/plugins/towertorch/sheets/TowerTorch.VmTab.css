@@ -286,7 +286,7 @@ html.tt-vms-on ul.dropdown-menu.dropdown-context > li > span {
   color: var(--tt-dark-text) !important; border-radius: var(--tt-radius-pill) !important; padding: 6px 12px !important; transition: background var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > a:hover {
-  background: var(--tt-accent, #FCC419) !important; color: var(--tt-accent-text, #161616) !important;
+  background: var(--tt-accent-raised, var(--tt-accent, #FCC419)) !important; color: var(--tt-accent-text, #161616) !important;
 }
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > a i,
 html.tt-vms-on ul.dropdown-menu.dropdown-context > li > a:hover i { color: inherit !important; }

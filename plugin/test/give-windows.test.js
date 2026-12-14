@@ -62,6 +62,8 @@ console.log('\nThe crypto window');
   ok('XRP says no tag is needed', /address: XRP, notag: true/.test(give) && /note\.hidden = !net\.notag;/.test(give));
   ok('a coin mark wears its coin colour at rest and the tile ink when lit or picked', /b\.style\.setProperty\("--tt-give-mark", c\.rest \|\| c\.tile\[0\]\);/.test(give) && /\.tt-give-coinmark \{[^}]*color: var\(--tt-give-mark\);/.test(css) && /\.tt-give-coin:is\(:hover, :focus-visible, \[aria-selected="true"\]\) \.tt-give-coinmark \{ color: inherit; \}/.test(css));
   ok('XRP rests in white, since its near-black vanishes on the dark tile', /id: "xrp"[^}]*rest: "#ffffff"/.test(give));
+  ok('a picked coin keeps its own colour, without the accent\'s halo', /\.tt-give \.tt-give-coin\[aria-selected="true"\] \{\s*background: var\(--tt-give-tile\); color: var\(--tt-give-tile-ink\);[^}]*box-shadow: var\(--tt-elev-accent\);/.test(css));
+  ok('the code is 240px and gives up height on a short screen down to 128px', /\.tt-give-qr \{[^}]*width: clamp\(128px, 100vh - \d+px, 240px\);[^}]*aspect-ratio: 1;/.test(css));
   ok('the coin tiles follow the label mode', /win\.setAttribute\("data-tt-give-labels", labelMode\(\)\);/.test(give) && /\[data-tt-give-labels="glyph"\] \.tt-give-tick \{ display: none; \}/.test(css));
 }
 

@@ -371,7 +371,7 @@ html.tt-header-on [data-tt-trig] svg { width: 16px !important; height: 16px !imp
    like every other header button and the glyph takes the highest level's colour: alert, warning,
    or the bell's accent for a notice. The header stays dark on every theme, so the bell keeps the
    dark theme's inks on the light ones too. */
-html.tt-header-on [data-tt-trig="bell"] { position: relative; --tt-ink-min: 0.74; --tt-ink-max: 1; --tt-warn-ink: oklch(0.78 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); }
+html.tt-header-on [data-tt-trig="bell"] { position: relative; --tt-ink-min: 0.74; --tt-ink-max: 1; --tt-warn-ink: oklch(0.79 0.14 55); --tt-err-ink: oklch(0.78 0.12 22); }
 html.tt-header-on [data-tt-trig="bell"] [class*="absolute"] { display: none !important; }
 html.tt-header-on [data-tt-trig="bell"][data-tt-bell="alert"] { --tt-bell-c: var(--tt-err-ink, #fb9795); }
 html.tt-header-on [data-tt-trig="bell"][data-tt-bell="warning"] { --tt-bell-c: var(--tt-warn-ink, #fb9d59); }
@@ -1588,7 +1588,7 @@ html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a {
   transition: background-color var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease);
 }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a:is(:hover, :focus-visible) {
-  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419)))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important; outline: none !important;
 }
 html.tt-popups-on ul.dropdown-menu.dropdown-context > li > a i { width: 1.25em; margin: 0 !important; font-size: var(--tt-text-body) !important; color: inherit !important; text-align: center; }
@@ -1679,7 +1679,7 @@ html.tt-header-on .tt-acctmenu li > span,
 html.tt-header-on .tt-acctmenu li > a { border-radius: var(--tt-radius-control) !important; transition: background var(--tt-motion-control-dur) var(--tt-motion-ease), color var(--tt-motion-control-dur) var(--tt-motion-ease); }
 html.tt-header-on .tt-acctmenu li > span:hover,
 html.tt-header-on .tt-acctmenu li > a:hover {
-  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent, #FCC419))) !important;
+  background: var(--tt-rb-c, var(--tt-rbaccent, var(--tt-accent-raised, var(--tt-accent, #FCC419)))) !important;
   color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))) !important;
 }
 /* the (i) is a click help button; header.js toggles #tt-acctinfo-pop with the folded description */
