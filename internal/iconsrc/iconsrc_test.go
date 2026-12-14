@@ -115,6 +115,26 @@ func TestDashboardIconsFallback(t *testing.T) {
 	}
 }
 
+func TestFullNameWinsOverAShorterGlyph(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case strings.HasSuffix(r.URL.Path, "/simple/pocket.svg"):
+			_, _ = w.Write([]byte(glyphSVG))
+		case strings.HasSuffix(r.URL.Path, "/dash/pocket-id.svg"):
+			_, _ = w.Write([]byte(colorSVG))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	r := newTest(t, srv.URL+"/simple/", srv.URL+"/dash/")
+	r.Resolve([]string{"Pocket-ID"})
+	waitFor(t, "pocket-id", func() bool { return r.Resolve([]string{"Pocket-ID"})["Pocket-ID"].Kind != KindPending })
+	if got := r.Resolve([]string{"Pocket-ID"})["Pocket-ID"]; got.Source != SrcDashboard || got.Slug != "pocket-id" {
+		t.Fatalf("got %+v, want dashboard-icons' pocket-id rather than the glyph of another app called Pocket", got)
+	}
+}
+
 func TestNoMatchAnywhereIsNone(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "not found", http.StatusNotFound)
