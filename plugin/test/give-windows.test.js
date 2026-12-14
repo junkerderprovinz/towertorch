@@ -64,6 +64,7 @@ console.log('\nThe crypto window');
   ok('XRP rests in white, since its near-black vanishes on the dark tile', /id: "xrp"[^}]*rest: "#ffffff"/.test(give));
   ok('a picked coin keeps its own colour, without the accent\'s halo', /\.tt-give \.tt-give-coin\[aria-selected="true"\] \{\s*background: var\(--tt-give-tile\); color: var\(--tt-give-tile-ink\);[^}]*box-shadow: var\(--tt-elev-accent\);/.test(css));
   ok('the code is 240px and gives up height on a short screen down to 128px', /\.tt-give-qr \{[^}]*width: clamp\(128px, 100vh - \d+px, 240px\);[^}]*aspect-ratio: 1;/.test(css));
+  ok('a picked network wears its coin\'s colour, like the coin above it', /nets\.style\.setProperty\("--tt-give-tile", coin\.tile\[0\]\);\s*nets\.style\.setProperty\("--tt-give-tile-ink", coin\.tile\[1\]\);/.test(give) && /\.tt-give \.tt-give-net\[aria-selected="true"\] \{\s*background: var\(--tt-give-tile\); color: var\(--tt-give-tile-ink\);[^}]*box-shadow: var\(--tt-elev-accent\);/.test(css) && !/hue\(chip, i\)/.test(give));
   ok('the coin tiles follow the label mode', /win\.setAttribute\("data-tt-give-labels", labelMode\(\)\);/.test(give) && /\[data-tt-give-labels="glyph"\] \.tt-give-tick \{ display: none; \}/.test(css));
 }
 

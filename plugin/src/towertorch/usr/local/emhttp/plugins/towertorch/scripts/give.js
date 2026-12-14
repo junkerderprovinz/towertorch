@@ -431,13 +431,15 @@
             plate.textContent = "";
             plate.appendChild(qrSvg(lib, shownFor));
           }, function () { plate.hidden = true; });
-          // Shown for a single network too, since it names the address's chain.
+          // Shown for a single network too, since it names the address's chain. The picked one
+          // takes its coin's colour, so the two choices read as one.
           nets.textContent = "";
+          nets.style.setProperty("--tt-give-tile", coin.tile[0]);
+          nets.style.setProperty("--tt-give-tile-ink", coin.tile[1]);
           coin.networks.forEach(function (n, i) {
             var chip = control("tt-give-net", n.name);
             chip.setAttribute("role", "option");
             chip.setAttribute("aria-selected", n === net ? "true" : "false");
-            hue(chip, i);
             chip.addEventListener("click", function () { net = n; show(); nets.children[i].focus(); });
             nets.appendChild(chip);
           });
