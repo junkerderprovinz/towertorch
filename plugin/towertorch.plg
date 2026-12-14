@@ -37,6 +37,7 @@ TowerTorch draws its drives, the share folder and every empty card in GlimStone'
 - **A picture on every empty card.** When there is nothing to list, the card shows a picture above its line: an empty drive bay for unassigned disks, a folder for shares, a puzzle piece for plugins, an empty shipping container in the Docker grid, a computer in the VM grid, a bell for notification channels and a magnifier when a settings search finds nothing. Each picture comes together as the card appears and follows your motion setting.
 
 ⚡ **Improved**
+- **Built on GlimStone 5.1.2.** Menu entries light in your accent when you point at them, the state colours in the light themes are a little darker so their words stay easy to read, and the QR code in the crypto window shrinks to fit a short screen. Info names each component's licence before its version.
 - **Fresh building blocks.** ParleyPort 1.5.2 and Go 1.27.5.
 
 🐛 **Fixed**
