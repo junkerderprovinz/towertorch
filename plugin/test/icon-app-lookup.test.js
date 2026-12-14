@@ -37,6 +37,7 @@ setTimeout(() => {
   ok('the answer is kept under the container name', CI.result('Films') && CI.result('Films').slug === 'jellyfin');
   ok('the artwork is the app\'s', CI.svgUrl('Films').indexOf('name=jellyfin') > 0, CI.svgUrl('Films'));
   ok('a name without an app keeps its own artwork', CI.svgUrl('backup').indexOf('name=backup') > 0, CI.svgUrl('backup'));
+  ok('the artwork URL names the answer, so a browser that cached an older one fetches anew', CI.svgUrl('Films').indexOf('v=' + encodeURIComponent('simple-icons/jellyfin')) > 0, CI.svgUrl('Films'));
 
   console.log('\nA name that learns its app later is asked for again');
   CI.want(['backup'], { backup: 'duplicati' });

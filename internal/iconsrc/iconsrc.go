@@ -290,16 +290,21 @@ func (r *Resolver) lookup(key string) {
 		return entry{}, false
 	}
 
-	for _, slug := range simpleSlugs(key) {
-		if e, ok := try(r.SimpleBase, slug, SrcSimple, KindGlyph); ok {
-			r.put(key, e)
-			return
+	// Both sets are asked for a name before either is asked for a shorter form,
+	// or "pocket-id" would get the glyph of Pocket, an unrelated app.
+	simple, dash := simpleSlugs(key), dashSlugs(key)
+	for i := range max(len(simple), len(dash)) {
+		if i < len(simple) {
+			if e, ok := try(r.SimpleBase, simple[i], SrcSimple, KindGlyph); ok {
+				r.put(key, e)
+				return
+			}
 		}
-	}
-	for _, slug := range dashSlugs(key) {
-		if e, ok := try(r.DashBase, slug, SrcDashboard, KindColor); ok {
-			r.put(key, e)
-			return
+		if i < len(dash) {
+			if e, ok := try(r.DashBase, dash[i], SrcDashboard, KindColor); ok {
+				r.put(key, e)
+				return
+			}
 		}
 	}
 	// A transport error is retried within minutes rather than weekly, so a
