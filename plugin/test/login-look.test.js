@@ -31,6 +31,19 @@ console.log('\nThe engine\'s settings win over an empty browser');
   ok('the reactive mode rests the button grey', r.classes.has('tt-reactive'));
 }
 
+console.log('\nThe ground tone comes along');
+{
+  const r = run({ 'tt.tone': '#1d99f3', 'tt.tonestrength': 'strong' }, {});
+  ok('a picked tone is set on the page', r.style['--tt-tone'] === '#1d99f3', r.style['--tt-tone']);
+  ok('with its strength', r.attrs['data-tt-tone'] === 'strong', r.attrs['data-tt-tone']);
+  const f = run({ 'tt.tone': '' }, {});
+  ok('an empty tone leaves the stone on the accent, at the soft strength', !('--tt-tone' in f.style) && f.attrs['data-tt-tone'] === 'soft');
+  const bad = run({ 'tt.tone': 'blue', 'tt.tonestrength': 'loud' }, {});
+  ok('anything but a colour and a known strength reads as the default', !('--tt-tone' in bad.style) && bad.attrs['data-tt-tone'] === 'soft');
+  const css = read('styles/login.css');
+  ok('the sheet keys the strength off data-tt-tone', /html\[data-tt-tone="neutral"\] \{ --tt-tone-strength: 0; \}/.test(css) && /html\[data-tt-tone="strong"\] \{ --tt-tone-strength: 3; \}/.test(css));
+}
+
 console.log('\nThe browser fills what the engine lacks');
 {
   const r = run({}, { 'tt.accent': '#1d99f3', 'tt.badgeshape': 'square' });
@@ -44,7 +57,7 @@ console.log('\nThe page carries the engine\'s settings');
   const php = read('include/login-head.php');
   ok('login-head.php reads ui_settings from config.json', /config\.json/.test(php) && /\['ui_settings'\]/.test(php));
   ok('and writes them as TT_LOGIN_UI before the script', php.indexOf('TT_LOGIN_UI') > 0 && php.indexOf('TT_LOGIN_UI') < php.indexOf('scripts/login.js'));
-  ok('only the look and the label mode, no other setting', /tt\\\.\(theming\|accent\|badgeshape\|rbmode\|labels\\\.buttons\|brand\\\.\[a-z\]\+\)/.test(php));
+  ok('only the look and the label mode, no other setting', /tt\\\.\(theming\|accent\|tone\|tonestrength\|badgeshape\|rbmode\|labels\\\.buttons\|brand\\\.\[a-z\]\+\)/.test(php));
   const js = read('scripts/login.js');
   ok('signing in wears the sign-in glyph and setting the password the key', /"login": "SignIn"/.test(js) && /"anmelden": "SignIn"/.test(js) && /"set password": "Key"/.test(js) && /GLYPHS = \{ SignIn: \["0 0 14 14"/.test(js));
   ok('the label mode decides what the button shows', /root\.setAttribute\("data-tt-labels"/.test(js) && /html\[data-tt-labels="text"\] body #login \.tt-lb-g \{ display: none; \}/.test(read('styles/login.css')));
@@ -70,11 +83,12 @@ console.log('\nThe page writes out GlimStone\'s stone, since Tokens.css is not s
     return out;
   };
   const dark = block('html'), light = Object.assign({}, dark, block('html.Theme--white,\nhtml.Theme--azure'));
-  // The accent the page starts with, before login.js writes the chosen one.
-  const res = (t, name) => t[name].replace(/var\(--tt-accent\)/g, t['--tt-accent']);
+  // The accent the page starts with, before login.js writes the chosen one, as the tone at its
+  // usual strength.
+  const res = (t, name) => t[name].replace(/var\(--tt-tone\)/g, t['--tt-accent']).replace(/var\(--tt-tone-strength\)/g, '1');
   for (const [name, t] of [['dark', dark], ['light', light]]) {
     const card = res(t, '--tt-card');
-    ok('the ' + name + ' card is a stone step of the accent', /^oklch\(from var\(--tt-accent\)/.test(t['--tt-card']) && /^oklch\(from var\(--tt-accent\)/.test(t['--tt-base']));
+    ok('the ' + name + ' card is a stone step of the tone, which is the accent unless one is picked', /^oklch\(from var\(--tt-tone\)/.test(t['--tt-card']) && /^oklch\(from var\(--tt-tone\)/.test(t['--tt-base']) && dark['--tt-tone'] === 'var(--tt-accent)');
     const reads = [['--tt-text', null], ['--tt-muted', null], ['--tt-field-placeholder', '--tt-field'], ['--tt-err-ink', '--tt-err-wash'], ['--tt-ok-ink', '--tt-ok-wash']]
       .map(([ink, under]) => [ink, under ? contrast(res(t, ink), res(t, under), card) : contrast(res(t, ink), card)]).filter(([, r]) => r < 4.5);
     ok('on the ' + name + ' card every word reads at 4.5:1, the states on their wash', reads.length === 0, reads.map(([n, r]) => n + ' ' + r.toFixed(2)).join(', '));

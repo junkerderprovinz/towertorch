@@ -46,7 +46,7 @@ console.log('\nThe header marks the page from the first paint');
   const js = /<script>\n\(function \(\) \{[\s\S]*?\}\)\(\);\n<\/script>/.exec(page)[0].replace(/^<script>|<\/script>$/g, '');
   const run = (pathname, store) => {
     const cls = new Set();
-    const root = { classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) }, setAttribute() {}, removeAttribute() {} };
+    const root = { classList: { toggle: (c, on) => (on ? cls.add(c) : cls.delete(c)) }, setAttribute() {}, removeAttribute() {}, style: { setProperty() {}, removeProperty() {} } };
     const ls = { getItem: (k) => (k in store ? store[k] : null) };
     const TTTheme = { pageAreaOn: () => pageAreaOn(pathname, store) };
     new Function('document', 'localStorage', 'location', 'window', js)({ documentElement: root }, ls, { pathname }, { TTTheme });

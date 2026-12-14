@@ -1,22 +1,25 @@
 /* TowerTorch: login page. include/login-head.php writes this into Unraid's login page, whose own
    styles come first, so every rule here repeats html and body to win. Sizes are in px because the
-   login page keeps the browser's 16px rem. The accent and the shape arrive from scripts/login.js
-   as --tt-accent, --tt-accent-ink and data-tt-shape on <html>.
+   login page keeps the browser's 16px rem. The accent, the ground tone and the shape arrive from
+   scripts/login.js as --tt-accent, --tt-accent-ink, --tt-tone, data-tt-tone and data-tt-shape on
+   <html>.
 
    Tokens.css is not served before the login, so the stone, the field washes, the states and the
    modal elevation are written out here with the values Tokens.css gives them: the ground, the card
-   and the raised step tinted by the accent, the text ramp, a state as its ink over its wash. */
+   and the raised step tinted by the tone, the text ramp, a state as its ink over its wash. */
 html {
-  --tt-base: oklch(from var(--tt-accent) 0.175 min(calc(c * 0.07), 0.011) h);
-  --tt-card: oklch(from var(--tt-accent) 0.235 min(calc(c * 0.07), 0.011) h);
-  --tt-raised: oklch(from var(--tt-accent) 0.36 min(calc(c * 0.07), 0.011) h);
+  --tt-tone: var(--tt-accent);
+  --tt-tone-strength: 1;
+  --tt-base: oklch(from var(--tt-tone) 0.175 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-card: oklch(from var(--tt-tone) 0.235 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-raised: oklch(from var(--tt-tone) 0.36 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-field: rgba(255, 255, 255, .075);
   --tt-field-hover: rgba(255, 255, 255, .095);
   --tt-field-focus: rgba(255, 255, 255, .13);
   --tt-field-sink: inset 0 1px 0 rgba(0, 0, 0, .28);
-  --tt-text: oklch(from var(--tt-accent) 0.95 min(calc(c * 0.03), 0.005) h);
-  --tt-muted: oklch(from var(--tt-accent) 0.67 min(calc(c * 0.07), 0.011) h);
-  --tt-field-placeholder: oklch(from var(--tt-accent) 0.8 min(calc(c * 0.05), 0.009) h);
+  --tt-text: oklch(from var(--tt-tone) 0.95 calc(min(calc(c * 0.03), 0.005) * var(--tt-tone-strength)) h);
+  --tt-muted: oklch(from var(--tt-tone) 0.67 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-field-placeholder: oklch(from var(--tt-tone) 0.8 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
   --tt-err-ink: oklch(0.78 0.12 22);
   --tt-err-wash: color-mix(in srgb, oklch(0.74 0.14 22) 17%, transparent);
   --tt-ok-ink: oklch(0.8 0.13 152);
@@ -33,16 +36,16 @@ html {
 }
 html.Theme--white,
 html.Theme--azure {
-  --tt-base: oklch(from var(--tt-accent) 0.975 min(calc(c * 0.03), 0.005) h);
-  --tt-card: oklch(from var(--tt-accent) 0.997 min(calc(c * 0.01), 0.002) h);
-  --tt-raised: oklch(from var(--tt-accent) 0.905 min(calc(c * 0.035), 0.006) h);
+  --tt-base: oklch(from var(--tt-tone) 0.975 calc(min(calc(c * 0.03), 0.005) * var(--tt-tone-strength)) h);
+  --tt-card: oklch(from var(--tt-tone) 0.997 calc(min(calc(c * 0.01), 0.002) * var(--tt-tone-strength)) h);
+  --tt-raised: oklch(from var(--tt-tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tt-tone-strength)) h);
   --tt-field: rgba(0, 0, 0, .05);
   --tt-field-hover: rgba(0, 0, 0, .07);
   --tt-field-focus: #ffffff;
   --tt-field-sink: inset 0 1px 0 rgba(0, 0, 0, .05);
-  --tt-text: oklch(from var(--tt-accent) 0.2 min(calc(c * 0.05), 0.009) h);
-  --tt-muted: oklch(from var(--tt-accent) 0.52 min(calc(c * 0.07), 0.011) h);
-  --tt-field-placeholder: oklch(from var(--tt-accent) 0.43 min(calc(c * 0.07), 0.011) h);
+  --tt-text: oklch(from var(--tt-tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
+  --tt-muted: oklch(from var(--tt-tone) 0.52 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-field-placeholder: oklch(from var(--tt-tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-err-ink: oklch(0.46 0.17 25);
   --tt-err-wash: color-mix(in srgb, oklch(0.53 0.18 25) 17%, transparent);
   --tt-ok-ink: oklch(0.435 0.11 152);
@@ -50,6 +53,8 @@ html.Theme--azure {
   --tt-shadow: 0 8px 16px -4px rgb(0 0 0 / .1), 0 32px 64px -16px rgb(0 0 0 / .28), inset 0 1px 0 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(0 0 0 / .045), 0 1px 2px rgb(0 0 0 / .05), 0 6px 20px -8px rgb(0 0 0 / .12);
   color-scheme: light;
 }
+html[data-tt-tone="neutral"] { --tt-tone-strength: 0; }
+html[data-tt-tone="strong"] { --tt-tone-strength: 3; }
 html[data-tt-shape="round"] { --tt-radius-card: 24px; --tt-radius-control: 16px; --tt-radius-pill: 9999px; }
 html[data-tt-shape="square"] { --tt-radius-card: 0px; --tt-radius-control: 0px; --tt-radius-pill: 0px; }
 /* The motion engine at its default level, which this page always shows, and still under reduced

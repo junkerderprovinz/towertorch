@@ -28,6 +28,10 @@
   if (!/^#[0-9a-f]{6}$/i.test(accent)) accent = "#FCC419";
   root.style.setProperty("--tt-accent", accent);
   root.style.setProperty("--tt-accent-ink", idealText(accent));
+  var tone = g("tt.tone", "");
+  if (/^#[0-9a-f]{6}$/i.test(tone)) root.style.setProperty("--tt-tone", tone);
+  var strength = g("tt.tonestrength", "soft");
+  root.setAttribute("data-tt-tone", /^(neutral|strong)$/.test(strength) ? strength : "soft");
   var shape = g("tt.badgeshape", "soft");
   root.setAttribute("data-tt-shape", /^(round|pill|circle)$/.test(shape) ? "round" : shape === "square" ? "square" : "soft");
   // The reactive colour mode (stored as "active") rests the button grey until it has the pointer.

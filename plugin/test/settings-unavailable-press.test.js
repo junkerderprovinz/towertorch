@@ -107,7 +107,7 @@ console.log('\nEvery colour pick repaints what shows it');
 {
   const pal = /var rbPick = colourField\(rbpal\[0\], function \(v\) \{([\s\S]*?)\n    \}\);/.exec(settings);
   ok('a palette colour repaints the previews, switches, card badges and tabs', !!pal && /paintPrev\(\); paintToggles\(\); paintCardHeads\(\); paintSetTabs\(\); repaintLogoPrevs\(\); tintPrev\(\);/.test(pal[1]));
-  const acc = /var prow = colourField\(accent, function \(v\) \{([^}]*)\}/.exec(settings);
+  const acc = /var accentRow = hueChoice\(T\("Akzentfarbe", "Accent colour"\), [^\n]*?function \(v\) \{([^}]*)\}/.exec(settings);
   ok('the accent repaints the logo previews too, which fall back to it', !!acc && /repaintLogoPrevs\(\); tintPrev\(\);/.test(acc[1]));
 }
 

@@ -14,8 +14,8 @@ const css = read('sheets/TowerTorch.Tokens.css').replace(/\/\*[\s\S]*?\*\//g, ''
 const block = (/html\[data-oled\]:is\(\.Theme--black, \.Theme--gray\) \{([^}]*)\}/.exec(css) || []);
 const decl = (name) => { const m = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':\\s*([^;]+);').exec(block[1] || ''); return m ? m[1].trim() : null; };
 const { oklabL, contrast } = require('./colour');
-// the token sheet's dark ramp under OLED, with the default accent filled in
-const at = (name) => { const v = decl(name); return v && v.replace(/var\(--tt-accent\)/g, '#FCC419'); };
+// the token sheet's dark ramp under OLED, with the default accent as the tone at its soft strength
+const at = (name) => { const v = decl(name); return v && v.replace(/var\(--tt-tone\)/g, '#FCC419').replace(/var\(--tt-tone-strength\)/g, '1'); };
 
 console.log('\nThe tokens');
 ok('an OLED block keyed on data-oled and a dark Unraid theme', !!block[1]);

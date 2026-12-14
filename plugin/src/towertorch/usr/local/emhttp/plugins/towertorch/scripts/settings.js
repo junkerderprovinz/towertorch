@@ -27,6 +27,11 @@
       // more square of that size. The hex field takes what the row has left, since the code needs
       // the room.
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-sw{flex:none;width:30px;height:30px;box-sizing:border-box;border-radius:var(--tt-radius-pill)}" +
+      // The colour rows end their line like any other control and wrap from the end on a narrow
+      // page; the tone row's first swatch is the accent as a ring around the card's own ground.
+      "#tt-settings .tt-hue-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:9px;min-width:0}" +
+      "#tt-settings .tt-hue-group{display:contents}" +
+      "#tt-settings .tt-hue-follow{background:radial-gradient(closest-side,transparent 52%,var(--tt-accent,#FCC419) 56%)}" +
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-ibtn{flex:none;width:30px;height:30px;box-sizing:border-box;margin:0;display:inline-flex;align-items:center;justify-content:center;background:var(--tt-surface-3);border-radius:var(--tt-radius-pill);cursor:pointer;color:var(--tt-text-chip);font-size:var(--tt-text-body);transition:background-color var(--tt-motion-control-dur) var(--tt-motion-ease),color var(--tt-motion-control-dur) var(--tt-motion-ease)}" +
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-ibtn:hover{background:var(--tt-accent,#FCC419);color:var(--tt-accent-text, #161616)}" +
       "#tt-settings .tt-set-swatches.tt-fill .tt-set-hexin{flex:1 1 0;height:30px;min-width:0;box-sizing:border-box;padding:0 8px;align-self:center;font-size:var(--tt-text-meta);letter-spacing:0;margin:0}" +
@@ -267,6 +272,23 @@
     }
   };
 
+  // The colour rows' words: GlimStone's componentText hueChoice, toneChoice and tone in the two
+  // languages this page speaks, the preset names in PRESETS' order, and the strength's (i), for
+  // which GlimStone has no words of its own.
+  var HUE_TEXT = de ? {
+    own: "Eigene Farbe", ownHint: "Misch dir eine eigene Farbe", follow: "Wie der Akzent",
+    names: ["Sonnenblume", "Blau", "Grün", "Rot", "Lila", "Orange", "Petrol", "Magenta"],
+    tone: "Grundton", strength: "Stärke", neutral: "Neutral", soft: "Leise", strong: "Kräftig",
+    strengthHint: "Neutral: graue Flächen. Leise: ein Hauch des Grundtons. Kräftig: dreimal so viel, die Schrift bleibt genauso gut lesbar.",
+    toneHint: "Der Grundton gibt allen Flächen einen Hauch Farbe. Er folgt dem Akzent, bis du eine eigene Farbe wählst, und die Stärke bestimmt, wie viel davon zu sehen ist."
+  } : {
+    own: "Own colour", ownHint: "Mix a colour of your own", follow: "Like the accent",
+    names: ["Sunflower", "Blue", "Green", "Red", "Purple", "Orange", "Teal", "Magenta"],
+    tone: "Ground tone", strength: "Strength", neutral: "Neutral", soft: "Soft", strong: "Strong",
+    strengthHint: "Neutral: grey surfaces. Soft: a touch of the ground tone. Strong: three times as much, and the text stays just as easy to read.",
+    toneHint: "The ground tone gives every surface a touch of colour. It follows the accent until you pick a colour of its own, and the strength sets how much of it shows."
+  };
+
   var COLS = [
     { key: "update", label: T("Update-Status", "Update status"), help: T("Ob für das Image ein Update bereitsteht.", "Whether an update is waiting for the image.") },
     { key: "force", label: T("Update erzwingen", "Force update"), help: T("Ein Knopf, der das Image neu lädt, auch ohne gemeldetes Update.", "A button that pulls the image again, even when no update is reported.") },
@@ -369,6 +391,9 @@
     IconLightStone: ["0 0.3 14 14", '<path fill-rule="evenodd" clip-rule="evenodd" d="M3.6 1.2H10.4L14 5.2H0ZM0 6.7H14L7 13.4Z" />', '<path d="M10.5 3 8 9l4 13 4-13-2.5-6" /><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z" /><path d="M2 9h20" />'],
     IconGlyphsFilled: ["0.3 0.3 13.4 13.4", '<path fill-rule="evenodd" clip-rule="evenodd" d="M7 0.3L10.948 4.371A5.5 5.5 0 1 1 3.052 4.371Z" />'],
     IconGlyphsLine: ["0.3 0.3 13.4 13.4", '<path fill-rule="evenodd" clip-rule="evenodd" d="M7 0.3L10.948 4.371A5.5 5.5 0 1 1 3.052 4.371ZM7 2.455L9.871 5.415A4 4 0 1 1 4.129 5.415Z" />', '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" />'],
+    IconToneNeutral: ["0 0 14 14", '<path fill-rule="evenodd" clip-rule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6Z" />', '<rect width="18" height="18" x="3" y="3" rx="2" />'],
+    IconToneSoft: ["0 0 14 14", '<path fill-rule="evenodd" clip-rule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6ZM5.4 7A1.6 1.6 0 1 0 8.6 7A1.6 1.6 0 1 0 5.4 7Z" />', '<rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="12" cy="12" r="1" />'],
+    IconToneStrong: ["0 0 14 14", '<path fill-rule="evenodd" clip-rule="evenodd" d="M2.6 0H11.4A2.6 2.6 0 0 1 14 2.6V11.4A2.6 2.6 0 0 1 11.4 14H2.6A2.6 2.6 0 0 1 0 11.4V2.6A2.6 2.6 0 0 1 2.6 0ZM2.9 1.6H11.1A1.3 1.3 0 0 1 12.4 2.9V11.1A1.3 1.3 0 0 1 11.1 12.4H2.9A1.3 1.3 0 0 1 1.6 11.1V2.9A1.3 1.3 0 0 1 2.9 1.6ZM4.9 4H9.1A0.9 0.9 0 0 1 10 4.9V9.1A0.9 0.9 0 0 1 9.1 10H4.9A0.9 0.9 0 0 1 4 9.1V4.9A0.9 0.9 0 0 1 4.9 4Z" />', '<rect x="3" y="3" width="18" height="18" rx="2" /><rect x="8" y="8" width="8" height="8" rx="1" />'],
     IconLayoutCards: ["0 0 14 14", '<path fill="currentColor" d="M1.6 0.5H12.4A1.6 1.6 0 0 1 14 2.1V4.9A1.6 1.6 0 0 1 12.4 6.5H1.6A1.6 1.6 0 0 1 0 4.9V2.1A1.6 1.6 0 0 1 1.6 0.5ZM1.6 7.5H12.4A1.6 1.6 0 0 1 14 9.1V11.9A1.6 1.6 0 0 1 12.4 13.5H1.6A1.6 1.6 0 0 1 0 11.9V9.1A1.6 1.6 0 0 1 1.6 7.5Z" />', '<path d="M7 2h10" /><path d="M5 6h14" /><rect width="18" height="12" x="3" y="10" rx="2" />'],
     IconLayoutFlat: ["0 0.25 14 14", '<path fill="currentColor" d="M1.2 0.5H6.8A1.2 1.2 0 0 1 8 1.7V1.7A1.2 1.2 0 0 1 6.8 2.9H1.2A1.2 1.2 0 0 1 0 1.7V1.7A1.2 1.2 0 0 1 1.2 0.5ZM0.9 5.6H13.1A0.9 0.9 0 0 1 14 6.5V6.5A0.9 0.9 0 0 1 13.1 7.4H0.9A0.9 0.9 0 0 1 0 6.5V6.5A0.9 0.9 0 0 1 0.9 5.6ZM0.9 8.9H13.1A0.9 0.9 0 0 1 14 9.8V9.8A0.9 0.9 0 0 1 13.1 10.7H0.9A0.9 0.9 0 0 1 0 9.8V9.8A0.9 0.9 0 0 1 0.9 8.9ZM0.9 12.2H13.1A0.9 0.9 0 0 1 14 13.1V13.1A0.9 0.9 0 0 1 13.1 14H0.9A0.9 0.9 0 0 1 0 13.1V13.1A0.9 0.9 0 0 1 0.9 12.2Z" />', '<path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" />']
   };
@@ -1870,10 +1895,7 @@
     main.appendChild(searchBadge);
     [wrapMain, wrapStart, wrapHeader, wrapShares, wrap, wrapPlugin, wrapVms, wrapSettings, wrapTools, wrapFavorites, wrapFortress, wrapInfo].forEach(function (w) { main.appendChild(w); });
 
-    // The picker stays visible with a hex field beside it, both editing the same value and staying
-    // in sync. It is embedded rather than an <input type=color>, which opens an OS dialog in a
-    // window of its own.
-    var c1 = card(T("Badges", "Badges"), T("Akzentfarbe und Farbmodus der Badges.", "Accent colour and colour mode of the badges."));
+    var c1 = card(T("Badges", "Badges"), T("Akzentfarbe und Farbmodus der Badges und der Grundton der Flächen.", "Accent colour and colour mode of the badges, and the ground tone of the surfaces."));
     // One colour mode at a time, and below the selector only the controls of the chosen one.
     var mode = colorMode();
     var modes = [["accent", T("Akzent", "Accent"), "IconAccent"], ["rainbow", T("Regenbogen", "Rainbow"), "IconRainbow"]];
@@ -1888,14 +1910,12 @@
       var on = root.querySelector(".tt-set-colourmode .tt-seg-on"); if (on) on.focus({ preventScroll: true });
     }));
     c1.appendChild(modeRow);
-    // The handler pushes the new colour onto the live bars as well: the header and the shares area
-    // own isolated vars, so writing --tt-accent here alone would leave them until the next reload.
-    // tt-set-swrow-global scopes syncSwOn() to this row: sweeping every swatch on the page and
-    // marking it against the global accent would un-mark an area card's own pick whenever the
-    // global colour changed. The logo previews fall back to the accent for their tiles and ink,
-    // so they repaint with it.
-    var prow = colourField(accent, function (v) { accent = v; set("tt.accent", v); root.style.setProperty("--tt-accent", v); root.style.setProperty("--tt-accent-text", idealText(v)); if (window.TTTheme && window.TTTheme.paintAccentInks) window.TTTheme.paintAccentInks(root.style, v); paintPrev(); syncSwOn(); syncAllStyleCards(); repaintLogoPrevs(); tintPrev(); syncHeaderBar(); syncSharesBar(); }, { rowClass: "tt-set-swrow-global" });
-    if (mode === "accent") c1.appendChild(fieldRow(T("Akzentfarbe", "Accent colour"), T("Die Farbe aller Badges, Schalter und Knöpfe im Farbmodus Akzent.", "The colour of every badge, switch and button in the Accent colour mode."), prow));
+    // GlimStone's accent row. The handler pushes the new colour onto the live bars as well: the
+    // header and the shares area own isolated vars, so writing --tt-accent here alone would leave
+    // them until the next reload. The logo previews fall back to the accent for their tiles and
+    // ink, so they repaint with it.
+    var accentRow = hueChoice(T("Akzentfarbe", "Accent colour"), presetChoices(), normHex(accent) || "#fcc419", function () { return accent; }, function (v) { accent = v; set("tt.accent", v); root.style.setProperty("--tt-accent", v); root.style.setProperty("--tt-accent-text", idealText(v)); if (window.TTTheme && window.TTTheme.paintAccentInks) window.TTTheme.paintAccentInks(root.style, v); paintPrev(); syncAllStyleCards(); repaintLogoPrevs(); tintPrev(); syncHeaderBar(); syncSharesBar(); });
+    if (mode === "accent") c1.appendChild(inlineRow(T("Akzentfarbe", "Accent colour"), T("Die Farbe aller Badges, Schalter und Knöpfe im Farbmodus Akzent.", "The colour of every badge, switch and button in the Accent colour mode."), accentRow)).classList.add("tt-set-accent");
     // on: every reload deals a fresh colour mapping; off: the colours stay put
     var rrot = el("div", "tt-set-row tt-set-inline");
     var rrotL = el("span", "tt-set-lblwrap");
@@ -2057,6 +2077,11 @@
     resetOrderRow.appendChild(el("span", "tt-set-spacer"));
     resetOrderRow.appendChild(labelled(actionBtn("", "tt-btn", function () { del("tt.setorder"); buildNav(); var t9 = tabRow.querySelector(".tt-set-tab-on"); if (t9) t9.focus({ preventScroll: true }); }), "Refresh", T("Reihenfolge der Kacheln zurücksetzen", "Reset tile order")));
     resetOrderRow.hidden = !setNavReordered(SECS.map(function (sc) { return sc.id; }), storedSetOrder());
+    // The ground tone and its strength under the accent and the colour mode's own rows, in every
+    // colour mode, since the stone follows the accent in all of them.
+    var toneRow = hueChoice(HUE_TEXT.tone, [["", HUE_TEXT.follow]].concat(presetChoices()), normHex(get("tt.tone", "")), function () { return normHex(get("tt.tone", "")) || accent; }, function (v) { set("tt.tone", v); stampTone(); });
+    c1.appendChild(inlineRow(HUE_TEXT.tone, HUE_TEXT.toneHint, toneRow)).classList.add("tt-set-tone");
+    c1.appendChild(segRow(HUE_TEXT.strength, [["neutral", HUE_TEXT.neutral, "IconToneNeutral"], ["soft", HUE_TEXT.soft, "IconToneSoft"], ["strong", HUE_TEXT.strong, "IconToneStrong"]], toneStrength(get("tt.tonestrength", "soft")), function (v) { set("tt.tonestrength", v); stampTone(); }, HUE_TEXT.strengthHint)).classList.add("tt-set-tonestrength");
     // The reactive toggle covers every colour mode: everything rests grey, colours on hover, and
     // the active item stays lit.
     var rmode = el("div", "tt-set-row tt-set-inline");
@@ -3011,8 +3036,6 @@
       });
     });
   }
-  // live-highlight the preset swatch that matches the current accent (no re-render)
-  function syncSwOn() { Array.prototype.slice.call(document.querySelectorAll("#tt-settings .tt-set-swrow-global")).forEach(function (row) { swMarkRow(row, accent); }); }
   function thc(t) { var e = el("th", null, t); return e; }
   // The badge-visibility matrix is a grid of on/off settings, so each cell is the shared .tt-cb
   // switch, carrying its own badge's colour and the ink for its knob.
@@ -3572,6 +3595,67 @@
     opts.forEach(function (o) { var op = document.createElement("option"); op.value = o[0]; op.textContent = o[1]; if (o[0] === cur) op.selected = true; if (o[2]) op.style.fontFamily = o[2]; sel.appendChild(op); });
     sel.addEventListener("change", function () { onChange(sel.value); });
     row.appendChild(ttDsel(sel)); return row;
+  }
+  // GlimStone's colour rows, AccentChoice and ToneChoice: a radio group of fixed choices and a
+  // swatch of one's own after it. A preset is an example, so a click chooses it and nothing paints
+  // over it. The own swatch opens the picker on start() and chooses the colour on Apply, then
+  // wears it and names it by its hex while no preset is checked; until then it wears the palette.
+  // A choice is [value, name], and the empty value is the tone row's accent, drawn as a ring.
+  function hueChoice(label, choices, value, start, onChange) {
+    var box = el("span", "tt-hue-choice"), group = el("span", "tt-hue-group"), own = el("span", "tt-set-sw tt-hue-own"), cur = value;
+    group.setAttribute("role", "radiogroup"); group.setAttribute("aria-label", label);
+    var discs = choices.map(function (c, i) {
+      var d = el("span", "tt-set-sw" + (c[0] ? "" : " tt-hue-follow"));
+      d.setAttribute("role", "radio"); d.setAttribute("aria-label", c[1]); d.setAttribute("data-tip", c[1]);
+      if (c[0]) { d.style.background = c[0]; d.dataset.c = c[0]; }
+      d.addEventListener("click", function () { choose(i); });
+      return group.appendChild(d);
+    });
+    function checked() { for (var i = 0; i < choices.length; i++) if (choices[i][0].toLowerCase() === cur) return i; return -1; }
+    function paint() {
+      var on = checked(), mixed = on < 0 ? cur : "";
+      discs.forEach(function (d, i) {
+        d.setAttribute("aria-checked", i === on ? "true" : "false");
+        d.tabIndex = i === Math.max(on, 0) ? 0 : -1;
+        // The ring's tick stands on the card, which stays dark on every theme, so it takes the card's ink.
+        swMark(d, i === on, choices[i][0] || "#000000");
+      });
+      var pal = window.TTTheme.palette();
+      own.style.background = mixed || "conic-gradient(" + pal.concat(pal[0]).join(", ") + ")";
+      own.setAttribute("aria-pressed", mixed ? "true" : "false");
+      own.setAttribute("aria-label", mixed ? HUE_TEXT.own + " " + mixed : HUE_TEXT.own);
+      own.setAttribute("data-tip", mixed ? HUE_TEXT.own + " " + mixed : HUE_TEXT.ownHint);
+      swMark(own, !!mixed, mixed);
+    }
+    function choose(i) { cur = choices[i][0].toLowerCase(); paint(); onChange(cur); }
+    group.addEventListener("keydown", function (e) {
+      var at = discs.indexOf(document.activeElement);
+      if (at < 0) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(at); return; }
+      var rtl = getComputedStyle(group).direction === "rtl";
+      var by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      var to = (at + by + discs.length) % discs.length;
+      choose(to); discs[to].focus();
+    });
+    window.TTTheme.pressable(own);
+    own.setAttribute("aria-haspopup", "dialog"); own.setAttribute("aria-expanded", "false");
+    own.addEventListener("click", function () {
+      window.TTTheme.colorPop(own, start(), function (hex) { cur = hex.toLowerCase(); paint(); onChange(cur); }, label);
+    });
+    box.appendChild(group); box.appendChild(own);
+    paint();
+    return box;
+  }
+  function presetChoices() { return PRESETS.map(function (c, i) { return [c, HUE_TEXT.names[i]]; }); }
+  function toneStrength(v) { return v === "neutral" || v === "strong" ? v : "soft"; }
+  // Stamps the ground tone on <html> at once, as header.js does on every page and before the first
+  // paint; the engine's mirror carries the keys to every other browser.
+  function stampTone() {
+    var r = document.documentElement, tone = normHex(get("tt.tone", ""));
+    if (tone) r.style.setProperty("--tt-tone", tone); else r.style.removeProperty("--tt-tone");
+    r.setAttribute("data-tt-tone", toneStrength(get("tt.tonestrength", "soft")));
   }
   // The dropdowns use the same widget the Docker network dropdown does, rather than a native
   // select, whose opened list the browser draws in its own colours. As in docker.js, the native

@@ -28,7 +28,8 @@ console.log('\nNo colour on the page is set without the presets');
   ok('the bare picker is built in one place, inside TTTheme.colorPicker', pickers === 2 && /function colorPicker[\s\S]*?inlinePicker\(/.test(themeCode) && !/inlinePicker\(/.test(code), pickers);
   ok('which the page takes as its colour field', /colourField = window\.TTTheme\.colorPicker\b/.test(code));
   const uses = [...code.matchAll(/colourField\(/g)].length;
-  ok('the accent, an area\'s accent, the tile, the icon, the server name and the palette all use it', uses >= 6, uses);
+  ok('an area\'s accent, the tile, the icon, the server name and the palette all use it', uses >= 5, uses);
+  ok('the accent and the ground tone rows open it behind their own swatch', /function colorPop\(anchor, hex, onApply, label\) \{[\s\S]*?colorPicker\(draft, /.test(themeCode) && /window\.TTTheme\.colorPop\(own, start\(\), /.test(code));
   ok('no hex field is built outside it', !/tt-set-hexin"\)/.test(code) && [...themeCode.matchAll(/className = "tt-set-hexin"/g)].length === 1);
 }
 

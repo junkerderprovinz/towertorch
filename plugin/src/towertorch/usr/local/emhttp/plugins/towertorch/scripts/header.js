@@ -2729,6 +2729,11 @@
       root.setAttribute("data-tt-light", /^(off|edge|glow|stone)$/.test(light) ? light : "edge");
       root.setAttribute("data-tt-glyphs", g("tt.glyphs", "filled") === "line" ? "line" : "filled");
       root.setAttribute("data-tt-layout", g("tt.layout", "cards") === "flat" ? "flat" : "cards");
+      // The ground tone the stone leans toward, the accent while tt.tone holds no colour, and how far.
+      var tone = g("tt.tone", "");
+      if (/^#[0-9a-f]{6}$/i.test(tone)) root.style.setProperty("--tt-tone", tone); else root.style.removeProperty("--tt-tone");
+      var toneStrength = g("tt.tonestrength", "soft");
+      root.setAttribute("data-tt-tone", /^(neutral|strong)$/.test(toneStrength) ? toneStrength : "soft");
       // The native jQuery-UI dialogs and the SweetAlert confirmations follow the TowerTorch look on every
       // page. Master-gated only, since it is chrome rather than an area of its own.
       root.classList.toggle("tt-popups-on", g("tt.theming", "1") !== "0");

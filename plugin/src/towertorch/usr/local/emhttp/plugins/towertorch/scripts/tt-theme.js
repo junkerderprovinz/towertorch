@@ -981,11 +981,54 @@
     box._hex = hx;
     return box;
   }
+  // Floats `pop` under `anchor`, one panel at a time: a click beside it, a scroll outside it or a
+  // resize closes it, and Escape closes it and gives the focus back to the anchor. Returns the
+  // panel's close(refocus).
+  var cpOpen = null;
+  function floatPop(anchor, pop) {
+    if (cpOpen) cpOpen.close(false);
+    // A jQuery UI dialog hands the focus back to itself when it moves to a node outside it.
+    (anchor.closest(".ui-dialog") || document.body).appendChild(pop);
+    var at = placeAt(anchor.getBoundingClientRect(), pop.offsetWidth, pop.offsetHeight, 6);
+    pop.style.left = at.left + "px"; pop.style.top = at.top + "px";
+    function outside(ev) { if (!pop.contains(ev.target) && !anchor.contains(ev.target)) close(false); }
+    function key(ev) { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } }
+    function scrolled(ev) { if (!pop.contains(ev.target)) close(false); }
+    function resized() { close(false); }
+    function close(refocus) {
+      if (cpOpen !== entry) return;
+      cpOpen = null;
+      document.removeEventListener("pointerdown", outside, true);
+      window.removeEventListener("scroll", scrolled, true);
+      window.removeEventListener("resize", resized);
+      if (pop.parentNode) pop.parentNode.removeChild(pop);
+      anchor.setAttribute("aria-expanded", "false");
+      if (refocus) try { anchor.focus(); } catch (e) {}
+    }
+    var entry = { anchor: anchor, close: close };
+    cpOpen = entry;
+    pop.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", outside, true);
+    window.addEventListener("scroll", scrolled, true);
+    window.addEventListener("resize", resized);
+    anchor.setAttribute("aria-expanded", "true");
+    return close;
+  }
+  // A second press on the anchor of the open panel closes it instead of opening it again.
+  function toggledShut(anchor) {
+    var again = !!cpOpen && cpOpen.anchor === anchor;
+    if (again) cpOpen.close(false);
+    return again;
+  }
+  function pickerPanel(label) {
+    var pop = div("tt-cpop"); pop.setAttribute("role", "dialog"); pop.setAttribute("data-tt-own-keys", "1");
+    if (label) pop.setAttribute("aria-label", label);
+    return pop;
+  }
   // A colour field in someone else's form, a hex text field or an <input type=color>, gets a
   // swatch that opens the picker in a panel under it. The field keeps the value and hears input
   // and change on every pick, so the form still submits it; opts.hash writes the leading #, and an
   // <input type=color> always has one.
-  var cpOpen = null;
   function colorSwatch(inp, opts) {
     opts = opts || {};
     var native = inp.type === "color", hash = native || !!opts.hash;
@@ -1004,38 +1047,10 @@
     }
     function open(e) {
       e.preventDefault(); e.stopPropagation();
-      var again = cpOpen && cpOpen.anchor === sw;
-      if (cpOpen) cpOpen.close(false);
-      if (again) return;
-      var pop = div("tt-cpop"); pop.setAttribute("role", "dialog"); pop.setAttribute("data-tt-own-keys", "1");
-      if (opts.label) pop.setAttribute("aria-label", opts.label);
-      var field = colorPicker(current(), write, { fallback: opts.fallback });
+      if (toggledShut(sw)) return;
+      var pop = pickerPanel(opts.label), field = colorPicker(current(), write, { fallback: opts.fallback });
       pop.appendChild(field);
-      // A jQuery UI dialog hands the focus back to itself when it moves to a node outside it.
-      (sw.closest(".ui-dialog") || document.body).appendChild(pop);
-      var at = placeAt(sw.getBoundingClientRect(), pop.offsetWidth, pop.offsetHeight, 6);
-      pop.style.left = at.left + "px"; pop.style.top = at.top + "px";
-      function outside(ev) { if (!pop.contains(ev.target) && ev.target !== sw) close(false); }
-      function key(ev) { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(true); } }
-      function scrolled(ev) { if (!pop.contains(ev.target)) close(false); }
-      function resized() { close(false); }
-      function close(refocus) {
-        if (cpOpen !== entry) return;
-        cpOpen = null;
-        document.removeEventListener("pointerdown", outside, true);
-        window.removeEventListener("scroll", scrolled, true);
-        window.removeEventListener("resize", resized);
-        if (pop.parentNode) pop.parentNode.removeChild(pop);
-        sw.setAttribute("aria-expanded", "false");
-        if (refocus) try { sw.focus(); } catch (e2) {}
-      }
-      var entry = { anchor: sw, close: close };
-      cpOpen = entry;
-      pop.addEventListener("keydown", key);
-      document.addEventListener("pointerdown", outside, true);
-      window.addEventListener("scroll", scrolled, true);
-      window.addEventListener("resize", resized);
-      sw.setAttribute("aria-expanded", "true");
+      floatPop(sw, pop);
       try { field._hex.focus(); } catch (e3) {}
     }
     sw.addEventListener("click", open);
@@ -1045,6 +1060,22 @@
     inp.addEventListener("input", paint); inp.addEventListener("change", paint);
     paint();
     return sw;
+  }
+  // The picker behind the own swatch of a colour row (GlimStone's AccentChoice and ToneChoice). It
+  // opens on the colour in force and changes nothing until Apply, or Enter in the hex field.
+  function colorPop(anchor, hex, onApply, label) {
+    if (toggledShut(anchor)) return;
+    var draft = normHex(hex) || "#fcc419";
+    var pop = pickerPanel(label), field = colorPicker(draft, function (v) { draft = v; });
+    var act = div("tt-win-act"), go = pressable(document.createElement("span"));
+    go.className = "tt-win-btn tt-win-go";
+    labelled(go, "Confirm", german() ? "Übernehmen" : "Apply");
+    function apply() { close(true); onApply(draft); }
+    go.addEventListener("click", apply);
+    field._hex.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+    act.appendChild(go); pop.appendChild(field); pop.appendChild(act);
+    var close = floatPop(anchor, pop);
+    try { field._hex.focus(); } catch (e) {}
   }
 
   // The per-item mode picker as an anchored popover, for tabs such as Plugins that have no
@@ -1586,7 +1617,7 @@
     lumOf: lumOf, LUM_FLOOR: LUM_FLOOR, liftDark: liftDark, liftLight: liftLight, lightTheme: lightTheme,
     liftSurface: liftSurface, surfacePalette: surfacePalette, isRed: isRed, deleteSlot: deleteSlot, toast: toast, shake: shake, fail: fail, deny: deny,
     pressable: pressable, listKeys: listKeys, numberField: numberField, modal: modal, closeBadge: closeBadge,
-    PRESETS: PRESETS, colorPicker: colorPicker, colorSwatch: colorSwatch, swMark: swMark, swMarkRow: swMarkRow, refind: refind, paintWin: paintWin, ask: ask, glyph: glyph, labelled: labelled, labelTip: labelTip, menu: menu, slosh: slosh,
+    PRESETS: PRESETS, colorPicker: colorPicker, colorSwatch: colorSwatch, colorPop: colorPop, swMark: swMark, swMarkRow: swMarkRow, refind: refind, paintWin: paintWin, ask: ask, glyph: glyph, labelled: labelled, labelTip: labelTip, menu: menu, slosh: slosh,
     edge: edge, placeAt: placeAt,
     icons: {
       MODES: ICON_MODES, SIMPLE_MAX: ICON_SIMPLE_MAX,

@@ -31,6 +31,11 @@ Link="tt-hdr-hook"
     r.setAttribute("data-tt-light", /^(off|edge|glow|stone)$/.test(light) ? light : "edge");
     r.setAttribute("data-tt-glyphs", g("tt.glyphs", "filled") === "line" ? "line" : "filled");
     r.setAttribute("data-tt-layout", g("tt.layout", "cards") === "flat" ? "flat" : "cards");
+    // The ground tone and its strength, so a picked stone does not open on the accent's first.
+    var tone = g("tt.tone", "");
+    if (/^#[0-9a-f]{6}$/i.test(tone)) r.style.setProperty("--tt-tone", tone); else r.style.removeProperty("--tt-tone");
+    var toneStrength = g("tt.tonestrength", "soft");
+    r.setAttribute("data-tt-tone", /^(neutral|strong)$/.test(toneStrength) ? toneStrength : "soft");
     r.classList.toggle("tt-badge-glass", g("tt.badgeglass", "0") === "1" && theming);
     r.classList.toggle("tt-popups-on", theming);
     // The rules a sheet applies to every page's content wait for the page's own area as well.

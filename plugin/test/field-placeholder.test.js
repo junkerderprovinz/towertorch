@@ -22,7 +22,7 @@ const at = (map, name) => resolve('var(' + name + ')', map);
 console.log('\nThe token');
 ok('it is the sub step on both ramps', at(dark, '--tt-field-placeholder') === at(dark, '--tt-text-chip') && at(light, '--tt-field-placeholder') === at(light, '--tt-text-chip'));
 ok('TowerTorch\'s dark windows keep the dark value on a light page', win === 'var(--tt-dark-text-chip)', win);
-ok('more contrast moves the sub step toward the text', /@media \(prefers-contrast: more\) \{[^@]*html \{[^}]*--tt-dark-text-chip: oklch\(from var\(--tt-accent\) 0\.88 [^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{[^}]*--tt-text-chip: oklch\(from var\(--tt-accent\) 0\.32 /.test(tokens));
+ok('more contrast moves the sub step toward the text', /@media \(prefers-contrast: more\) \{[^@]*html \{[^}]*--tt-dark-text-chip: oklch\(from var\(--tt-tone\) 0\.88 [^}]*\}\s*html\.Theme--white,\s*html\.Theme--azure \{[^}]*--tt-text-chip: oklch\(from var\(--tt-tone\) 0\.32 /.test(tokens));
 // Every wash a field rests, hovers or focuses on, laid over every ground a field stands on.
 for (const [ramp, map, grounds] of [['dark', dark, ['--tt-surface-1', '--tt-surface-2', '--tt-surface-window', '--tt-surface-base']], ['light', light, ['--tt-surface-1', '--tt-surface-2', '--tt-surface-base']]]) {
   const ink = at(map, '--tt-field-placeholder'), low = [];
@@ -46,12 +46,12 @@ const login = read('styles/login.css');
 {
   // The login page does not load Tokens.css, so it writes the placeholder's step out: the chip ink
   // of the dark ramp and of the light one.
-  const step = (l, share, cap) => 'oklch(from var(--tt-accent) ' + l + ' min(calc(c * ' + share + '), ' + cap + ') h)';
+  const step = (l, share, cap) => 'oklch(from var(--tt-tone) ' + l + ' calc(min(calc(c * ' + share + '), ' + cap + ') * var(--tt-tone-strength)) h)';
   const dark = (/html \{[^}]*--tt-field-placeholder: ([^;]+);/.exec(login) || [])[1], light = (/html\.Theme--azure \{[^}]*--tt-field-placeholder: ([^;]+);/.exec(login) || [])[1];
   ok('the login page carries the same two steps', dark === step(0.8, 0.05, 0.009) && light === step(0.43, 0.07, 0.011), dark + ' / ' + light);
   const { contrast } = require('./colour');
   const fill = (/html\.Theme--azure \{[^}]*--tt-field: ([^;]+);/.exec(login) || [])[1], card = (/html\.Theme--azure \{[^}]*--tt-card: ([^;]+);/.exec(login) || [])[1];
-  const r = (v) => v.replace(/var\(--tt-accent\)/g, '#FCC419');
+  const r = (v) => v.replace(/var\(--tt-tone\)/g, '#FCC419').replace(/var\(--tt-tone-strength\)/g, '1');
   const lr = fill && card && light ? contrast(r(light), r(fill), r(card)) : 0;
   ok('login, light: 4.5:1 on the field wash over the card', lr >= 4.5, lr.toFixed(2));
 }

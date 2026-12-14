@@ -90,10 +90,9 @@ console.log('\nPart 2: one helper marks the selected swatch everywhere');
     .filter(o => !/function swMark|classList\.toggle\("tt-set-sw-on", !!on\)/.test(o.l));
   ok('every "tt-set-sw-on" write goes through swMark', strays.length === 0,
     strays.map(o => 'L' + o.n + ': ' + o.l.trim().slice(0, 90)).join(' | '));
-  // Sweeping every swatch on the page against the global accent would un-mark each
-  // area card's own pick, so syncSwOn is scoped to the global row.
-  ok('syncSwOn touches the global accent row alone', /function syncSwOn\(\)[^\n]*tt-set-swrow-global/.test(src));
-  ok('the global accent row is the one carrying that class', /colourField\(accent, [^\n]*\{ rowClass: "tt-set-swrow-global" \}\)/.test(src));
+  // The colour rows mark their own swatches, so no sweep over the page can un-mark an area
+  // card's own pick.
+  ok('no sweep marks swatches against the global accent', !/syncSwOn|tt-set-swrow-global/.test(src));
 }
 
 console.log('\nPart 3: the footer toggle is global and lives in the Theming card');

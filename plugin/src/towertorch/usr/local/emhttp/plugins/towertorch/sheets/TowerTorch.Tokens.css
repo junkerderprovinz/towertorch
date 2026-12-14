@@ -15,17 +15,24 @@
  */
 
 html {
-  /* GlimStone's stone: OKLCH lightness steps tinted toward the accent's hue by a share of its
-     chroma that stops at 0.011 on the dark ramp and 0.006 on the light one, so a saturated accent
-     warms or cools the ground without colouring it and a grey one leaves it grey. Shades, never a
+  /* GlimStone's ground tone (rule 56): the hue the stone leans toward, the accent until tt.tone
+     names a colour of its own, which header.js and the first-paint script set inline. Declared on
+     <html> alone, so an area's own accent further down leaves the stone as it is. data-tt-tone
+     picks the strength: neutral leaves the stone grey, strong triples the lean. */
+  --tt-tone: var(--tt-accent);
+  --tt-tone-strength: 1;
+  /* GlimStone's stone: OKLCH lightness steps tinted toward the tone's hue by a share of its
+     chroma that stops at 0.011 on the dark ramp and 0.006 on the light one, so a saturated tone
+     warms or cools the ground without colouring it and a grey one leaves it grey. The strength
+     moves chroma and never lightness, so every text step keeps its contrast. Shades, never a
      border line. The dark ramp is named once as --tt-dark-*, since the windows read it on every
      theme and OLED moves it down. */
-  --tt-dark-base:   oklch(from var(--tt-accent) 0.175 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-1:      oklch(from var(--tt-accent) 0.235 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-2:      oklch(from var(--tt-accent) 0.29 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-3:      oklch(from var(--tt-accent) 0.36 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-window: oklch(from var(--tt-accent) 0.275 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-line:   oklch(from var(--tt-accent) 0.3 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-base:   oklch(from var(--tt-tone) 0.175 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-1:      oklch(from var(--tt-tone) 0.235 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-2:      oklch(from var(--tt-tone) 0.29 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-3:      oklch(from var(--tt-tone) 0.36 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-window: oklch(from var(--tt-tone) 0.275 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-line:   oklch(from var(--tt-tone) 0.3 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-surface-base:   var(--tt-dark-base);     /* the page's ground */
   --tt-surface-1:      var(--tt-dark-1);        /* a card */
   --tt-surface-2:      var(--tt-dark-2);        /* a well or a sub-card on a card */
@@ -76,6 +83,8 @@ html {
   --tt-load-play:  running;  /* the motion switch; tt.anim=off and prefers-reduced-motion set it to paused */
   --tt-load-z:     9998;   /* the backdrop layer: under div.spinner.fixed (99999) and under .sweet-overlay */
 }
+html[data-tt-tone="neutral"] { --tt-tone-strength: 0; }
+html[data-tt-tone="strong"] { --tt-tone-strength: 3; }
 /* Every backdrop-filter in this sheet is a full-viewport blur, the heaviest paint TowerTorch does, and every
    one of them reads this token, so a single override disarms them all for a user who asked the
    system for less transparency. */
@@ -306,9 +315,9 @@ html {
 
   /* GlimStone's text ramp on the stone: the text, the sub step for a chip's words, a field's label
      and its placeholder, and the muted step, still legible at 12px. */
-  --tt-dark-text:      oklch(from var(--tt-accent) 0.95 min(calc(c * 0.03), 0.005) h);
-  --tt-dark-text-chip: oklch(from var(--tt-accent) 0.8 min(calc(c * 0.05), 0.009) h);
-  --tt-dark-text-dim:  oklch(from var(--tt-accent) 0.67 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-text:      oklch(from var(--tt-tone) 0.95 calc(min(calc(c * 0.03), 0.005) * var(--tt-tone-strength)) h);
+  --tt-dark-text-chip: oklch(from var(--tt-tone) 0.8 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
+  --tt-dark-text-dim:  oklch(from var(--tt-tone) 0.67 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-text:       var(--tt-dark-text);
   --tt-text-chip:  var(--tt-dark-text-chip);
   --tt-text-dim:   var(--tt-dark-text-dim);
@@ -452,8 +461,8 @@ html {
   /* component roles, so a new component reads one name and adapts with the theme. A switch that is
      off holds 3:1 against the card and against its knob, and the knob is stone on the dark ramp,
      where a white one would glare. */
-  --tt-dark-track-off:   oklch(from var(--tt-accent) 0.54 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-knob:        oklch(from var(--tt-accent) 0.2 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-track-off:   oklch(from var(--tt-tone) 0.54 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-knob:        oklch(from var(--tt-tone) 0.2 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-toggle-track-off: var(--tt-dark-track-off);
   --tt-toggle-track-on:  var(--tt-accent);
   --tt-toggle-knob:      var(--tt-dark-knob);
@@ -496,28 +505,28 @@ html {
    darkens. */
 html.Theme--white,
 html.Theme--azure {
-  --tt-surface-1:      oklch(from var(--tt-accent) 0.997 min(calc(c * 0.01), 0.002) h);
-  --tt-surface-2:      oklch(from var(--tt-accent) 0.955 min(calc(c * 0.03), 0.005) h);
-  --tt-surface-3:      oklch(from var(--tt-accent) 0.905 min(calc(c * 0.035), 0.006) h);
-  --tt-surface-base:   oklch(from var(--tt-accent) 0.975 min(calc(c * 0.03), 0.005) h);
+  --tt-surface-1:      oklch(from var(--tt-tone) 0.997 calc(min(calc(c * 0.01), 0.002) * var(--tt-tone-strength)) h);
+  --tt-surface-2:      oklch(from var(--tt-tone) 0.955 calc(min(calc(c * 0.03), 0.005) * var(--tt-tone-strength)) h);
+  --tt-surface-3:      oklch(from var(--tt-tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tt-tone-strength)) h);
+  --tt-surface-base:   oklch(from var(--tt-tone) 0.975 calc(min(calc(c * 0.03), 0.005) * var(--tt-tone-strength)) h);
   --tt-surface-4:      var(--tt-surface-2);
   --tt-surface-window: #ffffff;
   /* one step under the window, as on the dark side */
   --tt-surface-card:   var(--tt-surface-2);
   --tt-surface-deep:   var(--tt-surface-2);
-  --tt-text:       oklch(from var(--tt-accent) 0.2 min(calc(c * 0.05), 0.009) h);
-  --tt-text-dim:   oklch(from var(--tt-accent) 0.52 min(calc(c * 0.07), 0.011) h);
+  --tt-text:       oklch(from var(--tt-tone) 0.2 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
+  --tt-text-dim:   oklch(from var(--tt-tone) 0.52 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-text-dim2:  var(--tt-text-dim);
-  --tt-text-chip:  oklch(from var(--tt-accent) 0.43 min(calc(c * 0.07), 0.011) h);
+  --tt-text-chip:  oklch(from var(--tt-tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-text-hint:  var(--tt-text-chip);
   --tt-field-placeholder: var(--tt-text-chip);
   /* Unraid's own ink for its header bar, which is dark on white and light on azure */
   --tt-header-ink: var(--header-text-color, #cfcfcf);
   /* 3:1 against a card and against the knob, so a switch that is off still reads as one */
-  --tt-toggle-track-off: oklch(from var(--tt-accent) 0.64 min(calc(c * 0.05), 0.009) h);
+  --tt-toggle-track-off: oklch(from var(--tt-tone) 0.64 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
   --tt-toggle-knob:      #ffffff;
   --tt-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, .3);
-  --tt-line-solid:  oklch(from var(--tt-accent) 0.905 min(calc(c * 0.035), 0.006) h);
+  --tt-line-solid:  oklch(from var(--tt-tone) 0.905 calc(min(calc(c * 0.035), 0.006) * var(--tt-tone-strength)) h);
   --tt-badge-neutral: var(--tt-surface-3);
   --tt-field-rest:  rgba(0, 0, 0, .05);
   --tt-field-hover: rgba(0, 0, 0, .07);
@@ -610,16 +619,16 @@ html.tt-state-mono.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-p
 @media (prefers-contrast: more) {
   html {
     --tt-focus-ring-width: 3px; --tt-ink-min: 0.84;
-    --tt-dark-text-chip: oklch(from var(--tt-accent) 0.88 min(calc(c * 0.05), 0.009) h);
-    --tt-dark-text-dim:  oklch(from var(--tt-accent) 0.8 min(calc(c * 0.05), 0.009) h);
-    --tt-dark-line:      oklch(from var(--tt-accent) 0.64 min(calc(c * 0.07), 0.011) h);
+    --tt-dark-text-chip: oklch(from var(--tt-tone) 0.88 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
+    --tt-dark-text-dim:  oklch(from var(--tt-tone) 0.8 calc(min(calc(c * 0.05), 0.009) * var(--tt-tone-strength)) h);
+    --tt-dark-line:      oklch(from var(--tt-tone) 0.64 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   }
   html.Theme--white,
   html.Theme--azure {
     --tt-ink-max: 0.40;
-    --tt-text-chip: oklch(from var(--tt-accent) 0.32 min(calc(c * 0.07), 0.011) h);
-    --tt-text-dim:  oklch(from var(--tt-accent) 0.43 min(calc(c * 0.07), 0.011) h);
-    --tt-line-solid: oklch(from var(--tt-accent) 0.54 min(calc(c * 0.07), 0.011) h);
+    --tt-text-chip: oklch(from var(--tt-tone) 0.32 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+    --tt-text-dim:  oklch(from var(--tt-tone) 0.43 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+    --tt-line-solid: oklch(from var(--tt-tone) 0.54 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   }
   .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
   html.tt-popups-on #alternateView .alternateViewContent,
@@ -636,11 +645,11 @@ html.tt-state-mono.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-p
    shadow would frame every card. ShipLog reads the same attribute for its windows. */
 html[data-oled]:is(.Theme--black, .Theme--gray) {
   --tt-dark-base:   #000000;
-  --tt-dark-1:      oklch(from var(--tt-accent) 0.22 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-2:      oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-3:      oklch(from var(--tt-accent) 0.335 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-window: oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
-  --tt-dark-line:   oklch(from var(--tt-accent) 0.28 min(calc(c * 0.07), 0.011) h);
+  --tt-dark-1:      oklch(from var(--tt-tone) 0.22 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-2:      oklch(from var(--tt-tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-3:      oklch(from var(--tt-tone) 0.335 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-window: oklch(from var(--tt-tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
+  --tt-dark-line:   oklch(from var(--tt-tone) 0.28 calc(min(calc(c * 0.07), 0.011) * var(--tt-tone-strength)) h);
   --tt-hover-dark:  oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.315 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
   --tt-hover-raised-dark: oklab(from var(--tt-rbaccent, var(--tt-accent)) 0.405 calc(a * var(--tt-hover-chroma)) calc(b * var(--tt-hover-chroma)));
 }
@@ -876,7 +885,7 @@ html input.tt-num-input[type="number"]::-webkit-inner-spin-button { -webkit-appe
   padding: 12px; background: var(--tt-surface-window); color: var(--tt-text); border-radius: var(--tt-radius-card);
   box-shadow: var(--tt-elev-2); text-align: start;
 }
-.tt-cpop .tt-set-pickrow { display: flex; flex-direction: column; gap: 8px; }
+.tt-cpop .tt-set-pickrow { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .tt-cpop .tt-set-swatches { gap: 6px; margin: 0; }
 html .tt-cpop .tt-set-hexin {
   flex: 1 1 0; width: auto !important; min-width: 0; max-width: none !important; height: 30px !important; margin: 0 !important;
