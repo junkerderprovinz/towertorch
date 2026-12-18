@@ -179,6 +179,8 @@ console.log('\nThe strength is stored and stamped');
   store['tt.tonestrength'] = 'loud'; r.stampTone();
   ok('an unknown strength stamps soft', doc.documentElement.attrs['data-tt-tone'] === 'soft');
   ok('the row offers neutral, soft and strong with GlimStone\'s glyphs, stored in tt.tonestrength', /segRow\(HUE_TEXT\.strength, \[\["neutral", HUE_TEXT\.neutral, "IconToneNeutral"\], \["soft", HUE_TEXT\.soft, "IconToneSoft"\], \["strong", HUE_TEXT\.strong, "IconToneStrong"\]\], toneStrength\(get\("tt\.tonestrength", "soft"\)\), function \(v\) \{ set\("tt\.tonestrength", v\); stampTone\(\); \}/.test(settings));
+  ok('the strength stands in the first card under the design, since it sets how far that design leans', /themingCard\.appendChild\(lightRow\(\)\);\n(?:\s*\/\/[^\n]*\n)*\s*themingCard\.appendChild\(segRow\(HUE_TEXT\.strength,/.test(settings));
+  ok('the tone\'s colours stay under the accent and the strength leaves that card', /c1\.appendChild\(inlineRow\(HUE_TEXT\.tone,/.test(settings) && !/c1\.appendChild\(segRow\(HUE_TEXT\.strength/.test(settings));
   ok('the three glyphs are on the page, filled and line', ['IconToneNeutral', 'IconToneSoft', 'IconToneStrong'].every((g) => new RegExp(g + ': \\["0 0 14 14", \'<path[^\\n]*\', \'<rect').test(settings)));
 }
 

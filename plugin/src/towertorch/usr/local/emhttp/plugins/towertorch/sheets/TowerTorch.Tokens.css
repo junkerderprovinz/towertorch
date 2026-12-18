@@ -479,11 +479,11 @@ html {
      light engine (data-tt-light, below) decides the top edge every raised surface catches. The dark
      values are named once as --tt-dark-*, for the windows that stay dark on every theme. */
   --tt-dark-light-edge:   inset 0 1px 0 0 rgb(255 255 255 / .1);
-  --tt-dark-elev-1:       var(--tt-dark-light-edge), 0 0 0 1px rgb(0 0 0 / .35), 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px -8px rgb(0 0 0 / .7);
+  --tt-dark-elev-1:       var(--tt-dark-light-edge), 0 1px 2px rgb(0 0 0 / .4), 0 6px 20px -8px rgb(0 0 0 / .7);
   --tt-dark-elev-2:       0 4px 8px -2px rgb(0 0 0 / .45), 0 16px 32px -12px rgb(0 0 0 / .75), var(--tt-dark-elev-1);
   --tt-dark-elev-3:       0 8px 16px -4px rgb(0 0 0 / .5), 0 32px 64px -16px rgb(0 0 0 / .85), var(--tt-dark-elev-1);
   --tt-dark-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .3);
-  --tt-dark-elev-tile:    inset 0 1px 0 0 rgb(255 255 255 / .06), 0 0 0 1px rgb(0 0 0 / .25);
+  --tt-dark-elev-tile:    inset 0 1px 0 0 rgb(255 255 255 / .06);
   --tt-light-edge:   var(--tt-dark-light-edge);
   --tt-elev-flat: none;
   --tt-elev-1: var(--tt-dark-elev-1);   /* resting card */
@@ -551,14 +551,14 @@ html.Theme--azure {
   --tt-wash-hover-mix: 24%;
   /* a lighter dim; the blur radius has nothing to do with the theme and stays shared */
   --tt-backdrop-dim: rgba(0, 0, 0, .42);
-  /* lighter and tighter shadows, and a faint contact line that keeps a white card off a white
-     page, so a raised surface still reads as raised without smudging on a bright page */
+  /* lighter and tighter shadows, so a raised surface still reads as raised without smudging on
+     a bright page. No line runs round a card, it stands on its fill and its shadow. */
   --tt-light-edge: inset 0 1px 0 0 rgb(255 255 255 / .9);
-  --tt-elev-1: var(--tt-light-edge), 0 0 0 1px rgb(0 0 0 / .045), 0 1px 2px rgb(0 0 0 / .05), 0 6px 20px -8px rgb(0 0 0 / .12);
+  --tt-elev-1: var(--tt-light-edge), 0 1px 2px rgb(0 0 0 / .05), 0 6px 20px -8px rgb(0 0 0 / .12);
   --tt-elev-2: 0 4px 8px -2px rgb(0 0 0 / .08), 0 16px 32px -12px rgb(0 0 0 / .18), var(--tt-elev-1);
   --tt-elev-3: 0 8px 16px -4px rgb(0 0 0 / .1), 0 32px 64px -16px rgb(0 0 0 / .28), var(--tt-elev-1);
   --tt-elev-control: inset 0 1px 0 0 rgb(255 255 255 / .7), 0 1px 2px rgb(0 0 0 / .08);
-  --tt-elev-tile:    inset 0 1px 0 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(0, 0, 0, .05);
+  --tt-elev-tile:    inset 0 1px 0 0 rgba(255, 255, 255, .7);
 }
 /* TowerTorch's own windows, the .tt-pop editors, the .tt-win windows, the .tt-menu gear menu,
    a row's .tt-rowmenu, the Docker list's .tt-bulkbar, the settings search's empty state, the
@@ -667,7 +667,7 @@ html[data-tt-light="off"] {
   --tt-dark-elev-2:       0 10px 22px -8px rgba(0, 0, 0, .45), var(--tt-dark-elev-1);
   --tt-dark-elev-3:       0 24px 48px -12px rgba(0, 0, 0, .5), var(--tt-dark-elev-1);
   --tt-dark-elev-control: 0 0 0 0 transparent;
-  --tt-dark-elev-tile:    0 0 0 1px rgba(0, 0, 0, .25);
+  --tt-dark-elev-tile:    0 0 0 0 transparent;
 }
 html[data-tt-light="off"]:is(.Theme--white, .Theme--azure) {
   --tt-light-edge:   inset 0 0 0 0 transparent;
@@ -675,7 +675,7 @@ html[data-tt-light="off"]:is(.Theme--white, .Theme--azure) {
   --tt-elev-2:       0 10px 22px -8px rgba(0, 0, 0, .45), var(--tt-elev-1);
   --tt-elev-3:       0 24px 48px -12px rgba(0, 0, 0, .5), var(--tt-elev-1);
   --tt-elev-control: 0 0 0 0 transparent;
-  --tt-elev-tile:    0 0 0 1px rgba(0, 0, 0, .05);
+  --tt-elev-tile:    0 0 0 0 transparent;
 }
 html:is([data-tt-light="glow"], [data-tt-light="stone"]) {
   --tt-dark-light-edge:   inset 0 1px 0 0 rgb(255 255 255 / .16), inset 0 18px 28px -22px rgb(255 255 255 / .08);

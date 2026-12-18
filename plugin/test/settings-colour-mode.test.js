@@ -52,7 +52,7 @@ console.log('\nPicking a mode writes both keys');
 console.log('\nOnly the chosen mode shows its controls');
 {
   ok('the accent row only in accent mode', /if \(mode === "accent"\) c1\.appendChild\(inlineRow\(T\("Akzentfarbe", "Accent colour"\), [^\n]*, accentRow\)\)/.test(settings));
-  ok('the ground tone and its strength in every mode', /\n    c1\.appendChild\(inlineRow\(HUE_TEXT\.tone, HUE_TEXT\.toneHint, toneRow\)\)/.test(settings) && /\n    c1\.appendChild\(segRow\(HUE_TEXT\.strength, /.test(settings));
+  ok('the ground tone in every mode, its strength in the first card', /\n    c1\.appendChild\(inlineRow\(HUE_TEXT\.tone, HUE_TEXT\.toneHint, toneRow\)\)/.test(settings) && /\n    themingCard\.appendChild\(segRow\(HUE_TEXT\.strength, /.test(settings));
   ok('rotation and palette only in rainbow mode', /if \(mode === "rainbow"\) \{ c1\.appendChild\(rrot\); c1\.appendChild\(fieldRow\(T\("Palette", "Palette"\), [^\n]*, rbCol\)\); \}/.test(settings));
   ok('the country only in flag mode', /if \(mode === "flag"\) c1\.appendChild\(fr\);/.test(settings) && /if \(f1 && mode === "flag"\) \{/.test(settings));
   ok('no rainbow or flag switch is left', !/T\("Regenbogen-Modus", "Rainbow mode"\)|T\("Flaggen-Modus", "Flag mode"\)/.test(settings));
