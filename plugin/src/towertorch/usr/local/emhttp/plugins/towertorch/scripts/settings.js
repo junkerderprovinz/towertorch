@@ -2077,7 +2077,7 @@
     // GlimStone's light, glyph and layout axes. header.js stamps them on every page before the
     // first paint; this page stamps them again on change so the choice shows at once.
     themingCard.appendChild(lightRow());
-    // The ground tone's strength sets how far the design above leans (GlimStone rule 56).
+    // The ground tone's strength sets how far the look this card sets leans (GlimStone rule 56).
     themingCard.appendChild(segRow(HUE_TEXT.strength, [["neutral", HUE_TEXT.neutral, "IconToneNeutral"], ["soft", HUE_TEXT.soft, "IconToneSoft"], ["strong", HUE_TEXT.strong, "IconToneStrong"]], toneStrength(get("tt.tonestrength", "soft")), function (v) { set("tt.tonestrength", v); stampTone(); }, HUE_TEXT.strengthHint)).classList.add("tt-set-tonestrength");
     themingCard.appendChild(segRow(T("Symbole", "Glyphs"), [["filled", T("Gefüllt", "Filled"), "IconGlyphsFilled"], ["line", T("Linie", "Line"), "IconGlyphsLine"]], glyphStyle(get("tt.glyphs", "filled")), function (v) { set("tt.glyphs", v); document.documentElement.setAttribute("data-tt-glyphs", v); },
       T("Gefüllt: volle Symbole. Linie: gezeichnete Umrisse. Marken behalten ihre Form.", "Filled: solid glyphs. Line: drawn outlines. Brand marks keep their shape.")));
@@ -2091,7 +2091,7 @@
     resetOrderRow.appendChild(labelled(actionBtn("", "tt-btn", function () { del("tt.setorder"); buildNav(); var t9 = tabRow.querySelector(".tt-set-tab-on"); if (t9) t9.focus({ preventScroll: true }); }), "Refresh", T("Reihenfolge der Kacheln zurücksetzen", "Reset tile order")));
     resetOrderRow.hidden = !setNavReordered(SECS.map(function (sc) { return sc.id; }), storedSetOrder());
     // The ground tone's colours under the accent and the colour mode's own rows, in every colour
-    // mode, since the stone follows the accent in all of them. Its strength stands under the design.
+    // mode, since the stone follows the accent in all of them. Its strength stands in the first card.
     var toneRow = hueChoice(HUE_TEXT.tone, [["", HUE_TEXT.follow]].concat(presetChoices()), normHex(get("tt.tone", "")), function () { return normHex(get("tt.tone", "")) || accent; }, function (v) { set("tt.tone", v); stampTone(); });
     c1.appendChild(inlineRow(HUE_TEXT.tone, HUE_TEXT.toneHint, toneRow)).classList.add("tt-set-tone");
     // The reactive toggle covers every colour mode: everything rests grey, colours on hover, and
