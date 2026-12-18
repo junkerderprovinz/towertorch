@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.6.7">
+  <!ENTITY version   "1.6.8">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,20 @@
 </ICON>
 
 <CHANGES>
+### 1.6.8
+TowerTorch shows its own hover texts with theming switched off, and its cards stand without a line round them.
+
+🎨 **Design**
+- **No line round a card.** Cards, panels and tiles stand on their fill and their shadow, in every colour mode.
+- **The ground tone's strength moves up.** Neutral, soft and strong sit in the first card of the General tab, under Light, because they set how far the look of that card leans. The ground tone's colours stay under the accent.
+
+⚡ **Improved**
+- **Built on GlimStone 5.2.2.**
+- **Fresh building blocks.** ParleyPort 1.5.4.
+
+🐛 **Fixed**
+- **Hover texts with theming off.** With TowerTorch's theming switched off, its own badges, buttons and (i) icons on the Docker tab and in the start plan showed nothing on hover or click. They show their texts again, and Unraid's own tooltips stay as they are. Thanks @Revan335 ([#138](https://github.com/junkerderprovinz/towertorch/issues/138)).
+
 ### 1.6.7
 TowerTorch draws its drives, the share folder and every empty card in GlimStone's house style, and a container gets the icon of its own app.
 
