@@ -569,9 +569,13 @@ html .tt-b.tt-plan.tt-plan-failed:hover  { background: var(--tt-err-wash-hover) 
 .tt-badge-dead       { background: var(--tt-err-wash); color: var(--tt-err-ink); }
 .tt-badge-unknown    { background: var(--tt-neutral-wash); color: var(--tt-neutral-ink); }
 .tt-badge-alert      { background: var(--tt-err-wash); color: var(--tt-err-ink); }
-/* optimistic in-transition state (shown the moment stop/restart is clicked, until reload) */
-.tt-badge-transient  { background: var(--tt-warn-wash); color: var(--tt-warn-ink); animation: tt-badge-pulse 1s ease-in-out infinite; }
-@keyframes tt-badge-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* optimistic in-transition state (shown the moment stop/restart is clicked, until reload). It sends
+   a ring outward rather than dimming, since its words would fall under a label's contrast mid-dim. */
+.tt-badge-transient  { background: var(--tt-warn-wash); color: var(--tt-warn-ink); animation: tt-badge-live 1.2s ease-out infinite; }
+@keyframes tt-badge-live {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--tt-warn) 55%, transparent); }
+  70%, to { box-shadow: 0 0 0 6px transparent; }
+}
 /* A state dot is a mark rather than a control, so it keeps the solid state colour. */
 .tt-enh .tt-ct-dotrow > .tt-badge-running, .tt-tile-dot.tt-badge-running { background: var(--tt-ok); }
 .tt-enh .tt-ct-dotrow > :is(.tt-badge-exited, .tt-badge-created, .tt-badge-unknown), .tt-tile-dot:is(.tt-badge-exited, .tt-badge-created, .tt-badge-unknown) { background: var(--tt-badge-neutral); }

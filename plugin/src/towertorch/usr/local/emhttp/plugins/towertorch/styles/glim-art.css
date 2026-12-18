@@ -50,10 +50,12 @@ html {
    brightest marks, and the settled green. The stone takes a share of the text
    colour, so a body stands clear of the card it sits on in every mode, and on
    a light ramp its shade leans toward the text, since a shade toward the white
-   ground would turn lighter than the lit half. On OLED black the shade keeps
-   more of the stone, so the body does not drop into the ground. Shades are their colour mixed toward
-   black, the stone's toward the ground, since black on a light ramp turns a
-   stripe into a heavy band. */
+   ground would turn lighter than the lit half. On the dark ramp the shade keeps
+   three quarters of the stone, or it lands on a window's surface and half the
+   picture vanishes there, and on OLED a little less, since the black ground
+   already sets it apart. Shades are their colour mixed toward black, the
+   stone's toward the ground, since black on a light ramp turns a stripe into a
+   heavy band. */
 .glim-art {
   --art-accent: #f5bd1f;
   --art-deep: var(--background-color, #1c1b1b);
@@ -75,13 +77,17 @@ html.tt-popups-on .glim-art {
   --art-cut: var(--tt-text, #f4f4f4);
   --art-ok: var(--tt-ok, #78d694);
 }
+/* On the light ramp the accent parts take the accent as it is, and their shade darkens toward the
+   accent's ink, since a shade toward black turns the gold olive. */
 html.tt-popups-on:is(.Theme--white, .Theme--azure) .glim-art {
   --art-stone: color-mix(in oklab, var(--tt-surface-3, #e0e0e0), var(--tt-text, #161616) 22%);
+  --art-accent: var(--tt-accent, #FCC419);
+  --art-accent-shade: color-mix(in oklab, var(--tt-accent, #FCC419), oklab(from var(--tt-accent-ink, #8a6a00) calc(l * 0.8) a b));
 }
 .glim-art {
   --art-on-ok: var(--art-cut);
   --art-accent-shade: color-mix(in oklab, var(--art-accent) 76%, black);
-  --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 75%, var(--art-deep));
   --art-ok-shade: color-mix(in oklab, var(--art-ok) 78%, black);
 }
 html[data-oled]:not(.Theme--white, .Theme--azure) .glim-art {

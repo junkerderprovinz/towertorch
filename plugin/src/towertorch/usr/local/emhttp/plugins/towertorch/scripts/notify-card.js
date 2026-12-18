@@ -3,7 +3,7 @@
  * its mark lit on a tile, its name, where it sends and what, then its switch,
  * Test, Edit and Remove, as GlimStone's NotifyCard lines them up. A channel
  * is added in a picker window, as GlimStone's PickerWindow draws one: the
- * services as tiles with their marks under a search, and once one is picked
+ * services as tiles with their marks, and once one is picked
  * its fields in the same window. Edit opens those fields for a channel that
  * is there.
  * The channels keep to the kit's notify format, so the same file serves every plugin
@@ -36,7 +36,6 @@
     remove: "<svg viewBox=\"0 0 14 14\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><g> <path fill-rule=\"evenodd\" d=\"M5.76256 2.01256C6.09075 1.68437 6.53587 1.5 7 1.5c0.46413 0 0.90925 0.18437 1.23744 0.51256 0.20736 0.20737 0.35731 0.46141 0.43961 0.73744h-3.3541c0.0823 -0.27603 0.23225 -0.53007 0.43961 -0.73744ZM3.78868 2.75c0.10537 -0.67679 0.42285 -1.30773 0.91322 -1.798097C5.3114 0.34241 6.13805 0 7 0c0.86195 0 1.6886 0.34241 2.2981 0.951903 0.49037 0.490367 0.8079 1.121307 0.9132 1.798097H13c0.4142 0 0.75 0.33579 0.75 0.75 0 0.41422 -0.3358 0.75 -0.75 0.75h-1v8.25c0 0.3978 -0.158 0.7794 -0.4393 1.0607S10.8978 14 10.5 14h-7c-0.39783 0 -0.77936 -0.158 -1.06066 -0.4393C2.15804 13.2794 2 12.8978 2 12.5V4.25H1c-0.414214 0 -0.75 -0.33578 -0.75 -0.75 0 -0.41421 0.335786 -0.75 0.75 -0.75h2.78868ZM5 5.87646c0.34518 0 0.625 0.27983 0.625 0.625V10.503c0 0.3451 -0.27982 0.625 -0.625 0.625s-0.625 -0.2799 -0.625 -0.625V6.50146c0 -0.34517 0.27982 -0.625 0.625 -0.625Zm4.625 0.625c0 -0.34517 -0.27982 -0.625 -0.625 -0.625s-0.625 0.27983 -0.625 0.625V10.503c0 0.3451 0.27982 0.625 0.625 0.625s0.625 -0.2799 0.625 -0.625V6.50146Z\" clip-rule=\"evenodd\" stroke-width=\"1\"></path> </g></svg>",
     close: "<svg viewBox=\"0 0 14 14\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill-rule=\"evenodd\" d=\"M11.957 13.716 L12.056 13.789 L12.272 13.905 L12.506 13.976 L12.75 14 L12.994 13.976 L13.228 13.905 L13.444 13.789 L13.543 13.716 L13.716 13.543 L13.789 13.444 L13.905 13.228 L13.976 12.994 L14 12.75 L13.976 12.506 L13.905 12.272 L13.852 12.161 L13.789 12.056 L13.634 11.866 L8.768 7 L13.716 2.043 L13.789 1.944 L13.905 1.728 L13.976 1.494 L14 1.25 L13.976 1.006 L13.905 0.772 L13.789 0.556 L13.716 0.457 L13.543 0.284 L13.339 0.148 L13.113 0.054 L12.873 0.006 L12.627 0.006 L12.387 0.054 L12.272 0.095 L12.056 0.211 L11.866 0.366 L7 5.232 L2.043 0.284 L1.839 0.148 L1.613 0.054 L1.494 0.024 L1.25 0 L1.127 0.006 L0.887 0.054 L0.661 0.148 L0.457 0.284 L0.284 0.457 L0.211 0.556 L0.095 0.772 L0.024 1.006 L0 1.25 L0.024 1.494 L0.095 1.728 L0.211 1.944 L0.366 2.134 L5.232 7 L0.284 11.957 L0.211 12.056 L0.095 12.272 L0.024 12.506 L0 12.75 L0.024 12.994 L0.095 13.228 L0.211 13.444 L0.284 13.543 L0.457 13.716 L0.661 13.852 L0.772 13.905 L1.006 13.976 L1.25 14 L1.494 13.976 L1.728 13.905 L1.944 13.789 L2.134 13.634 L7 8.768Z\" /></svg>",
     back: "<svg viewBox=\"4.25 3.6 12.8 12.8\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6.6 10 13 3.6l1.7 1.7L10 10l4.7 4.7-1.7 1.7L6.6 10Z\" /></svg>",
-    search: "<svg viewBox=\"-0.001 0 13.988 13.988\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill-rule=\"evenodd\" d=\"M2 6a4 4 0 1 1 8 0 4 4 0 0 1 -8 0Zm4 -6a6 6 0 1 0 3.476 10.89l2.817 2.817a1 1 0 0 0 1.414 -1.414l-2.816 -2.816A6 6 0 0 0 6 0Z\" clip-rule=\"evenodd\"/></svg>",
     edit: "<svg viewBox=\"-0.002 -0.001 14.001 14.001\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M10.715 -0.000976562c-0.1998 0 -0.3976 0.039922962 -0.5818 0.117424562 -0.18301 0.07702 -0.34892 0.18961 -0.48808 0.331228L1.40732 8.64549c-0.06116 0.06086 -0.10553 0.13651 -0.12879 0.21959L0.0185299 13.3651c-0.0487051 0.1739 0.0001992 0.3606 0.1279281 0.4884 0.12773 0.1277 0.314422 0.1766 0.488369 0.1279l4.500003 -1.26c0.08308 -0.0233 0.15873 -0.0677 0.21959 -0.1288l8.19768 -8.2377 0.0014 -0.00135c0.1399 -0.13917 0.251 -0.30459 0.3269 -0.48679 0.0762 -0.18278 0.1154 -0.37884 0.1154 -0.57686 0 -0.19802 -0.0392 -0.39408 -0.1154 -0.57687 -0.0759 -0.1822 -0.187 -0.34763 -0.3269 -0.48679l-0.0014 -0.00134L11.7859 0.448721c-0.1393 -0.14211 -0.3056 -0.255064 -0.4891 -0.332273 -0.1842 -0.0775016 -0.382 -0.117424562 -0.5818 -0.117424562Z\"/></svg>",
     check: "<svg viewBox=\"0.3 0.549 13.399 13.399\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path fill-rule=\"evenodd\" d=\"M4.381 12.219 L4.574 12.378 L4.793 12.497 L5.032 12.572 L5.155 12.592 L5.405 12.596 L5.651 12.552 L5.884 12.461 L6.096 12.328 L6.278 12.157 L13.457 3.957 L13.584 3.736 L13.666 3.495 L13.699 3.242 L13.683 2.988 L13.656 2.863 L13.566 2.625 L13.431 2.408 L13.257 2.222 L13.05 2.074 L12.936 2.016 L12.695 1.934 L12.442 1.901 L12.188 1.917 L11.942 1.983 L11.713 2.096 L11.511 2.251 L5.238 9.399 L2.519 6.681 L2.425 6.595 L2.213 6.454 L1.977 6.356 L1.854 6.325 L1.6 6.3 L1.346 6.325 L1.223 6.356 L0.987 6.454 L0.775 6.595 L0.595 6.775 L0.454 6.987 L0.399 7.103 L0.325 7.346 L0.3 7.6 L0.306 7.727 L0.356 7.977 L0.399 8.097 L0.519 8.322 L0.681 8.519Z\"/></svg>",
     save: "<svg viewBox=\"3 3 18 18\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z\" /></svg>",
@@ -169,19 +168,6 @@
     return c;
   }
 
-  // Lowercases and drops accents and hyphens, so "e-mail" finds "Email".
-  function fold(s) {
-    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/-/g, '').toLowerCase();
-  }
-
-  // Whether every word of the query turns up in at least one of the names.
-  function matches(query, names) {
-    var said = names.map(fold);
-    return fold(query).split(/\s+/).filter(Boolean).every(function (w) {
-      return said.some(function (n) { return n.indexOf(w) >= 0; });
-    });
-  }
-
   /* GlimStone's catalogPicker: the tiles and groups of a picker for the ids
    * an app offers, group by group in the catalog's order and alphabetical
    * within one, and only the groups that keep a tile. An id the catalog does
@@ -208,12 +194,11 @@
     return { items: items, groups: groups };
   }
 
-  /* sections are the tiles of the kinds offered that the query leaves, as
-   * the catalog groups them: the services, then mail and webhooks, each by
-   * the name shown in the reader's order with the webhook last. The search
-   * reads the name, its second line, the kind and the catalog's words. A
-   * kind a page can have once is off while it is there. */
-  function sections(kinds, channels, t, lang, query) {
+  /* sections are the tiles of the kinds offered, as the catalog groups them:
+   * the services, then mail and webhooks, each by the name shown in the
+   * reader's order with the webhook last. A kind a page can have once is off
+   * while it is there. */
+  function sections(kinds, channels, t, lang) {
     var have = {};
     (channels || []).forEach(function (c) { have[c.kind] = true; });
     var pick = catalogPicker(CATALOG, {
@@ -223,7 +208,7 @@
     });
     return pick.groups.map(function (g) {
       var tiles = pick.items.filter(function (i) {
-        return i.group === g.id && matches(query || '', [i.label, i.sub || '', i.id].concat(i.terms || []));
+        return i.group === g.id;
       }).sort(function (a, b) { return Number(a.id === LAST) - Number(b.id === LAST); });
       return {
         id: g.id, title: g.title,
@@ -234,8 +219,8 @@
 
   /* Where a key moves the focus from tile from, given every tile's box in
    * order: the tile beside it, the nearest one in the row above or below,
-   * the first or the last. Up from the first row is the search. Null for a
-   * key the grid leaves alone. GlimStone's pickKey. */
+   * the first or the last, and the edge rows keep it where it is. Null for
+   * a key the grid leaves alone. GlimStone's pickKey. */
   function pickKey(key, from, boxes, rtl) {
     var last = boxes.length - 1;
     if (key === 'Home') return 0;
@@ -249,7 +234,7 @@
     function sameRow(a, b) { return Math.abs(a.top - b.top) < Math.min(a.height, b.height) / 2; }
     var beyond = boxes.map(function (box, index) { return { box: box, index: index }; })
       .filter(function (o) { return !sameRow(o.box, here) && (down ? o.box.top > here.top : o.box.top < here.top); });
-    if (!beyond.length) return down ? from : 'search';
+    if (!beyond.length) return from;
     var near = beyond.reduce(function (a, b) { return Math.abs(b.box.top - here.top) < Math.abs(a.box.top - here.top) ? b : a; });
     return beyond.filter(function (o) { return sameRow(o.box, near.box); })
       .reduce(function (a, b) { return Math.abs(centre(b.box) - centre(here)) < Math.abs(centre(a.box) - centre(here)) ? b : a; }).index;
@@ -653,17 +638,17 @@
 
     var FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-    /* The picker window: its title as a badge on the top edge with the (i),
-     * the search at the top end and the tiles in their groups under it, which
-     * alone scroll and keep the height they opened with while a query narrows
-     * them. A picked tile's fields take the tiles' place, with Back and Save
-     * beside Cancel in the foot, and Back marks the tile picked before and
-     * gives it the focus. Escape empties the search first, then closes; the
-     * focus goes back to Add. With a channel the window opens on a copy of
-     * its fields, Save puts it back in its place and the focus returns to
-     * its Edit. */
+    /* The picker window: its title as a badge on the top edge with the (i)
+     * and the tiles in their groups under it, which alone scroll. A handful
+     * of services fits on one screen, so the window has no search, as
+     * GlimStone's NotifyCard draws it, and the first tile takes the focus. A
+     * picked tile's fields take the tiles' place, with Back and Save beside
+     * Cancel in the foot, and Back marks the tile picked before and gives it
+     * the focus. Escape closes, and the focus goes back to Add. With a channel
+     * the window opens on a copy of its fields, Save puts it back in its place
+     * and the focus returns to its Edit. */
     function picker(editing, problem) {
-      var query = '', draft = null, busy = false, scroll = null, search = null, picked = null;
+      var draft = null, busy = false, scroll = null, picked = null;
       var title = h('h2', { class: 'glim-nc-win-title', id: 'glim-nc-win-t' }, editing
         ? [h('span', { text: t.nc_edit_title })]
         : [h('span', { text: t.nc_add }), info(t.nc_add_hint)]);
@@ -694,9 +679,7 @@
 
       function grid() {
         scroll.textContent = '';
-        var secs = sections(kinds, list, t, lang, query);
-        if (!secs.length) scroll.appendChild(h('p', { class: 'glim-nc-none', text: (t.nc_none || '').replace('{query}', query.trim()) }));
-        secs.forEach(function (s) {
+        sections(kinds, list, t, lang).forEach(function (s) {
           var ul = h('ul', { class: 'glim-nc-tiles' });
           s.tiles.forEach(function (tile) {
             var words = h('span', { class: 'glim-nc-tile-text' }, [
@@ -725,25 +708,6 @@
         body.className = 'glim-nc-win-body glim-nc-win-pick';
         body.textContent = '';
         act.textContent = '';
-        // The search wears its glyph and clears with a grey button of its own.
-        search = h('input', { type: 'search', class: 'glim-nc-search', 'aria-label': t.nc_search, placeholder: t.nc_search, spellcheck: 'false', autocomplete: 'off' });
-        search.value = query;
-        var lens = h('span', { class: 'glim-nc-search-g', 'aria-hidden': 'true' });
-        lens.innerHTML = GLYPHS.search;
-        var clear = h('button', { type: 'button', class: 'glim-nc-search-clear', 'aria-label': t.nc_clear, title: t.nc_clear });
-        clear.innerHTML = GLYPHS.close;
-        clear.hidden = !query;
-        function typed() {
-          query = search.value;
-          clear.hidden = !query;
-          grid();
-        }
-        search.oninput = typed;
-        clear.addEventListener('click', function () {
-          search.value = '';
-          typed();
-          search.focus();
-        });
         scroll = h('div', { class: 'glim-nc-scroll' });
         scroll.addEventListener('keydown', function (e) {
           var all = tilesOf(), from = all.indexOf(e.target);
@@ -752,14 +716,12 @@
           var to = pickKey(e.key, from, all.map(function (b) { return b.getBoundingClientRect(); }), rtl);
           if (to === null) return;
           e.preventDefault();
-          (to === 'search' ? search : all[to]).focus();
+          all[to].focus();
         });
-        body.appendChild(h('span', { class: 'glim-nc-search-box' }, [lens, search, clear]));
         body.appendChild(scroll);
         grid();
         act.appendChild(h('div', { class: 'glim-nc-win-actions' }, [winButton(t.nc_close, 'close', '', close)]));
-        if (scroll.clientHeight) scroll.style.minHeight = scroll.clientHeight + 'px';
-        (scroll.querySelector('button.glim-nc-tile[aria-current="true"]') || search).focus();
+        (scroll.querySelector('button.glim-nc-tile[aria-current="true"]') || tilesOf()[0]).focus();
       }
 
       // The form narrows the window to a form's width around the same middle,
@@ -830,16 +792,7 @@
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
-          if (search && e.target === search && search.value !== '') {
-            search.value = '';
-            search.oninput();
-          } else if (!busy) close();
-        } else if (e.key === 'Enter' && search && e.target === search && query.trim() !== '') {
-          var one = tilesOf();
-          if (one.length === 1) { e.preventDefault(); one[0].click(); }
-        } else if (e.key === 'ArrowDown' && search && e.target === search) {
-          var all = tilesOf();
-          if (all[0]) { e.preventDefault(); all[0].focus(); }
+          if (!busy) close();
         } else if (e.key === 'Tab') {
           var stops = Array.prototype.filter.call(box.querySelectorAll(FOCUSABLE), function (n) { return n.offsetParent !== null; });
           if (!stops.length) return;
@@ -883,5 +836,5 @@
     return { list: function () { return list; }, draw: draw, pick: picker };
   }
 
-  return { MASK: MASK, CATALOG: CATALOG, FIELDS: FIELDS, catalogPicker: catalogPicker, newChannel: newChannel, sections: sections, matches: matches, pickKey: pickKey, shown: shown, taken: taken, name: name, get: get, set: set, rowStatus: rowStatus, mount: mount };
+  return { MASK: MASK, CATALOG: CATALOG, FIELDS: FIELDS, catalogPicker: catalogPicker, newChannel: newChannel, sections: sections, pickKey: pickKey, shown: shown, taken: taken, name: name, get: get, set: set, rowStatus: rowStatus, mount: mount };
 });

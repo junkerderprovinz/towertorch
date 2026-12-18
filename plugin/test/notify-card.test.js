@@ -94,15 +94,6 @@ test('the tiles show the services, then mail and webhooks, each in the order of 
   assert.equal(card.sections(KINDS, [{ id: 'unraid', kind: 'unraid' }], en, 'en')[0].tiles.find((x) => x.kind === 'unraid').off, true, 'Unraid once');
 });
 
-test('a search narrows the tiles by name or kind, accents and hyphens aside', () => {
-  const names = (q) => card.sections(KINDS, [], en, 'en', q).flatMap((s) => s.tiles.map((x) => x.kind));
-  assert.deepEqual(names('disc'), ['discord']);
-  assert.deepEqual(names('e-mail'), ['smtp']);
-  assert.deepEqual(names('SMTP'), ['smtp']);
-  assert.deepEqual(names('nothing like it'), []);
-  assert.equal(names('').length, KINDS.length);
-});
-
 // GlimStone's notification catalog at the release glimstone.json follows,
 // read from its source: one entry to a line, the Shoutrrr words in a list.
 async function glimstoneCatalog() {
@@ -145,14 +136,11 @@ test('every channel kind finds the entry it had before in the catalog', () => {
   }
 });
 
-test("the catalog's second line and search words reach the tiles", () => {
+test("the catalog's second line reaches the tiles, and Shoutrrr is no channel of the card", () => {
   const tiles = card.sections(KINDS, [], en, 'en').flatMap((s) => s.tiles);
   assert.equal(tiles.find((x) => x.kind === 'smtp').sub, 'SMTP');
   assert.ok(tiles.filter((x) => x.kind !== 'smtp').every((x) => x.sub === ''), 'only mail has a second line');
-  const found = (q) => card.sections(KINDS, [], en, 'en', q).flatMap((s) => s.tiles.map((x) => x.kind));
-  assert.deepEqual(found('element'), ['matrix']);
-  assert.deepEqual(found('http'), ['webhook']);
-  assert.deepEqual(found('telegram'), [], 'Shoutrrr is no channel of the card');
+  assert.ok(!tiles.some((x) => x.kind === 'shoutrrr'));
   const early = Object.assign({}, en, { nc_webhook: 'Aaa' });
   assert.deepEqual(card.sections(KINDS, [], early, 'en')[1].tiles.map((x) => x.kind), ['smtp', 'webhook'], 'the webhook, which takes anything, stays last');
 });
@@ -174,7 +162,7 @@ test("catalogPicker keeps GlimStone's order and leaves out what nobody offers", 
   ]);
 });
 
-test('the arrows move across the grid, and up from the first row is the search', () => {
+test('the arrows move across the grid, and up from the first row stays put', () => {
   // Three tiles to a row, two rows, the last one short.
   const boxes = [0, 1, 2, 3, 4].map((i) => ({ left: (i % 3) * 100, top: Math.floor(i / 3) * 50, width: 90, height: 40 }));
   assert.equal(card.pickKey('ArrowRight', 0, boxes, false), 1);
@@ -184,7 +172,7 @@ test('the arrows move across the grid, and up from the first row is the search',
   assert.equal(card.pickKey('ArrowDown', 2, boxes, false), 4, 'the nearest one in the short row');
   assert.equal(card.pickKey('ArrowDown', 4, boxes, false), 4);
   assert.equal(card.pickKey('ArrowUp', 4, boxes, false), 1);
-  assert.equal(card.pickKey('ArrowUp', 2, boxes, false), 'search');
+  assert.equal(card.pickKey('ArrowUp', 2, boxes, false), 2);
   assert.equal(card.pickKey('Home', 3, boxes, false), 0);
   assert.equal(card.pickKey('End', 0, boxes, false), 4);
   assert.equal(card.pickKey('a', 0, boxes, false), null);
@@ -213,7 +201,7 @@ test('a kept secret shows as an empty field, and an empty field keeps it', () =>
   assert.deepEqual(card.taken({ type: 'words' }, ' a://1  b://2 '), ['a://1', 'b://2']);
 });
 
-test('Add opens a window with the search and the tiles, which never stand on the page', async () => {
+test('Add opens a window with the tiles and no search, which never stand on the page', async () => {
   const p = mounted([]);
   await settle();
   assert.equal(p.el.byClass('glim-nc-tile').length, 0);
@@ -225,7 +213,8 @@ test('Add opens a window with the search and the tiles, which never stand on the
   assert.equal(p.el.byClass('glim-nc-tile').length, 0, 'the window lives outside the card');
   assert.equal(win.byClass('glim-nc-tile').length, KINDS.length);
   assert.deepEqual(win.byClass('glim-nc-eyebrow').map((h) => h.text), [en.nc_services, en.nc_standards]);
-  assert.equal(p.doc.activeElement, win.byClass('glim-nc-search')[0], 'the search has the focus');
+  assert.equal(win.byClass('glim-nc-search').length, 0, 'a handful of tiles goes without a search');
+  assert.equal(p.doc.activeElement, win.byClass('glim-nc-tile')[0], 'the first tile has the focus');
   assert.deepEqual(win.byClass('glim-nc-win-btn').map((b) => b.textContent), [en.nc_close]);
   const discord = p.tile('discord').parent;
   assert.match(discord.attrs.style, /--nc-tile:#5865f2/);
@@ -266,18 +255,13 @@ test('a picked tile shows its fields in the window, and Save adds the channel at
   assert.equal(p.doc.activeElement, p.el.byClass('glim-nc-add')[0], 'the focus is back on Add');
 });
 
-test('Cancel adds nothing, and Back keeps the search as it was', async () => {
+test('Cancel adds nothing, and Back brings every tile back', async () => {
   const p = mounted([]);
   await settle();
   p.open();
-  const search = p.win().byClass('glim-nc-search')[0];
-  search.value = 'web';
-  search.fire('input');
-  assert.deepEqual(p.win().byClass('glim-nc-tile').map((b) => b.attrs['data-kind']), ['webhook']);
   p.tile('webhook').click();
   p.foot(en.nc_back).click();
-  assert.equal(p.win().byClass('glim-nc-search')[0].value, 'web');
-  assert.equal(p.win().byClass('glim-nc-tile').length, 1);
+  assert.equal(p.win().byClass('glim-nc-tile').length, KINDS.length);
   p.tile('webhook').click();
   p.foot(en.nc_cancel).click();
   await settle();
@@ -299,22 +283,15 @@ test('Back marks the tile picked before and gives it the focus', async () => {
   assert.match(css, /button\.glim-nc-tile\[aria-current="true"\] \{[^}]*outline: 2px solid var\(--nc-lit\)/);
 });
 
-test('in the search Enter picks the one tile left, Escape empties it first and then closes', async () => {
+test('a letter typed on a tile narrows nothing, and Escape closes the window', async () => {
   const p = mounted([]);
   await settle();
   const listening = (p.doc.listeners.keydown || []).length;
   p.open();
-  const search = p.win().byClass('glim-nc-search')[0];
-  search.value = 'go';
-  search.fire('input');
-  assert.equal(p.doc.key('Enter', search).used, true);
-  assert.ok(p.win().byClass('glim-nc-in').some((i) => i.attrs.placeholder === 'https://gotify.example.org'), 'Gotify picked');
-  p.foot(en.nc_back).click();
-  const again = p.win().byClass('glim-nc-search')[0];
-  p.doc.key('Escape', again);
-  assert.equal(again.value, '');
-  assert.ok(p.win(), 'the first Escape only empties the search');
-  p.doc.key('Escape', again);
+  const first = p.win().byClass('glim-nc-tile')[0];
+  p.doc.key('g', first);
+  assert.equal(p.win().byClass('glim-nc-tile').length, KINDS.length);
+  p.doc.key('Escape', first);
   assert.equal(p.win(), null);
   assert.equal(p.doc.listeners.keydown.length, listening, 'the window stops listening once it is gone');
 });
@@ -684,7 +661,7 @@ test("under the theme plugin a quiet button hovers to its accent-hued ground, an
   assert.match(tt, /--nc-w-raised-hover: #383838/);
   assert.match(css, /button\.glim-nc-win-btn:is\(:hover, :focus-visible\):not\(:disabled\) \{ background: var\(--nc-w-hover\); \}/);
   assert.match(css, /button\.glim-nc-seg-opt:hover \{ background: var\(--nc-w-hover\); \}/);
-  assert.match(css, /input\.glim-nc-search:focus \{ background: var\(--nc-w-raised-hover\); \}/);
+  assert.doesNotMatch(css, /glim-nc-search|glim-nc-none/, 'no rules for a search the window does not draw');
   assert.doesNotMatch(css, /var\(--nc-w-head\) 22%/, 'no tint mixed into the button');
 });
 
@@ -739,7 +716,6 @@ test('every string the card asks for is in German and English', () => {
   const keys = [...new Set(src.match(/nc_[a-z_]+/g))].filter((k) => k !== 'nc_fail_' && k !== 'nc_');
   for (const [l, tx] of [['de', de], ['en', en]]) {
     for (const k of keys) assert.ok(tx[k], l + ' ' + k);
-    assert.match(tx.nc_none, /\{query\}/, l);
   }
 });
 
@@ -793,23 +769,6 @@ test("a button's words keep the tails of Arabic inside their clip", () => {
 test('a mark that reaches its box keeps its soft edge on a tile', () => {
   const css = fs.readFileSync(path.join(PLUGIN, 'styles', 'notify-card.css'), 'utf8');
   assert.match(css, /\.glim-nc-wins \.glim-nc-tile-mark svg \{ overflow: visible; \}/);
-});
-
-test('the search clears with its own button', async () => {
-  const p = mounted([]);
-  await settle();
-  p.open();
-  const search = p.win().byClass('glim-nc-search')[0];
-  const clear = p.win().byClass('glim-nc-search-clear')[0];
-  assert.equal(clear.hidden, true);
-  search.value = 'slack';
-  search.fire('input');
-  assert.equal(clear.hidden, false);
-  assert.equal(p.win().byClass('glim-nc-tile').length, 1);
-  clear.click();
-  assert.equal(search.value, '');
-  assert.equal(p.win().byClass('glim-nc-tile').length, KINDS.length);
-  assert.equal(p.doc.activeElement, search);
 });
 
 const EVENTS = [

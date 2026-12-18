@@ -239,7 +239,7 @@
   function T(d, e) { return de ? d : e; }
   var TT_VER = "@@TTVER@@"; if (TT_VER.indexOf("@@") === 0) TT_VER = "dev";
   // the GlimStone version this UI is built against, bumped by hand whenever its files are recopied
-  var GLS_VER = "5.2.2";
+  var GLS_VER = "5.2.3";
   var REPO = "https://github.com/junkerderprovinz/towertorch";
   var DISCORD = "https://discord.gg/avtvQmvwED";
   var GLS_REPO = "https://github.com/junkerderprovinz/glimstone";
@@ -529,9 +529,6 @@
     nc_add_hint: ["Wähle, wohin die Warnungen gehen. Ein Dienst lässt sich auch mehrmals hinzufügen, etwa für zwei Discord-Kanäle.", "Pick where the alerts go. A service can be added more than once, say for two Discord channels."],
     nc_services: ["Dienste", "Services"],
     nc_standards: ["E-Mail und Webhooks", "Email and webhooks"],
-    nc_search: ["Dienste suchen", "Search services"],
-    nc_clear: ["Suche leeren", "Clear the search"],
-    nc_none: ["Nichts passt zu „{query}“. Ein Webhook erreicht fast jeden Dienst.", "Nothing matches “{query}”. A webhook reaches almost any service."],
     nc_empty: ["Noch kein Kanal. Leg einen an, dann erreichen dich die Warnungen von TowerTorch, wo immer du bist.", "No channel yet. Add one, and TowerTorch's alerts reach you wherever you are."],
     nc_name: ["Name", "Name"],
     nc_name_hint: ["Steht über dem Kanal und im Log, wenn eine Warnung nicht ankommt.", "Shown above the channel and in the log when an alert does not get through."],
