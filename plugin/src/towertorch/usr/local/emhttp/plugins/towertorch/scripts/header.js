@@ -2398,7 +2398,6 @@
       if (ttTipBound) return;
       ttTipBound = true;
       function over(e) {
-        if (!document.documentElement.classList.contains("tt-popups-on")) return;   // master theming off, so everything stays native
         // Focus opens the bubble only for keyboard users. After a press the focus arrives as a side
         // effect, from the click or from a dialog handing it back, and a bubble opened then would
         // stand where the pointer no longer is until the focus moves on.
@@ -2410,6 +2409,9 @@
         // A raw title anywhere, on a native control or an icon no script converted, becomes a
         // bubble here and the OS balloon is suppressed, so every hover text reads the same.
         if (!t.getAttribute("data-tt-tip") && !t.getAttribute("data-tip")) {
+          // With master theming off a native title stays native. TowerTorch's own texts have no
+          // native balloon to fall back on, so they show either way.
+          if (!document.documentElement.classList.contains("tt-popups-on")) return;
           var nt = t.getAttribute("title");
           if (nt && nt.trim()) { t.setAttribute("data-tt-tip", nt); t.removeAttribute("title"); }
           else return;
@@ -2438,7 +2440,7 @@
       document.addEventListener("pointerdown", function (e) {
         ttTipKeys = false;
         var info = e.target && e.target.closest ? e.target.closest(".tt-info, .tt-toolsinfo") : null;
-        if (info && document.documentElement.classList.contains("tt-popups-on") && (info.getAttribute("data-tt-tip") || info.getAttribute("data-tip"))) {
+        if (info && (info.getAttribute("data-tt-tip") || info.getAttribute("data-tip"))) {
           if (info !== ttTipCur) { ttTipCur = info; ttTipShow(info); }
           if (!ttTipFrame) ttTipFrame = window.requestAnimationFrame(ttTipFollow);
           return;

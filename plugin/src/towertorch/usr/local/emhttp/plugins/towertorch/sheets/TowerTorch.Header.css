@@ -130,10 +130,10 @@ html.tt-header-on #menu .nav-tile .nav-item.util img.system {
 /* Hover bubbles. One floating div#tt-tipfloat, a body child that header.js fills and positions
    for every [data-tt-tip] and [data-tip] anchor on the page: fixed, centred under the anchor,
    clamped to the viewport and flipped above it at the bottom edge. A CSS ::after bubble would be
-   clipped by overflow ancestors and the viewport. Scoped to tt-popups-on (master theming, set on
-   every page). Unraid's tooltipster and jQuery UI tooltips get the same frameless dark look, and
-   the bubble looks the same in every TowerTorch sheet. */
-html.tt-popups-on #tt-tipfloat {
+   clipped by overflow ancestors and the viewport. Not scoped to master theming, since
+   TowerTorch's own texts show with theming off too. Unraid's tooltipster and jQuery UI tooltips
+   get the same frameless dark look, and the bubble looks the same in every TowerTorch sheet. */
+#tt-tipfloat {
   position: fixed; display: none; transform: translateX(-50%);
   /* above every app layer, including the .unapi account popover and notification drawer at
      z-index 999999 */
@@ -145,7 +145,7 @@ html.tt-popups-on #tt-tipfloat {
 }
 /* its arrow rides --tt-tip-ax (set by header.js) so it stays over the anchor even when the
    clamped bubble shifts off-centre at the viewport edge */
-html.tt-popups-on #tt-tipfloat::before {
+#tt-tipfloat::before {
   content: ""; position: absolute; left: var(--tt-tip-ax, 50%); top: -6px; transform: translateX(-50%);
   width: 0; height: 0;
   border-style: solid; border-width: 0 6px 6px 6px;
@@ -153,7 +153,7 @@ html.tt-popups-on #tt-tipfloat::before {
   pointer-events: none;
 }
 /* flipped above the anchor (header.js sets the class at the bottom edge), so the arrow points down */
-html.tt-popups-on #tt-tipfloat.tt-tip-above::before {
+#tt-tipfloat.tt-tip-above::before {
   top: auto; bottom: -6px;
   border-width: 6px 6px 0 6px;
   border-color: var(--tt-dark-window) transparent transparent transparent;
@@ -162,7 +162,7 @@ html.tt-popups-on #tt-tipfloat.tt-tip-above::before {
    should be gone the moment it is not wanted. Going from display:none to block restarts the
    animation, so every opening fades. */
 @media (prefers-reduced-motion: no-preference) {
-  html.tt-popups-on #tt-tipfloat { animation: tt-fade-in var(--tt-motion-fade-dur, 110ms) ease both; }
+  #tt-tipfloat { animation: tt-fade-in var(--tt-motion-fade-dur, 110ms) ease both; }
 }
 html.tt-header-on .tooltipster-base .tooltipster-box,
 html.tt-header-on .ui-tooltip {

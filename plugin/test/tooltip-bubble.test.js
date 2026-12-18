@@ -10,6 +10,8 @@
 //   · the tooltip and the info bubble part: a control's tooltip names it, small and inverted,
 //     and waits 500ms for the pointer to rest unless another has just closed; an (i) explains,
 //     so its bubble opens at once on the window's surface
+//   · with master theming off a raw title stays native, and TowerTorch's own texts, which have no
+//     native balloon to fall back on, still open the bubble
 const fs = require('fs');
 const path = require('path');
 const DIR = path.join(__dirname, '..', 'src', 'towertorch', 'usr', 'local', 'emhttp', 'plugins', 'towertorch');
@@ -45,8 +47,10 @@ class El {
 }
 const listeners = {};
 let bubble = null;
+// Master theming, which decides whether a raw title becomes a bubble; the test turns it off below.
+let theming = true;
 const document = {
-  documentElement: { classList: { contains: (c) => c === 'tt-popups-on' }, clientWidth: 1200, clientHeight: 800 },
+  documentElement: { classList: { contains: (c) => c === 'tt-popups-on' && theming }, clientWidth: 1200, clientHeight: 800 },
   body: { appendChild: (n) => { bubble = n; } },
   getElementById: (id) => (bubble && id === 'tt-tipfloat' ? bubble : null),
   createElement: () => new El(),
@@ -119,6 +123,32 @@ console.log('\nA press on an (i) opens its bubble');
   fire('mouseover', { target: button });
   fire('pointerdown', { target: button });
   ok('a press on a button with a tooltip still closes it', !open());
+}
+
+console.log('\nTowerTorch\'s own texts still show with master theming off');
+{
+  theming = false;
+  const info = new El({ 'data-tip': 'What the plan does' }, ['tt-info']);
+  fire('mouseover', { target: info });
+  ok('hovering an (i) opens its bubble', open() && bubble.textContent === 'What the plan does');
+  fire('mouseout', { target: info, relatedTarget: null });
+  fire('pointerdown', { target: info });
+  ok('a press on an (i) opens its bubble', open() && bubble.textContent === 'What the plan does');
+  fire('pointerdown', { target: new El({}) });
+  ok('a press elsewhere closes it', !open());
+
+  const badge = new El({ 'data-tip': 'Stop' }, ['tt-badge']);
+  fire('mouseover', { target: badge });
+  later(500);
+  ok('a TowerTorch badge names its action', open() && bubble.textContent === 'Stop');
+  fire('mouseout', { target: badge, relatedTarget: null });
+
+  const native = new El({ title: 'Unraid help' });
+  fire('mouseover', { target: native });
+  later(500);
+  ok('a raw title stays native', !open() && native.getAttribute('title') === 'Unraid help');
+  fire('mouseout', { target: native, relatedTarget: null });
+  theming = true;
 }
 
 console.log('\nThe bubble stays with its anchor');
@@ -215,13 +245,14 @@ console.log('\nA Dashboard tile keeps its title');
 console.log('\nThe sheet');
 {
   const css = read('sheets/TowerTorch.Header.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  const box = (/html\.tt-popups-on #tt-tipfloat \{([^}]*)\}/.exec(css) || [])[1] || '';
+  const box = (/(?:^|\n)#tt-tipfloat \{([^}]*)\}/.exec(css) || [])[1] || '';
+  ok('the bubble keeps its look with master theming off', !!box && !/tt-popups-on[^{]*#tt-tipfloat/.test(css + read('sheets/TowerTorch.Tokens.css')));
   ok('the bubble text is on the type scale', /font-size: var\(--tt-text-meta\);/.test(box));
   ok('the bubble sets no font stack of its own', !/font-family|font:/.test(box));
   const pinned = (/html\.tt-popups-on #tt-acctinfo-pop \{([^}]*)\}/.exec(css) || [])[1] || '';
   ok('the pinned bubble the account (i) opens matches it', /font-size: var\(--tt-text-meta\);/.test(pinned) && !/font-family/.test(pinned));
-  const fade = /@media \(prefers-reduced-motion: no-preference\) \{\s*html\.tt-popups-on #tt-tipfloat \{ animation: tt-fade-in var\(--tt-motion-fade-dur, 110ms\) ease both; \}\s*\}/.test(css);
-  ok('it fades in from the level token, inside the gate', fade);
+  const fade = /@media \(prefers-reduced-motion: no-preference\) \{\s*#tt-tipfloat \{ animation: tt-fade-in var\(--tt-motion-fade-dur, 110ms\) ease both; \}\s*\}/.test(css);
+  ok('it fades in from the level token, inside the reduced-motion gate', fade);
   ok('closing has no transition', !/#tt-tipfloat[^{]*\{[^}]*transition/.test(css));
 }
 
