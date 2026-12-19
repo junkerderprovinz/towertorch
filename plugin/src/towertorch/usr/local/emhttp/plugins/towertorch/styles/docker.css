@@ -338,7 +338,9 @@ html td.ct-name span.tt-pick:focus-visible {
    under the pointer holds still and its grip takes the row's colour: it is the one a press picks
    up, and without a transform it is no containing block for the popovers opened from it. */
 html.tt-docker-on #docker_list i.mover { display: none !important; }
-html td.ct-name span.tt-pick > .tt-grip { display: none; }
+/* FolderView Plus previews a folder with copies of the name cells, grip included, so it is hidden
+   everywhere but the sortable list. */
+html .tt-grip { display: none; }
 html.tt-docker-on #docker_list.ui-sortable td.ct-name span.tt-pick > .tt-grip {
   position: absolute; top: -7px; left: -7px; z-index: 3;
   display: inline-flex; align-items: center; justify-content: center;
