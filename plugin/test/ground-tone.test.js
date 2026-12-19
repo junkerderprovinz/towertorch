@@ -104,6 +104,20 @@ console.log('\nThe stone follows the tone');
   ok('every text step keeps 4.5:1 at every tone and strength', low.length === 0, low.join(', '));
 }
 
+console.log('\nThe whole frame stands on the stone');
+{
+  // Unraid paints the page ground from --background-color and the header and its nav tiles from
+  // --header-background-color, so the tone reaches them only through those two.
+  const frame = parseRules(read('sheets/TowerTorch.Header.css'));
+  const decl = (selector, prop) => frame.some((r) => !r.media && r.selector.replace(/\s+/g, ' ') === selector && r.decls.some((d) => d.prop === prop && d.value === 'var(--tt-surface-base)'));
+  ok('the page ground is the stone while TowerTorch themes the page', decl('html.tt-page-on', '--background-color'));
+  ok('the header and its nav tiles are the stone while TowerTorch themes the header', decl('html.tt-header-on', '--header-background-color'));
+  const STRENGTH = { neutral: '0', soft: '1', strong: '3' };
+  const ground = (light, strength) => rgba(resolve('var(--tt-surface-base)', Object.assign(tokens(light), { '--tt-accent': '#FCC419', '--tt-tone': '#1D99F3', '--tt-tone-strength': STRENGTH[strength] })));
+  const chroma = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b);
+  for (const light of [false, true]) ok((light ? 'light' : 'dark') + ': so the page ground leans with the strength', chroma(ground(light, 'neutral')) < chroma(ground(light, 'soft')) && chroma(ground(light, 'soft')) < chroma(ground(light, 'strong')));
+}
+
 // The colour rows from settings.js on a small stand-in DOM, with the picker behind the own swatch
 // stood in by a function that applies the colour it is given.
 class N {

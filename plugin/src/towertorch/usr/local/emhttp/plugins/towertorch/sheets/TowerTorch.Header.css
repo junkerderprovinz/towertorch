@@ -20,6 +20,11 @@
   --tt-md-icon: 14px; --tt-md-ibox: var(--tt-md-h, 30px);
 }
 
+/* Unraid paints the page ground from --background-color and the header with its nav tiles from
+   --header-background-color, so the stone goes in there and the ground tone reaches the whole frame. */
+html.tt-page-on { --background-color: var(--tt-surface-base); }
+html.tt-header-on { --header-background-color: var(--tt-surface-base); }
+
 /* Page tabs as badges. The selectors do not depend on the tile, since any item can be dragged into
    either tile and keeps its look there. */
 html.tt-header-on #menu .nav-tile:not(.right) { padding-left: 12px; } /* breathing room before the first badge */
