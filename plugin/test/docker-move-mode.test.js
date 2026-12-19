@@ -64,7 +64,7 @@ console.log('\nThe grip stands in for the orange arrow');
 {
   ok('docker.js puts a grip from the glyph set on the logo tile', /var grip = el\("span", "tt-grip"\); grip\.setAttribute\(MARK, "1"\); grip\.innerHTML = ttGlyph\("Grip"\);\s*tile\.appendChild\(grip\);/.test(js));
   ok('only with theming on, so the native arrow serves without it', (() => { const i = js.indexOf('ttGlyph("Grip")'); const gate = js.lastIndexOf('if (themingOn()) {', i); return i > 0 && gate > 0 && i - gate < 1500; })());
-  const hid = css.find((r) => r.sel === 'html td.ct-name span.tt-pick > .tt-grip');
+  const hid = css.find((r) => r.sel === 'html .tt-grip');
   ok('hidden outside the move mode', !!hid && /display:\s*none/.test(hid.body));
   const shown = css.find((r) => r.sel === 'html.tt-docker-on #docker_list.ui-sortable td.ct-name span.tt-pick > .tt-grip');
   ok('shown while the list is sortable', !!shown && /display:\s*inline-flex/.test(shown.body));
