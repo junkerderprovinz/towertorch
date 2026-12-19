@@ -1876,6 +1876,24 @@
       });
     } catch (e) {}
   }
+  // FolderView Plus previews a folder with copies of its members' name cells, and a copy keeps what
+  // TowerTorch put on the original: the selection checkbox and its tab stop, the move grip, and the
+  // inline layout of .outer, which overrides the preview's own.
+  function cleanPreviewCopies(root) {
+    Array.prototype.slice.call(root.querySelectorAll(".tt-pick")).forEach(function (n) { n.classList.remove("tt-pick"); ["role", "tabindex", "aria-label", "aria-checked"].forEach(function (a) { n.removeAttribute(a); }); });
+    Array.prototype.slice.call(root.querySelectorAll(".tt-grip")).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(root.querySelectorAll(".outer")).forEach(function (n) { ["display", "align-items", "height", "transform"].forEach(function (p) { n.style.removeProperty(p); }); delete n.dataset.ttDy; });
+  }
+  // FolderView Plus can fill a preview long after its row, when it defers it, so each preview gets
+  // its own observer. TowerTorch writes nothing else into a preview, which keeps it quiet.
+  function watchFolderPreviews() {
+    Array.prototype.slice.call(document.querySelectorAll("#docker_list .folder-preview")).forEach(function (pv) {
+      if (pv.ttCleaner) return;
+      pv.ttCleaner = new MutationObserver(function () { cleanPreviewCopies(pv); });
+      pv.ttCleaner.observe(pv, { childList: true, subtree: true });
+      cleanPreviewCopies(pv);
+    });
+  }
   function reinjectRowBadges() { clearRowBadges(); injectAllRowBadges(); applyIconTint(); }
 
   // The label shown the moment an action is clicked, until the next load() confirms the real
@@ -4634,6 +4652,7 @@
         moPending = true; moTrail = false;
         try { mo.disconnect(); } catch (e) {}   // stop observing TowerTorch's own writes for this pass, the badges and the #tt-names datalist, so they cannot re-fire the observer
         try { applyEnhanceClasses(); injectAllRowBadges(); } catch (e) {}
+        try { watchFolderPreviews(); } catch (e) {}
         // The first real pass is what the tab-load spinner covers for. Every later native
         // rebuild, a container start or stop and the 3-5s poll, is fast and invisible, so this
         // fires once per page load.
