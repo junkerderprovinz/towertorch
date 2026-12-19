@@ -214,7 +214,7 @@ html.tt-dk-on #displaybox .tt-dk-card:focus-within { background: var(--tt-dk-car
 html.tt-dk-on #displaybox .tt-dk-card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tt-dk-c, var(--tt-shr-accent, #FCC419)); }
 /* Every drawing keeps a margin to the edge of its well, the same on every card. */
 html.tt-dk-on #displaybox .tt-dk-art { position: relative; height: 140px; background: var(--tt-dk-inset); border-radius: var(--tt-radius-control); overflow: hidden; }
-html.tt-dk-on #displaybox .tt-dk-art .tt-dk-drive { position: absolute; inset: 14px 12px; width: calc(100% - 24px); height: calc(100% - 28px); }
+html.tt-dk-on #displaybox .tt-dk-art .tt-dk-drive { position: absolute; inset: 14px 44px 14px 12px; width: calc(100% - 56px); height: calc(100% - 28px); }
 /* A hard disk stacks its case, platter and arm. The platter takes the place and scale the case's
    viewBox gives it, so the layers line up at any card width. */
 html.tt-dk-on #displaybox .tt-dk-hdd { container-type: size; }
@@ -232,9 +232,10 @@ html.tt-dk-on #displaybox .tt-dk-total .tt-vessel {
 }
 html.tt-dk-on.tt-shares-rbneutral #displaybox .tt-dk-total:not(:hover):not(:focus-within) .tt-vessel { --tt-pic-c: var(--tt-text-dim); }
 
-/* The action badges show on hover and keyboard focus, and always on a touch screen. */
+/* The action badges show on hover and keyboard focus, and always on a touch screen. They stand in a
+   column at the right edge, and the drawing keeps that strip free. */
 html.tt-dk-on #displaybox .tt-dk-acts {
-  position: absolute; top: 5px; right: 5px; display: flex; gap: 5px; padding: 3px;
+  position: absolute; top: 5px; right: 5px; display: flex; flex-direction: column; gap: 5px; padding: 3px;
   border-radius: var(--tt-radius-pill); background: var(--tt-dk-inset); opacity: 0;
   transition: opacity var(--tt-motion-fade-dur, 0s) var(--tt-motion-ease);
 }

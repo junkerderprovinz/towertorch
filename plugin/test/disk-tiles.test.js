@@ -300,7 +300,13 @@ console.log('\nThe capacity has a badge of its own');
   const R = load({});
   ok('whole sizes read as Unraid prints them', R.cap(18e12) === '18 TB' && R.cap(500e9) === '500 GB' && R.cap(63.1e9) === '63 GB');
   ok('a size under ten keeps its decimal', R.cap(1.5e12) === '1.5 TB' && R.cap(2e12) === '2 TB');
-  ok('the drawing keeps a margin to the edge of its well', /\.tt-dk-art \{[^}]*height: 140px;/.test(css) && /\.tt-dk-art \.tt-dk-drive \{ position: absolute; inset: 14px 12px;/.test(css));
+  ok('the drawing keeps a margin to the edge of its well', /\.tt-dk-art \{[^}]*height: 140px;/.test(css) && /\.tt-dk-art \.tt-dk-drive \{ position: absolute; inset: 14px 44px 14px 12px; width: calc\(100% - 56px\);/.test(css));
+}
+
+console.log('\nThe action badges stand in a column at the right edge of the drawing');
+{
+  const acts = /html\.tt-dk-on #displaybox \.tt-dk-acts \{([^}]*)\}/.exec(css);
+  ok('one above the other, so they cover the drawing only along its edge', !!acts && /flex-direction: column;/.test(acts[1]) && /top: 5px; right: 5px;/.test(acts[1]), acts && acts[1]);
 }
 
 console.log('\nA card shows only what deviates');
