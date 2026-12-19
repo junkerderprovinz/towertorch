@@ -1877,11 +1877,17 @@
     } catch (e) {}
   }
   // FolderView Plus previews a folder with copies of its members' name cells, and a copy keeps what
-  // TowerTorch put on the original: the selection checkbox and its tab stop, the move grip, and the
-  // inline layout of .outer, which overrides the preview's own.
+  // TowerTorch put on the original: the selection checkbox with its tab stop, the move grip, and
+  // the state pill, badge rows, inline logo size and .outer layout, which make the copy taller than
+  // the preview and cut its logo. The logo keeps its tint.
   function cleanPreviewCopies(root) {
     Array.prototype.slice.call(root.querySelectorAll(".tt-pick")).forEach(function (n) { n.classList.remove("tt-pick"); ["role", "tabindex", "aria-label", "aria-checked"].forEach(function (a) { n.removeAttribute(a); }); });
     Array.prototype.slice.call(root.querySelectorAll(".tt-grip")).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(root.querySelectorAll("[" + MARK + "]")).forEach(function (n) { n.remove(); });
+    Array.prototype.slice.call(root.querySelectorAll(".hand")).forEach(function (h) {
+      ["display", "align-items", "align-self", "margin"].forEach(function (p) { h.style.removeProperty(p); });
+      Array.prototype.slice.call(h.querySelectorAll(".img")).forEach(function (n) { ["width", "height", "vertical-align", "margin", "object-fit", "font-size"].forEach(function (p) { n.style.removeProperty(p); }); });
+    });
     Array.prototype.slice.call(root.querySelectorAll(".outer")).forEach(function (n) { ["display", "align-items", "height", "transform"].forEach(function (p) { n.style.removeProperty(p); }); delete n.dataset.ttDy; });
   }
   // FolderView Plus can fill a preview long after its row, when it defers it, so each preview gets
