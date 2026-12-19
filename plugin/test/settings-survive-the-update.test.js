@@ -67,7 +67,7 @@ console.log('\nThe flash config keeps its settings');
   ok('the keys take the tt names', ui['tt.accent'] === '#1d99f3' && 'ttd.note' in ui && ui['tt.rainbow'] === '1');
   ok('a value is left as it is', ui['ttd.note'] === 'cc.view');
   ok('the rename runs while the daemon is stopped, before the package goes in',
-    plg.indexOf('rc.&slug; stop') < plg.indexOf('drop_old_chains()') && plg.indexOf('drop_old_chains()') < plg.indexOf('<FILE Name="&plgPath;/&txz;"'));
+    plg.indexOf('rc.&slug; stop') < plg.indexOf('drop_old_chains()') && plg.indexOf('drop_old_chains()') < plg.indexOf('upgradepkg --install-new --reinstall &plgPath;/&txz;'));
 }
 
 console.log('\nThe header keeps its order');

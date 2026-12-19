@@ -82,7 +82,14 @@ console.log('\nThe package is fetched from the release and checked against a has
     ok('it downloads from the release URL', /<URL>&pkgURL;\/&txz;<\/URL>/.test(stanza[1]));
     ok('it declares the sha256 entity', /<SHA256>&sha256;<\/SHA256>/.test(stanza[1]));
     ok('it embeds no payload', !/<INLINE>/.test(stanza[1]) && !/Type="base64"/.test(stanza[0]));
+    ok('it only downloads', !/Run=/.test(stanza[0]));
   }
+  const download = raw.indexOf('<FILE Name="&plgPath;/&txz;"');
+  const install = raw.indexOf('upgradepkg --install-new --reinstall &plgPath;/&txz;');
+  ok('a failed download leaves the installed plugin running', download >= 0 && download < raw.indexOf('rc.&slug; stop'));
+  ok('a failed download leaves the plugin files in place', download >= 0 && download < raw.indexOf('rm -rf &emhttp;'));
+  ok('a failed download leaves the old package on the flash', download >= 0 && download < raw.indexOf("rm -f $(ls &plgPath;/&slug;-*.txz"));
+  ok('the package goes in after the old files are wiped', install > raw.indexOf('rm -rf &emhttp;'));
   const h = /<!ENTITY sha256\s+"([^"]*)">/.exec(raw);
   ok('the sha256 entity is a 64-digit hex hash', !!h && /^[0-9a-f]{64}$/.test(h[1]), h ? h[1] : 'missing');
   ok('the manifest stays small enough for the review tooling', raw.length < 500000, String(raw.length));

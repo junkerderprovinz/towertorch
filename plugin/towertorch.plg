@@ -642,11 +642,24 @@ The first release: a small Go engine that starts your containers in dependency o
 - **A careful engine.** The Go daemon listens on a local unix socket behind a same-origin proxy with a strict path allowlist, writes carry Unraid's csrf token, and only read and lifecycle verbs are exposed. The plan and config live on the flash drive and are kept on uninstall. Every build is tested against a real dockerd and measures real throughput through the bandwidth rule.
 </CHANGES>
 
-<!-- Pre-install: stop the old daemon and WIPE the plugin dir before installing, so
-     files removed between versions cannot linger (installpkg overwrites same-path
-     files but never deletes orphans - the "old bars/JS still there" symptom). Also
-     drop superseded flash .txz so packages do not pile up. The saved start
-     plan/config on the flash (/boot/config/plugins/&slug;) is left untouched. -->
+<!--
+  The package (supervisor binary and plugin files) is built by plugin/pkg_build.sh and
+  attached to the GitHub release "v&version;". Its SHA256 is declared here, so the plugin
+  manager checks the flash copy first and downloads only when it is missing or differs.
+  Unraid's rc.local reinstalls every .plg at boot before the network is reliably up, which
+  works because the matching file is already in &plgPath;.
+  plugin/set_txz_hash.sh writes the hash for a release. The download comes first: when it
+  fails, the plugin manager stops before anything below has touched the running install.
+-->
+<FILE Name="&plgPath;/&txz;">
+<URL>&pkgURL;/&txz;</URL>
+<SHA256>&sha256;</SHA256>
+</FILE>
+
+<!-- Stop the old daemon and wipe the plugin dir before installing, so files removed
+     between versions cannot linger (installpkg overwrites same-path files but never
+     deletes orphans). Superseded flash .txz go too, so packages do not pile up. The saved
+     start plan and config on the flash (/boot/config/plugins/&slug;) stay. -->
 <FILE Run="/bin/bash">
 <INLINE>
 &emhttp;/scripts/rc.&slug; stop 2>/dev/null
@@ -681,17 +694,10 @@ done
 </INLINE>
 </FILE>
 
-<!--
-  The package (supervisor binary + plugin files) is built by plugin/pkg_build.sh and
-  attached to the GitHub release "v&version;". Its SHA256 is declared here, so the plugin
-  manager checks the flash copy first and downloads only when it is missing or differs.
-  Unraid's rc.local reinstalls every .plg at boot before the network is reliably up, which
-  works because the matching file is already in &plgPath;.
-  plugin/set_txz_hash.sh writes the hash for a release.
--->
-<FILE Name="&plgPath;/&txz;" Run="/sbin/upgradepkg --install-new --reinstall">
-<URL>&pkgURL;/&txz;</URL>
-<SHA256>&sha256;</SHA256>
+<FILE Run="/bin/bash">
+<INLINE>
+/sbin/upgradepkg --install-new --reinstall &plgPath;/&txz;
+</INLINE>
 </FILE>
 
 <!-- Post-install: enforce exec bits (NTFS/CI builds drop them) and (re)start the
