@@ -17,10 +17,13 @@ import (
 )
 
 // Door lets TowerTorch join a fortress with its phrase, take another member
-// out, read how another member is doing and leave.
+// out, read how another member is doing, step out for a while and leave.
 type Door interface {
 	Enter(words string) error
 	Leave() error
+	StepOut() error
+	Rejoin() error
+	SteppedOut() bool
 	Joined() (device string, in bool)
 	Removed() bool
 	PhraseChanged() bool
@@ -36,12 +39,14 @@ const statusLogLines = 10
 
 // fortressState is the fortress as the settings card draws it. RemovedHere
 // says another member took TowerTorch out, PhraseChanged that the fortress
-// has a new phrase TowerTorch could not follow.
+// has a new phrase TowerTorch could not follow. SteppedOut says TowerTorch
+// stepped out and is still joined, so it lists no members until it rejoins.
 type fortressState struct {
 	Joined        bool               `json:"joined"`
 	Device        string             `json:"device"`
 	RemovedHere   bool               `json:"removedHere"`
 	PhraseChanged bool               `json:"phraseChanged"`
+	SteppedOut    bool               `json:"steppedOut"`
 	Members       []memberView       `json:"members"`
 	Removed       []fortress.Removal `json:"removed"`
 }
@@ -69,7 +74,7 @@ type memberView struct {
 func (s *Server) fortressState() fortressState {
 	device, in := s.Door.Joined()
 	v := fortressState{
-		Joined: in, Device: device, RemovedHere: s.Door.Removed(), PhraseChanged: s.Door.PhraseChanged(),
+		Joined: in, Device: device, RemovedHere: s.Door.Removed(), PhraseChanged: s.Door.PhraseChanged(), SteppedOut: s.Door.SteppedOut(),
 		Members: []memberView{}, Removed: []fortress.Removal{},
 	}
 	for _, r := range s.Door.RemovedMembers() {
@@ -121,7 +126,20 @@ func (s *Server) handleJoin(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLeave(w http.ResponseWriter, _ *http.Request) {
-	err := s.Door.Leave()
+	s.answerDoor(w, s.Door.Leave())
+}
+
+func (s *Server) handleStepOut(w http.ResponseWriter, _ *http.Request) {
+	s.answerDoor(w, s.Door.StepOut())
+}
+
+func (s *Server) handleRejoin(w http.ResponseWriter, _ *http.Request) {
+	s.answerDoor(w, s.Door.Rejoin())
+}
+
+// answerDoor answers with the new state, or notMember while TowerTorch is in
+// no fortress.
+func (s *Server) answerDoor(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, fortress.ErrNotMember):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "notMember"})

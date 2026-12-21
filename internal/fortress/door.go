@@ -50,6 +50,9 @@ type Door struct {
 	m             *Membership
 	removed       bool
 	phraseChanged bool
+	// out is the device name TowerTorch joined with while it stepped out of
+	// the fortress.
+	out string
 	// following lets one follow run at a time without holding mu, so the
 	// settings page is not kept waiting.
 	following sync.Mutex
@@ -74,6 +77,11 @@ var admitWait = 8 * time.Second
 func (d *Door) Open() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	device, out, err := steppedOut(d.Dir)
+	if err != nil || out {
+		d.out = device
+		return err
+	}
 	m, err := d.join()
 	if err != nil {
 		return err
@@ -190,10 +198,16 @@ func (d *Door) enter(words string) error {
 
 // Leave takes TowerTorch out of its fortress and forgets the membership. The
 // members in reach drop it at once, the others when they hear it from them,
-// and the phrase brings it back.
+// and the phrase brings it back. One that stepped out comes back first, so
+// the members hear it leave rather than keep its place.
 func (d *Door) Leave() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.out != "" {
+		if err := d.rejoin(); err != nil {
+			return err
+		}
+	}
 	if d.m == nil {
 		return ErrNotMember
 	}
@@ -225,6 +239,9 @@ func (d *Door) PhraseChanged() bool {
 func (d *Door) Joined() (string, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.out != "" {
+		return d.out, true
+	}
 	if d.m == nil {
 		return "", false
 	}

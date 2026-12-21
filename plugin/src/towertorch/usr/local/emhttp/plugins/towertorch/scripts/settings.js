@@ -796,6 +796,8 @@
     load: function () { return api("GET", "fortress").then(fortressHints, function (e) { if (e.status === 404 || e.status === 502) return null; throw e; }); },
     join: function (words) { return fortressStep(api("POST", "fortressjoin", { phrase: words.join(" ") })); },
     leave: function () { return fortressStep(api("POST", "fortressleave", {})); },
+    stepOut: function () { return fortressStep(api("POST", "fortressstepout", {})); },
+    rejoin: function () { return fortressStep(api("POST", "fortressrejoin", {})); },
     remove: function (id) { return fortressStep(api("POST", "fortressremove", { id: id })); },
     status: function (id) {
       return api("GET", "fortressmember", null, { id: id, lang: fortressLang }).then(function (r) {
