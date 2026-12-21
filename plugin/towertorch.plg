@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.7.0">
+  <!ENTITY version   "1.7.1">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,25 @@
 </ICON>
 
 <CHANGES>
+### 1.7.1
+TowerTorch can step out of its fortress for a while and come back without the phrase, and it moves to GlimStone 5.3.0.
+
+✨ **Added**
+- **Step out of the fortress and back in.** The fortress card has a row for TowerTorch itself. Leave fortress asks "Really leave?" on a second click, and then TowerTorch steps out: the other apps stop seeing it, and it stays out after a restart. Rejoin brings it back without the phrase, and a badge beside the row says whether TowerTorch is in or stepped out.
+
+🎨 **Design**
+- **A shorter Components card.** The Info tab lists each component with its version and no licence, and every (i) says in one sentence what the component does.
+
+⚡ **Improved**
+- **Built on GlimStone 5.3.0.** The fortress card comes from it, with the row to step out and rejoin.
+- **Fresh building blocks.** ParleyPort 1.5.6.
+
+🐛 **Fixed**
+- **Colours in older browsers.** A browser that can't work out a colour from another one showed the page, the cards and the text without the tones TowerTorch mixes from your accent. It now gets the tones of the default accent.
+
+🌐 **Translations**
+- **The new fortress row is in German and English**, like the rest of TowerTorch.
+
 ### 1.7.0
 TowerTorch moves to GlimStone 5.2.3 and gets a softer look in stone. Docker, Plugins and VMs share one action bar at the foot of the page that says how things stand, the settings page gets a navigation of its own, and notifications move to a card of channels. Drives, shares and empty cards are drawn in the house style, and a ground tone of your choice runs under the whole page. Calls to your other apps travel sealed with age and reach them directly over Yggdrasil, and the crypto window takes Lightning.
 

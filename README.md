@@ -176,6 +176,9 @@ Every picture uses a different accent colour. The server and its apps, shares an
   not come up and why, and the watchdog's restarts. At home they reach
   TowerTorch directly, relay or not, on a port that lets in fortress members
   and nobody else.
+- TowerTorch can step out of the fortress from its card and come back with
+  Rejoin, without the phrase. While it is out, the other apps don't see it, and
+  it stays out after a restart.
 - When a TollRoll in your fortress takes over the notifications of your apps,
   TowerTorch hands its alerts and the plan's summary to it, so TollRoll's quiet
   hours, daily summary and limits hold for them as well. The Notifications card
