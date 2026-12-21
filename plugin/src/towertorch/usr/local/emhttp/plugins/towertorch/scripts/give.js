@@ -86,15 +86,15 @@
     return ["text", "textGlyph", "glyph", "reactive"].indexOf(m) < 0 ? "textGlyph" : m;
   }
 
-  /* A TowerTorch window with the appeal and the sentence naming who takes the payment over its own
-     content. o.build fills the card and returns what takes the focus; o.onClose runs on every way
-     out. */
+  /* A TowerTorch window with the appeal, or o.appeal, and the sentence naming who takes the payment
+     over its own content. o.build fills the card and returns what takes the focus; o.onClose runs
+     on every way out. */
   function openWindow(o) {
     var win = el("div", "tt-win tt-dlg tt-give " + o.cls);
     win.setAttribute("data-tt-give-labels", labelMode());
     win.appendChild(el("div", "tt-win-title", o.title));
     var card = el("div", "tt-win-card tt-give-body");
-    card.appendChild(el("p", "tt-win-text", T("Wirf deinem Ritter eine Münze zu: Sie deckt einen Teil der Kosten und hält das Projekt am Leben. Alles, was ich baue, kostet nichts und zeigt keine Werbung.", "Toss a coin to your knight: it covers part of the costs and keeps the project alive. Everything I build costs nothing and shows no ads.")));
+    card.appendChild(el("p", "tt-win-text", o.appeal || T("Wirf deinem Ritter eine Münze zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.", "Toss a coin to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.")));
     card.appendChild(el("p", "tt-win-text tt-give-sub", o.intro));
     win.appendChild(card);
     document.body.appendChild(win);
@@ -374,6 +374,7 @@
     var copyLbl = T("Kopieren", "Copy"), title = T("Mit Krypto spenden", "Donate with crypto");
     openWindow({
       cls: "tt-give-crypto", title: title, opener: opener,
+      appeal: T("Wirf deinem Ritter eine Währung zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.", "Toss a currency to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads."),
       intro: T("Wähle eine Währung und ein Netzwerk, dann scanne den Code oder kopiere die Adresse.", "Pick a currency and a network, then scan the code or copy the address."),
       onClose: function () { clearTimeout(copiedTimer); },
       build: function (card, win) {
