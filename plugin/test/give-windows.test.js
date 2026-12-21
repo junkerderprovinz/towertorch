@@ -38,7 +38,9 @@ console.log('\nThey are TowerTorch windows');
   ok('the window component carries them', /el\("div", "tt-win tt-dlg tt-give " \+ o\.cls\)/.test(give) && /window\.TTTheme\.modal\(win, \{ opener: o\.opener, focus: into, onDismiss:/.test(give));
   ok('every way out runs the window\'s own clean-up', /onDismiss: function \(\) \{ if \(o\.onClose\) o\.onClose\(\); h\.close\(\); \}/.test(give));
   ok('the title is a window title badge', /win\.appendChild\(el\("div", "tt-win-title", o\.title\)\);/.test(give));
-  ok('the appeal and the payment sentence speak both languages', /el\("p", "tt-win-text", T\("Wirf deinem Ritter[^"]+", "Toss a coin to your knight[^"]+"\)\)/.test(give));
+  ok('the appeal and the payment sentence speak both languages', /el\("p", "tt-win-text", o\.appeal \|\| T\("Wirf deinem Ritter[^"]+", "Toss a coin to your knight[^"]+"\)\)/.test(give));
+  ok('the appeal follows the About card', give.includes('T("Wirf deinem Ritter eine Münze zu. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen. Alles, was ich baue, kostet nichts und zeigt keine Werbung.", "Toss a coin to your knight. It really helps and keeps the fire in the forge burning. Everything I build costs nothing and shows no ads.")'));
+  ok('the crypto window asks for a currency', /function openCrypto[\s\S]*?appeal: T\("Wirf deinem Ritter eine Währung zu\. Das hilft mir wirklich und hält das Feuer in der Schmiede am Brennen\. Alles, was ich baue, kostet nichts und zeigt keine Werbung\.", "Toss a currency to your knight\. It really helps and keeps the fire in the forge burning\. Everything I build costs nothing and shows no ads\."\)/.test(give));
   ok('the controls are spans the house makes pressable, out of reach of Unraid\'s button look', /function control\(cls, text\) \{ return window\.TTTheme\.pressable\(el\("span", cls, text\)\); \}/.test(give) && !/el\("button"/.test(give));
   ok('a picked option takes the accent, or its rainbow position', /var\(--tt-rb-c, var\(--tt-rbaccent, var\(--tt-accent, #FCC419\)\)\)/.test(css) && /C\.rbColor\(i, get\("tt\.accent", "#FCC419"\)\)/.test(give));
 }

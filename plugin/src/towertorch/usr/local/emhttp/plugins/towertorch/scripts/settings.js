@@ -2970,8 +2970,8 @@
       wrapInfo.appendChild(cHelp);
 
       var cAbout = card(T("Über", "About"));
-      cAbout.appendChild(el("p", "tt-set-prose", T("TowerTorch ist ein kostenloses Plugin für Unraids Docker-, Plugin- und VM-Tabs, gebaut von einem einzelnen Ritter an Abenden und Wochenenden, ohne Konto, ohne Telemetrie und ohne Werbung.", "TowerTorch is a free plugin for Unraid's Docker, Plugins and VM tabs, built by one knight on evenings and weekends, with no accounts, no telemetry and no ads.")));
-      cAbout.appendChild(el("p", "tt-set-prose", T("Wenn es sich einen Platz auf deinem Server verdient hat, wirf deinem Ritter eine Münze zu: Das hilft bei den Kosten und hält das Projekt am Leben.", "If it has earned a place on your server, toss a coin to your knight: it helps cover the costs and keeps the project alive.")));
+      cAbout.appendChild(el("p", "tt-set-prose", T("TowerTorch schmiede ich ganz allein, in meiner Freizeit, an einem Schreibtisch, der schon bessere Burgen gesehen hat. Ich bin ein einfacher Ritter ohne volle Schatzkammer und meine Apps bringen mir keinen einzigen Taler ein. Jede Zeile Code, jede Übersetzung und jeder gefixte Fehler entsteht in meinen freien Stunden.", "I forge TowerTorch all on my own, in my spare time, at a desk that has seen better castles. I'm a simple knight without a full treasury, and my apps don't earn me a single coin. Every line of code, every translation and every bug I fix comes out of my free hours.")));
+      cAbout.appendChild(el("p", "tt-set-prose", T("Leistet dir TowerTorch treue Dienste, dann wirf deinem Ritter eine Münze zu. Das hilft mir wirklich, hält das Feuer in der Schmiede am Brennen und zahlt den Kaffee oder die Spezi. Je nach Laune.", "If TowerTorch serves you well, toss a coin to your knight. It really helps, keeps the fire in the forge burning and pays for the coffee or the cola. Depends on my mood.")));
       // The give row in its house form: hosted pages first, the wallet last. Each opens its window
       // in the page (give.js) and keeps its address for a middle click.
       var give = el("div", "tt-rbtn-rows tt-set-give"), G = window.TTGive || {};
