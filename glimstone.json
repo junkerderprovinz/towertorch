@@ -3,13 +3,13 @@
     {
       "name": "plugin",
       "mode": "port",
-      "version": "5.2.3",
+      "version": "5.3.0",
       "versionFile": "plugin/src/towertorch/usr/local/emhttp/plugins/towertorch/scripts/settings.js"
     },
     {
       "name": "fortress card",
       "mode": "copy",
-      "version": "5.2.3",
+      "version": "5.3.0",
       "files": [
         {
           "from": "packages/core/vanilla/fortress-card.css",

@@ -239,7 +239,7 @@
   function T(d, e) { return de ? d : e; }
   var TT_VER = "@@TTVER@@"; if (TT_VER.indexOf("@@") === 0) TT_VER = "dev";
   // the GlimStone version this UI is built against, bumped by hand whenever its files are recopied
-  var GLS_VER = "5.2.3";
+  var GLS_VER = "5.3.0";
   var REPO = "https://github.com/junkerderprovinz/towertorch";
   var DISCORD = "https://discord.gg/avtvQmvwED";
   var GLS_REPO = "https://github.com/junkerderprovinz/glimstone";
@@ -253,7 +253,7 @@
     whatsNew: "Neuigkeiten", check: "Nach Updates suchen", checking: "Prüfe …", unchecked: "Noch nicht geprüft", current: "Aktuell", checked: "Zuletzt geprüft {when}",
     available: "Update auf {version} verfügbar", failed: "Prüfung fehlgeschlagen", plugins: "Im Plugins-Tab aktualisieren",
     unreleased: "{version}, kein veröffentlichter Stand",
-    components: "Komponenten", componentsHint: "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.", design: "Design-System",
+    components: "Komponenten", componentsHint: "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.", design: "Das Design-System, aus dem die Oberfläche gebaut ist.",
     engineHint: "Der Dienst, der auf dem Server läuft: Er startet die Container nach dem Startplan, misst ihre Last und setzt ihre Limits.",
     kit: {
       Yggdrasil: "Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.",
@@ -264,7 +264,7 @@
     whatsNew: "What's new", check: "Check for updates", checking: "Checking …", unchecked: "Not checked yet", current: "Up to date", checked: "Last checked {when}",
     available: "Update to {version} available", failed: "Check failed", plugins: "Update in the Plugins tab",
     unreleased: "{version}, not a released build",
-    components: "Components", componentsHint: "Everything {app} is made of or brings along, with its version.", design: "Design system",
+    components: "Components", componentsHint: "Everything {app} is made of or brings along, with its version.", design: "The design system the screens are built from.",
     engineHint: "The service that runs on the server: it starts the containers by their start plan, measures their load and sets their limits.",
     kit: {
       Yggdrasil: "Used when devices connect directly through your own relay.",
@@ -3151,7 +3151,6 @@
     var W = CARD_TEXT, c = card(W.components, fill(W.componentsHint, { app: "TowerTorch" }));
     var rows = el("ul", "tt-ver-rows"), engine = componentRow("Engine", W.engineHint, "", REPO);
     var gls = componentRow("GlimStone", W.design, GLS_VER, GLS_REPO);
-    gls.license("AGPL-3.0", GLS_REPO + "/blob/main/LICENSE");
     rows.appendChild(engine.li);
     rows.appendChild(gls.li);
     c.appendChild(rows);
@@ -3161,13 +3160,12 @@
       else engine.status(T("unbekannt", "unknown"), "warn");
       ((st && st.components) || []).forEach(function (k) {
         var row = componentRow(k.name, W.kit[k.name] || k.hint[LANG] || k.hint.en, k.version, k.repoUrl);
-        row.license(k.license, k.licenseUrl);
         rows.insertBefore(row.li, gls.li);
       });
     }).catch(function () { engine.status(T("nicht erreichbar", "not reachable"), "fail"); });
     return c;
   }
-  // A row's end holds its status, then its licence, button and number on one line, so on a narrow
+  // A row's end holds its status, then its button and number on one line, so on a narrow
   // card they move under the name together and a long status takes a line of its own above them.
   // Every (i) on the card reads as a sentence, so a hint without its closing mark gets a full stop.
   function componentRow(name, hint, ver, repo) {
@@ -3181,11 +3179,6 @@
     return {
       li: li,
       number: function (v) { put(verNumber(v, repo)); },
-      license: function (name, url) {
-        var a = el("a", "tt-ver-lic", name);
-        a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
-        tail.insertBefore(a, num);
-      },
       // stands in place of a number the part could not give
       status: function (text, tone) {
         var s = el("span", "tt-ver-status", text); s.setAttribute("data-tone", tone);

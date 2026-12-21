@@ -3016,3 +3016,71 @@ html.tt-popups-on #dropdown-supportPopup.dropdown-menu li > a:hover {
   background: var(--tt-hover) !important; color: var(--tt-text, #e6e6e6) !important;
 }
 html.tt-popups-on #dropdown-supportPopup.dropdown-menu li > a i { color: var(--tt-text-dim2, #6f6f6f) !important; width: 16px !important; }
+
+/* Browsers without relative colours, such as Chromium before 119 and Firefox before 128, drop every
+   token above that is worked out from the tone or the accent, which leaves cards clear and text in
+   the browser's own colour. Each of those tokens stands here once more with a plain value, the
+   stone of the default accent whatever the tone, as GlimStone does it. */
+@supports not (color: oklch(from red l c h)) {
+  html {
+    --tt-dark-base: #13100b;
+    --tt-dark-1: #201e18;
+    --tt-dark-2: #2e2b25;
+    --tt-dark-3: #403d37;
+    --tt-dark-window: #2a2722;
+    --tt-dark-line: #302e28;
+  }
+  html {
+    --tt-dark-text: #f0eeeb;
+    --tt-dark-text-chip: #c0bdb8;
+    --tt-dark-text-dim: #98958e;
+    --tt-accent-ink: var(--tt-accent-ink-dark, color-mix(in oklab, var(--tt-accent), white 25%));
+    --tt-hover-dark: #423822;
+    --tt-hover-raised-dark: #534933;
+    --tt-ink-on-dark: var(--tt-accent-ink-dark, color-mix(in oklab, var(--tt-accent), white 25%));
+    --tt-dark-track-off: #716e68;
+    --tt-dark-knob: #181610;
+  }
+  html.Theme--white,
+  html.Theme--azure {
+    --tt-surface-1: #fefefd;
+    --tt-surface-2: #f1f0ec;
+    --tt-surface-3: #e1dfdb;
+    --tt-surface-base: #f8f7f3;
+    --tt-text: #181612;
+    --tt-text-dim: #6c6962;
+    --tt-text-chip: #524f49;
+    --tt-toggle-track-off: #8e8c86;
+    --tt-line-solid: #e1dfdb;
+    --tt-hover: #e4d8be;
+    --tt-hover-raised: #dbd0b6;
+    --tt-accent-ink: var(--tt-accent-ink-light, color-mix(in oklab, var(--tt-accent), black 42%));
+  }
+  .tt-pop, .tt-menu, .tt-win, .tt-rowmenu, .tt-cpop, .tt-bulkbar, #tt-settings .tt-set-empty, html.tt-popups-on #alternateView .tt-av-win,
+  html.tt-popups-on #alternateView .alternateViewContent,
+  html.tt-popups-on :is(.sweet-alert, .swal-modal, .ui-dialog, .bg-popover, ul.dropdown-menu.dropdown-context, #guiSearchBoxSpan, #tt-cmd) {
+    --tt-accent-ink: var(--tt-accent-ink-dark, color-mix(in oklab, var(--tt-accent), white 25%));
+  }
+  @media (prefers-contrast: more) {
+    html {
+      --tt-dark-text-chip: #dad7d1;
+      --tt-dark-text-dim: #c0bdb8;
+      --tt-dark-line: #8f8c85;
+    }
+    html.Theme--white,
+    html.Theme--azure {
+      --tt-text-chip: #35332d;
+      --tt-text-dim: #524f49;
+      --tt-line-solid: #716e68;
+    }
+  }
+  html[data-oled]:is(.Theme--black, .Theme--gray) {
+    --tt-dark-1: #1d1a15;
+    --tt-dark-2: #2b2923;
+    --tt-dark-3: #393630;
+    --tt-dark-window: #2b2923;
+    --tt-dark-line: #2b2923;
+    --tt-hover-dark: #3a301b;
+    --tt-hover-raised-dark: #524832;
+  }
+}
