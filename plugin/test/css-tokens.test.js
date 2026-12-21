@@ -47,7 +47,10 @@ for (const f of sheets) {
 console.log('\nEvery call site falls back to the colour its token holds');
 {
   const tokens = fs.readFileSync(TOKENS, 'utf8');
-  const sources = files(ROOT, ['.css', '.js', '.php', '.page']).map((f) => [f, fs.readFileSync(f, 'utf8')]);
+  // A file GlimStone hands over as a copy keeps GlimStone's own fallbacks.
+  const copies = JSON.parse(fs.readFileSync(path.join(ROOT, '..', '..', 'glimstone.json'), 'utf8')).targets
+    .flatMap((t) => (t.files || []).map((x) => path.resolve(ROOT, '..', '..', x.to)));
+  const sources = files(ROOT, ['.css', '.js', '.php', '.page']).filter((f) => !copies.includes(path.resolve(f))).map((f) => [f, fs.readFileSync(f, 'utf8')]);
   const { rgba } = require('./colour');
   const hex = (c) => '#' + c.slice(0, 3).map((x) => x.toString(16).padStart(2, '0')).join('');
   for (const name of ['--tt-ok', '--tt-warn', '--tt-err', '--tt-info']) {

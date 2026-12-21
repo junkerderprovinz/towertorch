@@ -44,7 +44,10 @@ function parseRules(css, sheet) {
       if (open < 0 || open > endAt || (close >= 0 && close < open)) { i = close < 0 ? endAt : close + 1; return; }
       const head = src.slice(i, open).trim();
       if (head.startsWith('@')) {
-        if (/^@(media|supports|layer)\b/.test(head)) { media.push(head); i = open + 1; block(endAt); media.pop(); continue; }
+        // The cascade resolves relative colours, as the browsers TowerTorch runs in do, so the
+        // plain values for a browser without them never apply here.
+        const skip = /^@supports not \(color: oklch\(from /.test(head);
+        if (!skip && /^@(media|supports|layer)\b/.test(head)) { media.push(head); i = open + 1; block(endAt); media.pop(); continue; }
         let d = 1, k = open + 1;
         for (; k < src.length && d; k++) { if (src[k] === '{') d++; else if (src[k] === '}') d--; }
         i = k; continue;
