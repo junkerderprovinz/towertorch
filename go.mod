@@ -4,7 +4,7 @@ go 1.26.10
 
 toolchain go1.27.5
 
-require github.com/junkerderprovinz/parleyport v1.5.6-0.20261221015334-e933d26ff2b4
+require github.com/junkerderprovinz/parleyport v1.5.6
 
 require (
 	filippo.io/age v1.4.0 // indirect
