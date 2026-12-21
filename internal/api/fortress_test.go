@@ -23,6 +23,7 @@ type fakeDoor struct {
 	left     bool
 	removed  bool
 	changed  bool
+	out      bool
 	device   string
 	members  []kitfortress.Member
 	removals []fortress.Removal
@@ -46,6 +47,22 @@ func (d *fakeDoor) Remove(id string) error {
 func (d *fakeDoor) Removed() bool { return d.removed }
 
 func (d *fakeDoor) PhraseChanged() bool { return d.changed }
+
+func (d *fakeDoor) SteppedOut() bool { return d.out }
+
+func (d *fakeDoor) StepOut() error {
+	if d.err == nil {
+		d.out = true
+	}
+	return d.err
+}
+
+func (d *fakeDoor) Rejoin() error {
+	if d.err == nil {
+		d.out = false
+	}
+	return d.err
+}
 
 func (d *fakeDoor) Leave() error {
 	d.left = true
@@ -78,6 +95,7 @@ type cardState struct {
 	Device        string             `json:"device"`
 	RemovedHere   bool               `json:"removedHere"`
 	PhraseChanged bool               `json:"phraseChanged"`
+	SteppedOut    bool               `json:"steppedOut"`
 	Members       []map[string]any   `json:"members"`
 	Removed       []fortress.Removal `json:"removed"`
 }
@@ -223,6 +241,25 @@ func TestLeavingAsksTheDoorAndAnswersTheNewState(t *testing.T) {
 	s.Door = &fakeDoor{err: fortress.ErrNotMember}
 	if rec := call(s, http.MethodPost, "/api/fortress/leave", ""); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"notMember"`) {
 		t.Errorf("leave outside = %d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestSteppingOutAndRejoiningAnswerTheNewState(t *testing.T) {
+	d := &fakeDoor{device: "Tower"}
+	s := &Server{Store: &memStore{}, Door: d}
+	rec := call(s, http.MethodPost, "/api/fortress/out", "")
+	if got := state(t, rec.Body.Bytes()); rec.Code != http.StatusOK || !got.Joined || !got.SteppedOut {
+		t.Fatalf("step out = %d %s", rec.Code, rec.Body)
+	}
+	rec = call(s, http.MethodPost, "/api/fortress/rejoin", "")
+	if got := state(t, rec.Body.Bytes()); rec.Code != http.StatusOK || !got.Joined || got.SteppedOut {
+		t.Fatalf("rejoin = %d %s", rec.Code, rec.Body)
+	}
+	s.Door = &fakeDoor{err: fortress.ErrNotMember}
+	for _, path := range []string{"/api/fortress/out", "/api/fortress/rejoin"} {
+		if rec := call(s, http.MethodPost, path, ""); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"notMember"`) {
+			t.Errorf("%s outside = %d %s", path, rec.Code, rec.Body)
+		}
 	}
 }
 

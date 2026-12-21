@@ -17,7 +17,8 @@ $sock  = getenv('TT_SOCK') ?: '/var/run/towertorch.sock';
 // the one way in from a browser.
 // maintenance/maintenancerun/maintenancestop: the maintenance plan and its run; fortressjoin
 // takes the fortress phrase, which the engine turns into its keys and never keeps, and
-// fortressleave takes TowerTorch out again. fortressremove takes another member out by its id.
+// fortressleave takes TowerTorch out again. fortressout steps out and keeps the membership
+// for fortressrejoin. fortressremove takes another member out by its id.
 // fortress is the state the settings card draws, and fortressmember another member's status and log.
 // folderimport: the folders another folder plugin keeps, read only, for the folder view to take over.
 // notifyhub: whether a TollRoll of the fortress sends the alerts, for the note on the Notifications card.
@@ -25,11 +26,11 @@ $sock  = getenv('TT_SOCK') ?: '/var/run/towertorch.sock';
 // and put back by the engine on the way in. notifytest sends a test to one of them.
 $allow = ['state' => ['GET'], 'stats' => ['GET'], 'action' => ['POST'], 'limits' => ['GET', 'POST'], 'restartpolicy' => ['POST'], 'plan' => ['GET', 'PUT'], 'apply' => ['POST'], 'config' => ['GET', 'PUT'], 'vms' => ['GET'], 'vmlimits' => ['POST'],
           'fortressstatus' => ['GET'], 'fortresslog' => ['GET'],
-          'maintenance' => ['GET', 'PUT'], 'maintenancerun' => ['POST'], 'maintenancestop' => ['POST'], 'fortressjoin' => ['POST'], 'fortressleave' => ['POST'], 'fortressremove' => ['POST'],
+          'maintenance' => ['GET', 'PUT'], 'maintenancerun' => ['POST'], 'maintenancestop' => ['POST'], 'fortressjoin' => ['POST'], 'fortressleave' => ['POST'], 'fortressout' => ['POST'], 'fortressrejoin' => ['POST'], 'fortressremove' => ['POST'],
           'fortress' => ['GET'], 'fortressmember' => ['GET'], 'folderimport' => ['GET'], 'notifyhub' => ['GET'],
           'notify' => ['GET', 'PUT'], 'notifytest' => ['POST']];
 $route = ['fortressstatus' => 'fortress/v1/status', 'fortresslog' => 'fortress/v1/log',
-          'maintenancerun' => 'maintenance/run', 'maintenancestop' => 'maintenance/stop', 'fortressjoin' => 'fortress/join', 'fortressleave' => 'fortress/leave', 'fortressremove' => 'fortress/remove', 'fortressmember' => 'fortress/member', 'notifytest' => 'notify/test'];
+          'maintenancerun' => 'maintenance/run', 'maintenancestop' => 'maintenance/stop', 'fortressjoin' => 'fortress/join', 'fortressleave' => 'fortress/leave', 'fortressout' => 'fortress/out', 'fortressrejoin' => 'fortress/rejoin', 'fortressremove' => 'fortress/remove', 'fortressmember' => 'fortress/member', 'notifytest' => 'notify/test'];
 
 $path   = isset($_GET['path']) ? preg_replace('/[^a-z]/', '', $_GET['path']) : '';
 $method = $_SERVER['REQUEST_METHOD'];
