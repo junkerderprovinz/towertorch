@@ -3,7 +3,7 @@
   <!ENTITY name      "towertorch">
   <!ENTITY slug      "towertorch">
   <!ENTITY author    "Junker der Provinz">
-  <!ENTITY version   "1.7.1">
+  <!ENTITY version   "1.7.2">
   <!ENTITY gitURL    "https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/plugin">
   <!ENTITY pluginURL "&gitURL;/&slug;.plg">
   <!ENTITY pkgURL    "https://github.com/junkerderprovinz/towertorch/releases/download/v&version;">
@@ -28,6 +28,24 @@
 </ICON>
 
 <CHANGES>
+### 1.7.2
+The About card and the give windows tell who forges TowerTorch, and a call to another app survives a dropped relay connection.
+
+✨ **Added**
+- **Who forges TowerTorch.** The About card on the Info tab tells that one knight builds TowerTorch in his spare time without earning a coin, and that a tip keeps the fire in the forge burning.
+
+🎨 **Design**
+- **The give windows ask the same way.** The donation window opens with the appeal from the About card and asks you to toss a coin to your knight. The crypto window asks for a currency instead.
+
+⚡ **Improved**
+- **Fresh building blocks.** ParleyPort 1.5.7.
+
+🐛 **Fixed**
+- **Calls survive a dropped relay connection.** A call that only reads from another app (GET or HEAD) and was waiting when the relay connection broke is sent again on the new connection instead of failing.
+
+🌐 **Translations**
+- **The new texts are in German and English**, like the rest of TowerTorch.
+
 ### 1.7.1
 TowerTorch can step out of its fortress for a while and come back without the phrase, and it moves to GlimStone 5.3.0.
 
