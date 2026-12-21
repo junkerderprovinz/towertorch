@@ -247,7 +247,7 @@ func TestLeavingAsksTheDoorAndAnswersTheNewState(t *testing.T) {
 func TestSteppingOutAndRejoiningAnswerTheNewState(t *testing.T) {
 	d := &fakeDoor{device: "Tower"}
 	s := &Server{Store: &memStore{}, Door: d}
-	rec := call(s, http.MethodPost, "/api/fortress/stepout", "")
+	rec := call(s, http.MethodPost, "/api/fortress/out", "")
 	if got := state(t, rec.Body.Bytes()); rec.Code != http.StatusOK || !got.Joined || !got.SteppedOut {
 		t.Fatalf("step out = %d %s", rec.Code, rec.Body)
 	}
@@ -256,7 +256,7 @@ func TestSteppingOutAndRejoiningAnswerTheNewState(t *testing.T) {
 		t.Fatalf("rejoin = %d %s", rec.Code, rec.Body)
 	}
 	s.Door = &fakeDoor{err: fortress.ErrNotMember}
-	for _, path := range []string{"/api/fortress/stepout", "/api/fortress/rejoin"} {
+	for _, path := range []string{"/api/fortress/out", "/api/fortress/rejoin"} {
 		if rec := call(s, http.MethodPost, path, ""); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"error":"notMember"`) {
 			t.Errorf("%s outside = %d %s", path, rec.Code, rec.Body)
 		}

@@ -207,7 +207,7 @@ func (s *Server) Handler() http.Handler {
 		mux.HandleFunc("GET /api/fortress/member", s.handleMember)
 		mux.HandleFunc("POST /api/fortress/join", s.handleJoin)
 		mux.HandleFunc("POST /api/fortress/leave", s.handleLeave)
-		mux.HandleFunc("POST /api/fortress/stepout", s.handleStepOut)
+		mux.HandleFunc("POST /api/fortress/out", s.handleStepOut)
 		mux.HandleFunc("POST /api/fortress/rejoin", s.handleRejoin)
 		mux.HandleFunc("POST /api/fortress/remove", s.handleRemove)
 	}
