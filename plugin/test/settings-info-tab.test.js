@@ -53,6 +53,10 @@ console.log('\nThe last tab is Info, with four cards in GlimStone order');
   const order = [...block.matchAll(/wrapInfo\.appendChild\((versionCard|componentsCard)\(\)\)|card\(T\("([^"]+)", "([^"]+)"\)\)/g)].map((m) => m[1] || m[3]);
   ok('Version, Components, Help, About', order.join(',') === 'versionCard,componentsCard,Help,About', order.join(','));
   ok('About is called About alone', /card\(T\("Über", "About"\)\)/.test(block));
+  const forge = block.indexOf('"I forge TowerTorch all on my own, in my spare time, at a desk that has seen better castles.');
+  const coin = block.indexOf('"If TowerTorch serves you well, toss a coin to your knight. It really helps, keeps the fire in the forge burning and pays for the coffee or the cola. Depends on my mood."');
+  ok('About tells who forges TowerTorch, in German too', forge > 0 && block.includes('T("TowerTorch schmiede ich ganz allein, in meiner Freizeit,'));
+  ok('the coin sentence follows it and stands before the give row, in German too', coin > forge && coin < block.indexOf('buymeacoffee') && block.includes('zahlt den Kaffee oder die Spezi. Je nach Laune."'));
   for (const url of ['https://buymeacoffee.com/junkerderprovinz', 'https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS', 'https://junkerderprovinz.github.io/junkerderprovinz/', 'href: REPO }', 'href: DISCORD }']) {
     ok('About and Help reach ' + url, block.includes(url));
   }
