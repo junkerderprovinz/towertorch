@@ -104,7 +104,7 @@ func TestTheStatusRefusesATCPConnection(t *testing.T) {
 
 func TestApplyShowsTheRunOnTheBoard(t *testing.T) {
 	b := &fortress.Board{}
-	s := &Server{Store: &memStore{}, Runner: resultRunner{model.RunResult{Nodes: []model.NodeResult{{Name: "db", State: model.StateFailed, Reason: "x"}}}}, Fortress: b}
+	s := &Server{Docker: &fakeDocker{}, Store: &memStore{}, Runner: resultRunner{model.RunResult{Nodes: []model.NodeResult{{Name: "db", State: model.StateFailed, Reason: "x"}}}}, Fortress: b}
 	rec := httptestApply(t, s)
 	if rec != http.StatusOK {
 		t.Fatalf("apply code = %d", rec)

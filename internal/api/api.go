@@ -694,6 +694,10 @@ func (s *Server) handleApply(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err)
 		return
 	}
+	// Without the container list the plan still runs, as it was saved.
+	if cs, derr := s.Docker.List(r.Context()); derr == nil {
+		plan = orchestrator.WithNetworkDeps(plan, cs)
+	}
 	if s.Fortress != nil {
 		s.Fortress.RunStarted()
 	}

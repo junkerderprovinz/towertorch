@@ -87,14 +87,17 @@ type apiMount struct {
 }
 
 type apiContainer struct {
-	ID              string            `json:"Id"`
-	Names           []string          `json:"Names"`
-	Image           string            `json:"Image"`
-	State           string            `json:"State"`
-	Status          string            `json:"Status"`
-	Ports           []apiPort         `json:"Ports"`
-	Mounts          []apiMount        `json:"Mounts"`
-	Labels          map[string]string `json:"Labels"`
+	ID         string            `json:"Id"`
+	Names      []string          `json:"Names"`
+	Image      string            `json:"Image"`
+	State      string            `json:"State"`
+	Status     string            `json:"Status"`
+	Ports      []apiPort         `json:"Ports"`
+	Mounts     []apiMount        `json:"Mounts"`
+	Labels     map[string]string `json:"Labels"`
+	HostConfig struct {
+		NetworkMode string `json:"NetworkMode"`
+	} `json:"HostConfig"`
 	NetworkSettings struct {
 		Networks map[string]apiNetwork `json:"Networks"`
 	} `json:"NetworkSettings"`
@@ -123,17 +126,18 @@ func (c *Client) List(ctx context.Context) ([]model.Container, error) {
 			ports = c.portsFor(ctx, r.ID)
 		}
 		out = append(out, model.Container{
-			ID:       r.ID,
-			Name:     firstName(r.Names),
-			Image:    r.Image,
-			State:    r.State,
-			ExitCode: exitCodeFromStatus(r.Status),
-			Health:   healthFromStatus(r.Status),
-			Network:  net,
-			IP:       ip,
-			Ports:    ports,
-			Mounts:   formatMounts(r.Mounts),
-			Labels:   r.Labels,
+			ID:          r.ID,
+			Name:        firstName(r.Names),
+			Image:       r.Image,
+			State:       r.State,
+			ExitCode:    exitCodeFromStatus(r.Status),
+			Health:      healthFromStatus(r.Status),
+			Network:     net,
+			IP:          ip,
+			Ports:       ports,
+			Mounts:      formatMounts(r.Mounts),
+			Labels:      r.Labels,
+			NetworkMode: r.HostConfig.NetworkMode,
 		})
 	}
 	return out, nil

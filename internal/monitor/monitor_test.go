@@ -144,6 +144,31 @@ func TestBandwidthAppliedToRunningOnly(t *testing.T) {
 	}
 }
 
+// Docker reports a container on another's network with no network of its own,
+// only the network mode, and its namespace is the other container's.
+func TestBandwidthSkipsSharedContainerNetwork(t *testing.T) {
+	fd := &fakeDocker{list: []model.Container{
+		{Name: "qbittorrent", State: "running", NetworkMode: "container:1556d555d529"},
+	}}
+	sh := &fakeShaper{}
+	nt := &fakeNotifier{}
+	m := &Monitor{
+		Docker:   fd,
+		Config:   fakeCfg{c: model.Config{ShapeIface: "eth0", Bandwidths: []model.Bandwidth{{Name: "qbittorrent", EgressKbit: 2000}}}},
+		Pidder:   fakePidder{pids: map[string]int{"qbittorrent": 4242}},
+		Shaper:   sh,
+		Notifier: nt,
+		Now:      time.Now,
+	}
+	m.Tick(context.Background())
+	if len(sh.applied) != 0 {
+		t.Fatalf("shaping qbittorrent would shape the container it shares its network with, got %v", sh.applied)
+	}
+	if len(nt.n) != 1 {
+		t.Fatalf("the skipped container should notify once, got %v", nt.n)
+	}
+}
+
 func TestBandwidthClearedOnRemoval(t *testing.T) {
 	fd := &fakeDocker{list: []model.Container{{Name: "up", State: "running", Network: "br0.20"}}}
 	sh := &fakeShaper{}
