@@ -10,6 +10,8 @@
 //   · the tooltip and the info bubble part: a control's tooltip names it, small and inverted,
 //     and waits 500ms for the pointer to rest unless another has just closed; an (i) explains,
 //     so its bubble opens at once on the window's surface
+//   · a touch screen has no hover: a tap runs a control without a tooltip turning up afterwards,
+//     and holding the control shows it instead, swallowing the click the release brings
 //   · with master theming off a raw title stays native, and TowerTorch's own texts, which have no
 //     native balloon to fall back on, still open the bubble
 const fs = require('fs');
@@ -66,10 +68,10 @@ const tick = () => { const f = frames; frames = []; f.forEach((fn) => fn()); };
 const later = (ms) => { now += ms; timers.forEach((t) => { if (t.fn && t.at <= now) { const f = t.fn; t.fn = null; f(); } }); };
 window.TTTheme = require('./theme-place')(window, document);
 const header = read('scripts/header.js');
-const decl = (/var ttTipBound = false, ttTipCur = null, ttTipKeys = false;\n  var ttTipFrame = 0, ttTipAt = "";\n  var ttTipWait = 0, ttTipShut = 0;/.exec(header) || [''])[0];
+const decl = (/var ttTipBound = false, ttTipCur = null, ttTipKeys = false;\n  var ttTipFrame = 0, ttTipAt = "";\n  var ttTipWait = 0, ttTipShut = 0;\n  var ttTipTouch = 0, ttTipHold = 0, ttTipHeld = null;/.exec(header) || [''])[0];
 ok('the last-input flag is declared with the bubble state', !!decl);
 const wire = new Function('document', 'window',
-  decl + '\n' + ['ttTipEl', 'ttTipInfo', 'ttTipWarm', 'ttTipHide', 'ttTipFollow', 'ttTipShow', 'ttTipOpen', 'ttWireTips'].map((f) => grabFn(header, f)).join('\n') + '\nttWireTips(); return { hide: ttTipHide };')(document, window);
+  decl + '\n' + ['ttTipEl', 'ttTipInfo', 'ttTipWarm', 'ttTipHide', 'ttTipFollow', 'ttTipShow', 'ttTipOpen', 'ttTipAnchor', 'ttWireTips'].map((f) => grabFn(header, f)).join('\n') + '\nttWireTips(); return { hide: ttTipHide };')(document, window);
 const fire = (type, e) => (listeners[type] || []).forEach((fn) => fn(Object.assign({ type }, e)));
 const open = () => !!bubble && bubble.style.display === 'block';
 
@@ -215,6 +217,78 @@ console.log('\nA tooltip names a control and waits, an info bubble explains at o
   fire('focusout', { target: save, relatedTarget: null });
 }
 
+console.log('\nA touch screen holds a control to read it, a mouse hovers');
+{
+  later(1000);
+  const touch = (type, target) => fire(type, { target, pointerType: 'touch' });
+  const info = new El({ 'data-tip': 'What the setting does' }, ['tt-info']);
+  touch('pointerdown', info);
+  touch('pointerup', info);
+  fire('mouseover', { target: info });
+  ok('a tap on an (i) opens its bubble', open() && bubble.textContent === 'What the setting does');
+  touch('pointerdown', new El({}));
+  ok('a tap elsewhere closes it', !open());
+
+  const stop = new El({ 'data-tip': 'Stop' });
+  touch('pointerdown', stop);
+  touch('pointerup', stop);
+  fire('mouseover', { target: stop });
+  later(1000);
+  ok('a tap on a control runs it without a tooltip turning up afterwards', !open());
+
+  touch('pointerdown', stop);
+  later(449);
+  ok('a hold shorter than the long press shows nothing yet', !open());
+  later(1);
+  ok('holding a control shows its tooltip', open() && bubble.textContent === 'Stop');
+  let menu = false;
+  fire('contextmenu', { target: stop, preventDefault() { menu = true; } });
+  ok('the long press opens no context menu over it', menu);
+  let stopped = false, prevented = false;
+  touch('pointerup', stop);
+  fire('click', { target: stop, preventDefault() { prevented = true; }, stopPropagation() { stopped = true; } });
+  ok('the click that ends the hold does not run the control', prevented && stopped);
+  ok('and the tooltip stays to be read', open());
+  touch('pointerdown', new El({}));
+  ok('a tap elsewhere closes it again', !open());
+
+  let ran = true;
+  touch('pointerdown', stop);
+  touch('pointerup', stop);
+  fire('click', { target: stop, preventDefault() { ran = false; }, stopPropagation() { ran = false; } });
+  ok('the next tap on it runs the control as usual', ran);
+
+  touch('pointerdown', stop);
+  later(200);
+  touch('pointercancel', stop);
+  later(1000);
+  ok('a finger that starts to scroll shows nothing', !open());
+
+  const tab = new El({ 'data-tt-tip': 'Docker' }, ['tt-navdrag']);
+  touch('pointerdown', tab);
+  later(1000);
+  ok('a long press on a tab is left to arranging the tabs', !open());
+  touch('pointerup', tab);
+
+  const raw = new El({ title: 'Unraid help' });
+  touch('pointerdown', raw);
+  later(450);
+  ok('a raw title shows on a hold as well', open() && bubble.textContent === 'Unraid help' && raw.getAttribute('title') === null);
+  touch('pointerup', raw);
+  touch('pointerdown', new El({}));
+
+  later(1000);
+  fire('pointerdown', { target: new El({}), pointerType: 'mouse' });
+  fire('mouseover', { target: stop });
+  later(500);
+  ok('a mouse still opens the tooltip by hovering', open() && bubble.textContent === 'Stop');
+  fire('mouseout', { target: stop, relatedTarget: null });
+
+  const css = read('sheets/TowerTorch.Header.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  ok('a held control selects no text and opens no callout on a touch screen',
+    /@media \(hover: none\) \{\s*:is\(\[data-tip\], \[data-tt-tip\]\) \{[^}]*-webkit-touch-callout: none;[^}]*user-select: none;/.test(css));
+}
+
 console.log('\nThe two looks');
 {
   const { candidates, tokens, resolve } = require('./cascade');
@@ -239,7 +313,7 @@ console.log('\nThe two looks');
 console.log('\nA Dashboard tile keeps its title');
 {
   const js = read('scripts/header.js');
-  ok('the hover bubble leaves a tbody title alone, Unraid keys the tile by it', /e\.target\.closest\("\[data-tt-tip\], \[data-tip\], \[title\]"\) : null;[\s\S]{0,300}if \(!t \|\| t\.tagName === "TBODY"\) return;/.test(js));
+  ok('the hover bubble leaves a tbody title alone, Unraid keys the tile by it', /el\.closest\("\[data-tt-tip\], \[data-tip\], \[title\]"\) : null;[\s\S]{0,300}if \(!t \|\| t\.tagName === "TBODY"\) return null;/.test(js));
 }
 
 console.log('\nThe sheet');

@@ -2337,6 +2337,7 @@
   var ttTipBound = false, ttTipCur = null, ttTipKeys = false;
   var ttTipFrame = 0, ttTipAt = "";
   var ttTipWait = 0, ttTipShut = 0;
+  var ttTipTouch = 0, ttTipHold = 0, ttTipHeld = null;
   function ttTipEl() {
     var d = document.getElementById("tt-tipfloat");
     if (!d) { d = document.createElement("div"); d.id = "tt-tipfloat"; document.body.appendChild(d); }
@@ -2393,6 +2394,23 @@
     ttTipShow(t);
     if (!ttTipFrame) ttTipFrame = window.requestAnimationFrame(ttTipFollow);
   }
+  function ttTipAnchor(el) {
+    var t = el && el.closest ? el.closest("[data-tt-tip], [data-tip], [title]") : null;
+    // A Dashboard tile's title is its key: Unraid hashes it into the saved layout when the page
+    // starts, and a pointer resting on a tile before then would take it away.
+    if (!t || t.tagName === "TBODY") return null;
+    // A raw title anywhere, on a native control or an icon no script converted, becomes a
+    // bubble here and the OS balloon is suppressed, so every hover text reads the same.
+    if (!t.getAttribute("data-tt-tip") && !t.getAttribute("data-tip")) {
+      // With master theming off a native title stays native. TowerTorch's own texts have no
+      // native balloon to fall back on, so they show either way.
+      if (!document.documentElement.classList.contains("tt-popups-on")) return null;
+      var nt = t.getAttribute("title");
+      if (!nt || !nt.trim()) return null;
+      t.setAttribute("data-tt-tip", nt); t.removeAttribute("title");
+    }
+    return t;
+  }
   function ttWireTips() {
     try {
       if (ttTipBound) return;
@@ -2402,21 +2420,11 @@
         // effect, from the click or from a dialog handing it back, and a bubble opened then would
         // stand where the pointer no longer is until the focus moves on.
         if (e.type === "focusin" && !ttTipKeys) return;
-        var t = e.target && e.target.closest ? e.target.closest("[data-tt-tip], [data-tip], [title]") : null;
-        // A Dashboard tile's title is its key: Unraid hashes it into the saved layout when the page
-        // starts, and a pointer resting on a tile before then would take it away.
-        if (!t || t.tagName === "TBODY") return;
-        // A raw title anywhere, on a native control or an icon no script converted, becomes a
-        // bubble here and the OS balloon is suppressed, so every hover text reads the same.
-        if (!t.getAttribute("data-tt-tip") && !t.getAttribute("data-tip")) {
-          // With master theming off a native title stays native. TowerTorch's own texts have no
-          // native balloon to fall back on, so they show either way.
-          if (!document.documentElement.classList.contains("tt-popups-on")) return;
-          var nt = t.getAttribute("title");
-          if (nt && nt.trim()) { t.setAttribute("data-tt-tip", nt); t.removeAttribute("title"); }
-          else return;
-        }
-        if (t === ttTipCur) return;                                // the bubble already stands on this anchor, or waits to
+        // A touch screen sends a mouseover after every tap, and a tooltip turning up then would
+        // follow an action already taken. There a hold shows it instead.
+        if (e.type === "mouseover" && Date.now() - ttTipTouch < 1000) return;
+        var t = ttTipAnchor(e.target);
+        if (!t || t === ttTipCur) return;                          // the bubble already stands on this anchor, or waits to
         ttTipCur = t;
         if (ttTipWait) { window.clearTimeout(ttTipWait); ttTipWait = 0; }
         if (e.type === "mouseover" && !ttTipInfo(t) && !ttTipWarm()) {
@@ -2435,10 +2443,16 @@
       document.addEventListener("mouseout", out);
       document.addEventListener("focusin", over);
       document.addEventListener("focusout", out);
+      function ttTipLetGo(e) {
+        if (ttTipHold) { window.clearTimeout(ttTipHold); ttTipHold = 0; }
+        if (e.pointerType === "touch") ttTipTouch = Date.now();
+      }
       // A press means action rather than reading, except on an (i): the glyph does nothing but
       // explain, and a click or a tap is the only way in for someone who does not hover first.
       document.addEventListener("pointerdown", function (e) {
         ttTipKeys = false;
+        ttTipHeld = null;
+        ttTipLetGo(e);
         var info = e.target && e.target.closest ? e.target.closest(".tt-info, .tt-toolsinfo") : null;
         if (info && (info.getAttribute("data-tt-tip") || info.getAttribute("data-tip"))) {
           if (info !== ttTipCur) { ttTipCur = info; ttTipShow(info); }
@@ -2446,7 +2460,26 @@
           return;
         }
         ttTipHide();
+        // Without hover, holding a control is how a touch screen reads its tooltip. A tab keeps
+        // its long press for arranging the tabs.
+        var t = e.pointerType === "touch" ? ttTipAnchor(e.target) : null;
+        if (!t || t.closest(".tt-navdrag")) return;
+        ttTipHold = window.setTimeout(function () {
+          ttTipHold = 0;
+          if (!t.isConnected) return;
+          ttTipHeld = t; ttTipCur = t; ttTipOpen(t);
+        }, 450);
       }, true);
+      document.addEventListener("pointerup", ttTipLetGo, true);
+      document.addEventListener("pointercancel", ttTipLetGo, true);
+      // The release after a hold was for reading, so it neither runs the control nor opens the
+      // browser's menu over it.
+      document.addEventListener("click", function (e) {
+        if (!ttTipHeld) return;
+        if (ttTipHeld.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+        ttTipHeld = null;
+      }, true);
+      document.addEventListener("contextmenu", function (e) { if (ttTipHeld) e.preventDefault(); }, true);
       document.addEventListener("keydown", function () { ttTipKeys = true; }, true);   // the last input, page-wide, since a press on one control can focus another
       window.addEventListener("scroll", ttTipHide, true);          // any scroll de-anchors the fixed bubble, and capture catches inner containers too
       // Escape dismisses the bubble, which is a keyboard user's only way out after tabbing onto an
