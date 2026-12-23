@@ -2453,8 +2453,10 @@
         ttTipKeys = false;
         ttTipHeld = null;
         ttTipLetGo(e);
-        var info = e.target && e.target.closest ? e.target.closest(".tt-info, .tt-toolsinfo") : null;
-        if (info && (info.getAttribute("data-tt-tip") || info.getAttribute("data-tip"))) {
+        // The cards GlimStone shares and other plugins draw their (i) as role="img" with a class
+        // ending in -info, and a tap has to reach those as well.
+        var info = e.target && e.target.closest ? e.target.closest('.tt-info, .tt-toolsinfo, [role="img"][class*="-info"]') : null;
+        if (info && ttTipAnchor(info) === info) {
           if (info !== ttTipCur) { ttTipCur = info; ttTipShow(info); }
           if (!ttTipFrame) ttTipFrame = window.requestAnimationFrame(ttTipFollow);
           return;

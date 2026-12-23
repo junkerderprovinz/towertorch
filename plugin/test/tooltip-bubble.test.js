@@ -38,6 +38,7 @@ class El {
   setAttribute(k, v) { this.attrs[k] = v; }
   removeAttribute(k) { delete this.attrs[k]; }
   closest(sel) {
+    if (/\[role="img"\]/.test(sel) && this.attrs.role === 'img' && this.cls.some((c) => c.endsWith('-info'))) return this;
     const want = sel.match(/\.[\w-]+/g);
     if (want) return want.some((c) => this.cls.includes(c.slice(1))) ? this : null;
     return this.attrs['data-tt-tip'] || this.attrs['data-tip'] || this.attrs.title ? this : null;
@@ -263,6 +264,18 @@ console.log('\nA touch screen holds a control to read it, a mouse hovers');
   touch('pointercancel', stop);
   later(1000);
   ok('a finger that starts to scroll shows nothing', !open());
+
+  const shared = new El({ 'data-tip': 'Where the notice goes', role: 'img' }, ['glim-nc-info']);
+  touch('pointerdown', shared);
+  touch('pointerup', shared);
+  fire('mouseover', { target: shared });
+  ok('a tap opens the (i) of a shared card as well', open() && bubble.textContent === 'Where the notice goes');
+  touch('pointerdown', new El({}));
+  const foreign = new El({ title: 'Updates this container by itself', role: 'img' }, ['sl-au-info']);
+  touch('pointerdown', foreign);
+  ok('and the (i) another plugin puts on the page', open() && bubble.textContent === 'Updates this container by itself');
+  touch('pointerup', foreign);
+  touch('pointerdown', new El({}));
 
   const tab = new El({ 'data-tt-tip': 'Docker' }, ['tt-navdrag']);
   touch('pointerdown', tab);
