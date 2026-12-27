@@ -92,59 +92,52 @@ Docker, Plugins, VMs, Settings) on or off independently, each with its own style
 
 Every picture uses a different accent colour. The server and its apps, shares and addresses are made up.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-1.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-1-light.png" alt="The Docker tab in TowerTorch&#x27;s default gold with nine containers as cards, each with its load, a start plan button and an autostart switch" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-1.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-1-light.png" alt="The Docker tab in TowerTorch&#x27;s default gold with nine containers as cards, each with its load, a start plan button and an autostart switch" width="100%"></picture><br>
+  See your Docker tab as cards or as a list, with live load and the start plan on every container.
+</p>
 
-### Your containers, lined up or laid out
+<br><br>
 
-See your Docker tab as cards or as a list, with live load and the start plan on every container.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-2.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-2-light.png" alt="The Main page in blue with the array, the parity disk and four data disks as tiles" width="100%"></picture><br>
+  The Main page shows your disks as tiles or as a table.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-2.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-2-light.png" alt="The Main page in blue with the array, the parity disk and four data disks as tiles" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-3.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-3-light.png" alt="The Shares page in green with twelve user shares as a list, each with its storage and free space" width="100%"></picture><br>
+  The Shares page shows storage, protection and free space on badges, in a list or on tiles.
+</p>
 
-### Every disk, temperature included
+<br><br>
 
-The Main page shows your disks as tiles or as a table. Fill level and temperature are easy to spot on each one.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-4.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-4-light.png" alt="The Plugins page in violet with twelve installed plugins as tiles" width="100%"></picture><br>
+  Every plugin gets the same logo tile and the same badges for author, version and status.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-3.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-3-light.png" alt="The Shares page in green with twelve user shares as a list, each with its storage and free space" width="100%"></picture></p>
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-5.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-5-light.png" alt="The VMs page in pink with Home Assistant OS, Windows 11, Ubuntu Server and Debian as a list" width="100%"></picture><br>
+  The VMs page shows the cores, memory, disks and graphics of every VM, as a list or as tiles.
+</p>
 
-### Every share and its free space
+<br><br>
 
-Storage, protection and free space sit on badges, in a list or on tiles.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-6.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-6-light.png" alt="The start plan window in teal with a chain from MariaDB and Redis to Nextcloud, over the dimmed Docker list" width="100%"></picture><br>
+  The start plan draws your containers as a chain, each waiting for the ones it depends on.
+</p>
 
-<br>
+<br><br>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-4.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-4-light.png" alt="The Plugins page in violet with twelve installed plugins as tiles" width="100%"></picture></p>
-
-### Your plugins, finally in uniform
-
-Every plugin gets the same logo tile and the same badges for author, version and status.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-5.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-5-light.png" alt="The VMs page in pink with Home Assistant OS, Windows 11, Ubuntu Server and Debian as a list" width="100%"></picture></p>
-
-### Your VMs, one click from booting
-
-Cores, memory, disks and graphics of every VM at a glance, as a list or as tiles.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-6.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-6-light.png" alt="The start plan window in teal with a chain from MariaDB and Redis to Nextcloud, over the dimmed Docker list" width="100%"></picture></p>
-
-### Start order, by who needs whom
-
-Each container waits until the ones it depends on are ready. The plan draws it as a chain.
-
-<br>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-7.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-7-light.png" alt="Unraid&#x27;s login page in TowerTorch&#x27;s dark look with an orange login button" width="100%"></picture></p>
-
-### Even the login fits the look
-
-Your accent, your shape and your logo are on Unraid's login page too, dark or light.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-7.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/towertorch/main/.github/assets/screenshots/towertorch-7-light.png" alt="Unraid&#x27;s login page in TowerTorch&#x27;s dark look with an orange login button" width="100%"></picture><br>
+  Your accent, your shape and your logo are on Unraid's login page too, dark or light.
+</p>
 
 <br>
 
