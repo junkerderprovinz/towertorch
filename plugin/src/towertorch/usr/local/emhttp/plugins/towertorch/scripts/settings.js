@@ -3158,7 +3158,10 @@
     apiRead("state").then(function (st) {
       if (st && st.version) engine.number(String(st.version));
       else engine.status(T("unbekannt", "unknown"), "warn");
-      ((st && st.components) || []).forEach(function (k) {
+      // by name, with ParleyPort last so it stays next to GlimStone
+      ((st && st.components) || []).slice().sort(function (a, b) {
+        return (a.name === "ParleyPort") - (b.name === "ParleyPort") || a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+      }).forEach(function (k) {
         var row = componentRow(k.name, W.kit[k.name] || k.hint[LANG] || k.hint.en, k.version, k.repoUrl);
         rows.insertBefore(row.li, gls.li);
       });
