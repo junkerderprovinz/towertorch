@@ -247,21 +247,26 @@ console.log('\nEvery version reads as text and opens its newest release');
     const c = t.componentsCard(); await tick();
     const rows = c.all().filter((n) => n.cls.has('tt-ver-row'));
     const names = rows.map((r) => r.find('tt-ver-part').textContent);
-    ok('the engine names Yggdrasil and age, and they stand before GlimStone', names.join() === 'Engine,Yggdrasil,age,GlimStone', names.join());
+    ok('the engine names Yggdrasil and age, listed by name before GlimStone', names.join() === 'Engine,age,Yggdrasil,GlimStone', names.join());
     const tip = (r) => r.find('tt-info').getAttribute('data-tip');
-    ok('Yggdrasil\'s (i) says when it is used', tip(rows[1]) === 'Used when devices connect directly through your own relay.', tip(rows[1]));
-    ok('age\'s (i) says what it seals', tip(rows[2]) === 'Seals calls for the device they are meant for, with post-quantum keys.', tip(rows[2]));
+    ok('Yggdrasil\'s (i) says when it is used', tip(rows[2]) === 'Used when devices connect directly through your own relay.', tip(rows[2]));
+    ok('age\'s (i) says what it seals', tip(rows[1]) === 'Seals calls for the device they are meant for, with post-quantum keys.', tip(rows[1]));
     const num = (r) => r.find('tt-ver-tail').find('tt-ver-num');
-    ok('each shows the version the engine carries, opening its project\'s newest release', num(rows[1]).textContent === '0.5.15' && num(rows[1]).href === 'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest'
-      && num(rows[2]).textContent === '1.4.0' && num(rows[2]).href === 'https://github.com/FiloSottile/age/releases/latest');
+    ok('each shows the version the engine carries, opening its project\'s newest release', num(rows[2]).textContent === '0.5.15' && num(rows[2]).href === 'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest'
+      && num(rows[1]).textContent === '1.4.0' && num(rows[1]).href === 'https://github.com/FiloSottile/age/releases/latest');
     ok('a part the engine names shows no licence, though the engine reports one', !c.all().some((n) => n.cls.has('tt-ver-lic')));
     ok('and the stylesheet keeps no licence look', !/tt-ver-lic/.test(css));
     const t2 = load('de', { engine: Promise.resolve({ version: 'v1.5.3', components: kit }) });
     const c2 = t2.componentsCard(); await tick();
     const rows2 = c2.all().filter((n) => n.cls.has('tt-ver-row'));
-    ok('German: both hints', tip(rows2[1]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
-      && tip(rows2[2]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.', tip(rows2[2]));
+    ok('German: both hints', tip(rows2[2]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
+      && tip(rows2[1]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.', tip(rows2[2]));
     ok('German: GlimStone\'s (i) as GlimStone words it', tip(rows2[3]) === 'Das Design-System, aus dem die Oberfläche gebaut ist.', tip(rows2[3]));
+    const family = kit.concat({ name: 'ParleyPort', version: 'v1.6.5', repoUrl: 'https://github.com/junkerderprovinz/parleyport', hint: { en: 'kit', de: 'kit' } });
+    const t4 = load('en', { engine: Promise.resolve({ version: 'v1.5.3', components: family }) });
+    const c4 = t4.componentsCard(); await tick();
+    const listed = c4.all().filter((n) => n.cls.has('tt-ver-row')).map((r) => r.find('tt-ver-part').textContent);
+    ok('ParleyPort stands at the foot, next to GlimStone', listed.join() === 'Engine,age,Yggdrasil,ParleyPort,GlimStone', listed.join());
     const t3 = load('en');
     const c3 = t3.componentsCard(); await tick();
     ok('an engine that names no components adds no rows', c3.all().filter((n) => n.cls.has('tt-ver-row')).length === 2);
