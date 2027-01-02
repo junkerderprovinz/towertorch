@@ -75,12 +75,11 @@ html:is(.Theme--white, .Theme--azure) .glim-nc {
 :is(html.tt-popups-on, #tt-settings) .glim-nc input.glim-nc-sw:checked { background-image: var(--tt-light-sheen-on, none); box-shadow: var(--tt-light-halo, none); }
 .glim-nc *, .glim-nc *::before, .glim-nc *::after { box-sizing: border-box; }
 /* GlimStone's empty state inside a card, which is its surface: the house
-   picture over one title in the muted ink, of one height, so an empty card
-   stands as tall as the next and does not read as a message. Unraid justifies
-   every paragraph, so the title centres itself. */
-.glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 144px; padding: 6px 24px; }
+   picture over one title in the muted ink. Unraid justifies every paragraph,
+   so the title centres itself. */
+.glim-nc-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 24px; }
 .glim-nc-empty .glim-empty-art { display: inline-flex; }
-.glim-nc-empty .glim-empty-art > svg { display: block; width: 96px; height: auto; overflow: visible; }
+.glim-nc-empty .glim-empty-art > svg { display: block; width: auto; height: 160px; max-width: 100%; overflow: visible; }
 .glim-nc .glim-nc-empty-title { margin: 0; color: var(--nc-dim); font-size: 14px; line-height: 20px; text-align: center; }
 
 /* A channel as GlimStone's ConnectionRow: a flat group on the well's surface
@@ -151,14 +150,21 @@ html:is(.Theme--white, .Theme--azure) .glim-nc {
 /* The card's foot, a step further from the rows than they are from each other. */
 .glim-nc-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
-/* A test that failed shakes its button once, and a switch the service turned
-   back shakes too. */
+/* A test that failed shakes its button once, and so do a switch the service
+   turned back and a disabled control under a press. */
 @keyframes glim-nc-shake {
   20%, 60% { transform: translateX(calc(var(--tt-motion-shake-dist, 4px) * -1)); }
   40%, 80% { transform: translateX(var(--tt-motion-shake-dist, 4px)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .glim-nc-shake { animation: glim-nc-shake var(--tt-motion-shake-dur, 360ms) ease-in-out; }
+}
+
+/* While Remove waits for its second press, a darker bar drains across it. */
+@property --nc-drain { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes glim-nc-drain { from { --nc-drain: 100%; } to { --nc-drain: 0%; } }
+@media (prefers-reduced-motion: no-preference) {
+  .glim-nc-armed:not([aria-busy="true"]) { animation: glim-nc-drain 4000ms linear; }
 }
 
 /* The marks: the service's own drawing in its own colours, at one size. */
@@ -351,18 +357,7 @@ html.tt-popups-on[data-oled]:is(.Theme--black, .Theme--gray) .glim-nc-wins {
 }
 /* The clip that ends a long name would cut the descenders below a tight line box, so the box
    reaches a little past the line and gives that room back outside. */
-.glim-nc-tile-name, .glim-nc-tile-sub { max-width: 100%; overflow: hidden; white-space: nowrap; padding-block: .15em; margin-block: -.15em; }
-.glim-nc-tile-name { font-size: 14px; font-weight: 700; }
-/* A second line, such as SMTP under mail, comes in under the pointer and on
-   focus. At rest the name alone sits in the middle, half the line lower. */
-.glim-nc-tile-name:not(:only-child) { translate: 0 7px; }
-.glim-nc-tile-sub { font-size: 12px; opacity: 0; translate: 0 4px; }
-.glim-nc-tilebox:is(:hover, :focus-within) .glim-nc-tile-name { translate: 0 0; }
-.glim-nc-tilebox:is(:hover, :focus-within) .glim-nc-tile-sub { opacity: .9; translate: 0 0; }
-@media (hover: none) {
-  .glim-nc-tile-name:not(:only-child) { translate: 0 0; }
-  .glim-nc-tile-sub { opacity: .9; translate: 0 0; }
-}
+.glim-nc-tile-name { max-width: 100%; overflow: hidden; white-space: nowrap; padding-block: .15em; margin-block: -.15em; font-size: 14px; font-weight: 700; }
 .glim-nc-tile-hinted .glim-nc-tile-text { inset-inline-end: 28px; }
 /* Matrix's black mark would vanish on the tile, so at rest it wears the ink. */
 .glim-nc-wins button.glim-nc-tile[data-kind="matrix"] { --mark-ink: var(--nc-w-ink); }
@@ -378,7 +373,6 @@ html.tt-popups-on[data-oled]:is(.Theme--black, .Theme--gray) .glim-nc-wins {
 .glim-nc-tilebox .glim-nc-info { position: absolute; top: 50%; inset-inline-end: 10px; translate: 0 -50%; }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-tt-motion="off"]) .glim-nc-wins button.glim-nc-tile { transition: background-color var(--tt-motion-control-dur, 150ms), color var(--tt-motion-control-dur, 150ms); }
-  html:not([data-tt-motion="off"]) .glim-nc-wins :is(.glim-nc-tile-name, .glim-nc-tile-sub) { transition: opacity var(--tt-motion-control-dur, 150ms), translate var(--tt-motion-control-dur, 150ms); }
 }
 
 /* The picked channel's fields in the window, on the window's own grounds. */
@@ -458,19 +452,25 @@ html.tt-popups-on .glim-nc-wins button.glim-nc-win-btn:not(.glim-nc-key, .glim-n
    well, as GlimStone 4.8.1 sets them, and the switch its distance from them.
    The theme plugin's hover ground would vanish into the row, so under the
    pointer a row's button fills with the accent, as GlimStone 4.9.2 has it.
-   A test that ran wears its outcome as a wash. */
+   A test that ran wears its outcome as a wash, and Remove the danger colour
+   while it asks. */
 @layer glim-notify-card {
   .glim-nc button.glim-nc-btn { display: inline-flex !important; align-items: center !important; gap: 6px !important; border: none !important; }
   .glim-nc input.glim-nc-sw { margin: 0 !important; }
   .glim-nc .glim-nc-conn-actions > input.glim-nc-sw:not(:last-child) { margin-inline-end: 12px !important; }
-  html.tt-popups-on .glim-nc .glim-nc-conn-actions .glim-nc-btn:not(:hover, :focus-visible, .glim-nc-tone-ok, .glim-nc-tone-bad) { background: var(--nc-btn) !important; }
-  html.tt-popups-on .glim-nc .glim-nc-conn-actions button.glim-nc-btn:not(:disabled, .glim-nc-tone-ok, .glim-nc-tone-bad):is(:hover, :focus-visible) {
+  html.tt-popups-on .glim-nc .glim-nc-conn-actions .glim-nc-btn:not(:hover, :focus-visible, .glim-nc-tone-ok, .glim-nc-tone-bad, .glim-nc-armed) { background: var(--nc-btn) !important; }
+  html.tt-popups-on .glim-nc .glim-nc-conn-actions button.glim-nc-btn:not(:disabled, .glim-nc-tone-ok, .glim-nc-tone-bad, .glim-nc-armed):is(:hover, :focus-visible) {
     background: var(--nc-accent) !important; color: var(--nc-accent-ink) !important;
   }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-tone-ok { background: color-mix(in srgb, var(--nc-ok) 17%, transparent) !important; color: color-mix(in oklab, var(--nc-ok) 60%, var(--nc-shade)) !important; }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-tone-ok:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--nc-ok) 26%, transparent) !important; }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-tone-bad { background: color-mix(in srgb, var(--nc-err) 17%, transparent) !important; color: color-mix(in oklab, var(--nc-err) 60%, var(--nc-shade)) !important; }
   .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-tone-bad:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--nc-err) 26%, transparent) !important; }
+  .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-armed {
+    background: linear-gradient(rgb(0 0 0 / .22) 0 0) left / var(--nc-drain) 100% no-repeat var(--tt-err, #f68482) !important; color: var(--tt-err-fg, #161616) !important;
+  }
+  html:is(.Theme--white, .Theme--azure) .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-armed { background-color: var(--tt-err, #f68482) !important; color: var(--tt-err-fg, #fff) !important; }
+  html[dir="rtl"] .glim-nc .glim-nc-conn-actions button.glim-nc-btn.glim-nc-armed { background-position: right !important; }
   .glim-nc-wins button.glim-nc-tile { border: none !important; }
   .glim-nc-wins .glim-nc-tilebox:is(:hover, :focus-within):not(:has(button:disabled)) button.glim-nc-tile {
     background-color: var(--nc-lit) !important; color: var(--nc-lit-ink) !important; box-shadow: none !important;

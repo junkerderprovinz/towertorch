@@ -108,7 +108,7 @@ const face = (c) => ({
 console.log('\nEvery version reads as text and opens its newest release');
 {
   const pins = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'glimstone.json'), 'utf8')).targets.map((t) => t.version);
-  ok('GlimStone is 5.3.0, and both pins name it', /var GLS_VER = "5\.3\.0";/.test(settings) && pins.join() === '5.3.0,5.3.0', pins.join());
+  ok('GlimStone is 5.5.3, and both pins name it', /var GLS_VER = "5\.5\.3";/.test(settings) && pins.join() === '5.5.3,5.5.3', pins.join());
   const { verNumber, verCmp } = load('en');
   const ui = verNumber('1.2.3', 'https://github.com/junkerderprovinz/towertorch');
   ok('a release number is a link and shows without a v', ui.tag === 'a' && ui.textContent === '1.2.3' && verNumber('v0.9.0', 'R').textContent === '0.9.0');
@@ -231,7 +231,7 @@ console.log('\nEvery version reads as text and opens its newest release');
     ok('each with what it is in its (i), never under its name', rows.every((r) => r.find('tt-info') && r.find('tt-info').getAttribute('data-tip')) && !c.all().some((n) => n.cls.has('tt-ver-sub')));
     const num = (r) => r.find('tt-ver-tail').find('tt-ver-num');
     ok('the engine shows the version that runs, opening the newest release', num(rows[0]).textContent === '1.5.3' && num(rows[0]).href === 'https://github.com/junkerderprovinz/towertorch/releases/latest');
-    ok('GlimStone shows 5.3.0 and opens its newest release', num(rows[1]).textContent === '5.3.0' && num(rows[1]).href === 'https://github.com/junkerderprovinz/glimstone/releases/latest');
+    ok('GlimStone shows 5.5.3 and opens its newest release', num(rows[1]).textContent === '5.5.3' && num(rows[1]).href === 'https://github.com/junkerderprovinz/glimstone/releases/latest');
     ok('a row ends in one part that holds its status, button and number', rows.every((r) => r.kids.length === 2 && r.kids[1].cls.has('tt-ver-end') && r.kids[1].find('tt-ver-tail')));
     ok('GlimStone\'s (i) says what the design system is, as GlimStone words it', rows[1].find('tt-info').getAttribute('data-tip') === 'The design system the screens are built from.');
     ok('no row names a licence', !c.all().some((n) => n.cls.has('tt-ver-lic')));
@@ -249,8 +249,8 @@ console.log('\nEvery version reads as text and opens its newest release');
     const names = rows.map((r) => r.find('tt-ver-part').textContent);
     ok('the engine names Yggdrasil and age, listed by name before GlimStone', names.join() === 'Engine,age,Yggdrasil,GlimStone', names.join());
     const tip = (r) => r.find('tt-info').getAttribute('data-tip');
-    ok('Yggdrasil\'s (i) says when it is used', tip(rows[2]) === 'Used when devices connect directly through your own relay.', tip(rows[2]));
-    ok('age\'s (i) says what it seals', tip(rows[1]) === 'Seals calls for the device they are meant for, with post-quantum keys.', tip(rows[1]));
+    ok('Yggdrasil\'s (i) names what it is', tip(rows[2]) === 'The network that connects devices directly through your own relay.', tip(rows[2]));
+    ok('age\'s (i) names what it is', tip(rows[1]) === 'The encryption that seals calls for the device they are meant for, with post-quantum keys.', tip(rows[1]));
     const num = (r) => r.find('tt-ver-tail').find('tt-ver-num');
     ok('each shows the version the engine carries, opening its project\'s newest release', num(rows[2]).textContent === '0.5.15' && num(rows[2]).href === 'https://github.com/yggdrasil-network/yggdrasil-go/releases/latest'
       && num(rows[1]).textContent === '1.4.0' && num(rows[1]).href === 'https://github.com/FiloSottile/age/releases/latest');
@@ -259,8 +259,8 @@ console.log('\nEvery version reads as text and opens its newest release');
     const t2 = load('de', { engine: Promise.resolve({ version: 'v1.5.3', components: kit }) });
     const c2 = t2.componentsCard(); await tick();
     const rows2 = c2.all().filter((n) => n.cls.has('tt-ver-row'));
-    ok('German: both hints', tip(rows2[2]) === 'Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.'
-      && tip(rows2[1]) === 'Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln.', tip(rows2[2]));
+    ok('German: both hints', tip(rows2[2]) === 'Das Netz, das Geräte über dein eigenes Relay direkt verbindet.'
+      && tip(rows2[1]) === 'Die Verschlüsselung, die Aufrufe mit post-quanten-sicheren Schlüsseln für das Gerät versiegelt, für das sie bestimmt sind.', tip(rows2[2]));
     ok('German: GlimStone\'s (i) as GlimStone words it', tip(rows2[3]) === 'Das Design-System, aus dem die Oberfläche gebaut ist.', tip(rows2[3]));
     const family = kit.concat({ name: 'ParleyPort', version: 'v1.6.5', repoUrl: 'https://github.com/junkerderprovinz/parleyport', hint: { en: 'kit', de: 'kit' } });
     const t4 = load('en', { engine: Promise.resolve({ version: 'v1.5.3', components: family }) });

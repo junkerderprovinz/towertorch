@@ -3,7 +3,7 @@
    their content. They live in <body>, outside #tt-settings, and stay dark on every theme. */
 
 .tt-dlg.tt-give { width: min(440px, calc(100vw - 32px)); }
-.tt-dlg.tt-give-paypal { width: min(460px, calc(100vw - 32px)); }
+.tt-dlg.tt-give-paypal { width: min(512px, calc(100vw - 32px)); }
 /* As tall as the screen allows less a margin: Buy Me a Coffee's payment step runs to about 1200px,
    and every pixel here is scrolling a donor is spared. */
 .tt-dlg.tt-give-coffee { width: min(512px, calc(100vw - 32px)); height: calc(100vh - 112px); }
@@ -13,7 +13,29 @@
 /* Unraid justifies every paragraph. Held at the weight of the rules below, so the address, the
    note and the state that centre their lines still win. */
 html .tt-win.tt-give :where(p) { text-align: start; }
-html .tt-win .tt-give-sub { color: var(--tt-text-dim); }
+
+/* The head of the window: the provider's logo, or the picked coin's mark, on a band in its colour
+   from edge to edge, where other windows notch their title. On a short screen the band and then
+   the QR code give up some height first. */
+.tt-dlg.tt-give { padding-top: 0; overflow: hidden; }
+.tt-give-band {
+  flex: none; display: grid; place-items: center; min-height: 144px; margin: 0 -10px 10px;
+  border-start-start-radius: var(--tt-radius-card); border-start-end-radius: var(--tt-radius-card);
+  background: var(--tt-give-tile); color: var(--tt-give-tile-ink); --mark-ink: var(--tt-give-tile-ink);
+}
+.tt-give-band svg { display: block; width: min(240px, 80%); height: 52px; }
+.tt-give-band-crypto svg { width: 72px; height: 72px; }
+.tt-give-drawn { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tt-give { --tt-give-rest: 540px; }
+@media (max-height: 928px) {
+  .tt-give { --tt-give-rest: 500px; }
+  .tt-give-band { min-height: 104px; }
+  .tt-give-band-crypto svg { width: 52px; height: 52px; }
+}
+@media (max-height: 480px) {
+  .tt-give-band { display: none; }
+  .tt-give .tt-give-drawn { position: static; width: auto; height: auto; padding: 16px 0 12px; clip-path: none; font-size: var(--tt-text-title); font-weight: 600; }
+}
 
 .tt-give-frame { flex: 1 1 auto; min-height: 0; display: flex; padding: 8px; border-radius: var(--tt-radius-card); background: var(--tt-surface-2); }
 /* White behind the frame, so its first paint is not a dark hole; the widget is light either way. */
@@ -21,19 +43,38 @@ html .tt-win .tt-give-sub { color: var(--tt-text-dim); }
 
 .tt-give-group { display: flex; flex-direction: column; gap: 6px; }
 .tt-give-lbl { color: var(--tt-text-dim); font-size: var(--tt-text-meta); }
-.tt-give-seg { display: flex; gap: 4px; width: 100%; box-sizing: border-box; padding: 4px; border-radius: var(--tt-radius-control); background: var(--tt-surface-base); }
+/* A strip ends where its segments do, and each segment is as wide as the longest. */
+.tt-give-seg {
+  display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); align-self: flex-start;
+  gap: 4px; max-width: 100%; box-sizing: border-box; padding: 4px; border-radius: var(--tt-radius-control); background: var(--tt-surface-base);
+}
 .tt-give-opt {
-  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px;
+  min-width: 0; display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 14px;
   border-radius: var(--tt-radius-control); color: var(--tt-text); font-size: var(--tt-text-subline); font-weight: 500;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; user-select: none;
   transition: background-color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease), color var(--tt-motion-control-dur, 0s) var(--tt-motion-ease);
 }
 .tt-give-opt:hover { background: var(--tt-hover); }
 .tt-give :is(.tt-give-opt, .tt-give-coin, .tt-give-net):focus-visible { outline: none; box-shadow: 0 0 0 var(--tt-focus-ring-width, 2px) var(--tt-accent-ink, #FCC419); }
-.tt-give-amounts { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-html .tt-win .tt-win-in.tt-give-amount { width: 144px !important; max-width: 100% !important; height: 32px !important; margin: 0 !important; }
-/* A wrong amount turns the field's wash red, as GlimStone marks a wrong value, without a ring. */
-html .tt-win .tt-win-in.tt-give-amount[aria-invalid="true"] { background: var(--tt-err-wash) !important; }
+.tt-give-amounts { position: relative; display: flex; }
+/* The free amount lies over its own segment and reads like the picked one. The unseen copy of the
+   text gives the field its width, so the currency follows the number. */
+.tt-give-free {
+  position: absolute; display: flex; align-items: center; justify-content: center; gap: .25em; margin: 0; padding: 0 12px; box-sizing: border-box;
+  color: var(--tt-rb-ct, var(--tt-rbaccent-text, var(--tt-accent-text, #161616))); font-size: var(--tt-text-subline); font-weight: 500;
+  font-variant-numeric: tabular-nums; cursor: text;
+}
+.tt-give-free-value { display: inline-grid; min-width: 0; }
+.tt-give-free-value::after { content: attr(data-typed); grid-area: 1 / 1; visibility: hidden; overflow: hidden; white-space: pre; }
+html .tt-win .tt-give-free input {
+  grid-area: 1 / 1; width: 0 !important; min-width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; color: inherit !important; font: inherit !important;
+}
+.tt-give-free input::placeholder { color: inherit; opacity: .75; }
+/* A wrong amount turns the segment's words red, as GlimStone marks a wrong value, without a ring. */
+.tt-give-free:has(input[aria-invalid="true"]) { color: var(--tt-err-ink); }
+.tt-give-amounts:has(> .tt-give-free:not([hidden])) .tt-give-opt:last-child { color: transparent; }
+@media (max-width: 480px) { .tt-give-amounts .tt-give-seg { grid-auto-flow: row; grid-template-columns: 1fr 1fr; width: 100%; } }
 /* PayPal draws its frames light, and inside a dark color-scheme the browser paints them an opaque
    white strip, so the box declares light. */
 .tt-give-pp { color-scheme: light; margin-top: 8px; }
@@ -45,10 +86,10 @@ html .tt-win .tt-give-state.tt-give-err { color: var(--tt-err-ink); font-size: v
 .tt-give-well { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: var(--tt-radius-card); background: var(--tt-surface-2); }
 /* The code's white plate takes the card radius; the quiet zone keeps the rounded corners white by
    the standard. On a short screen the code gives up height first, so the window fits without
-   scrolling, and stops at a size a phone camera still reads. 608px is what the window takes
-   around the code, with the screen's edge above and below it. */
+   scrolling, and stops at a size a phone camera still reads. --tt-give-rest is what the window
+   takes around the code, with the screen's edge above and below it. */
 .tt-give-qr {
-  flex: none; box-sizing: border-box; width: clamp(128px, 100vh - 608px, 240px); max-width: 100%; height: auto; aspect-ratio: 1;
+  flex: none; box-sizing: border-box; width: clamp(128px, 100vh - var(--tt-give-rest), 240px); max-width: 100%; height: auto; aspect-ratio: 1;
   padding: 12px; border-radius: var(--tt-radius-card); background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
 }
 .tt-give-qr svg { display: block; width: 100%; height: 100%; }

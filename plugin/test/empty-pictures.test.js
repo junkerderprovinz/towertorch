@@ -47,5 +47,12 @@ for (const [sheet, cls] of [['sheets/TowerTorch.Disks.css', 'tt-dk-empty'], ['sh
   ok(`.${cls} is a card that centres its picture`, new RegExp('\\.' + cls + ' \\{[^}]*flex-direction: column;[^}]*align-items: center;').test(read(sheet)));
 }
 
+console.log('\nThe house pictures come to rest');
+{
+  const art = read('styles/glim-art.css');
+  ok('nothing in a picture moves forever', !/infinite/.test(art));
+  ok('an idling part moves for a third of its round and stops after eighteen', /@keyframes glim-art-idle-y \{[^}]*\}\s*33\.3%, to \{ translate: 0 0; \}/.test(art) && /glim-art-idle-y var\(--art-idle-round\) cubic-bezier\(\.37, 0, \.63, 1\) 18,/.test(art) && /glim-art-orbit var\(--art-orbit-round\) cubic-bezier\(\.37, 0, \.63, 1\) 18;/.test(art));
+}
+
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
 process.exit(fail ? 1 : 0);

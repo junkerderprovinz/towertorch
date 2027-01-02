@@ -239,7 +239,7 @@
   function T(d, e) { return de ? d : e; }
   var TT_VER = "@@TTVER@@"; if (TT_VER.indexOf("@@") === 0) TT_VER = "dev";
   // the GlimStone version this UI is built against, bumped by hand whenever its files are recopied
-  var GLS_VER = "5.3.0";
+  var GLS_VER = "5.5.3";
   var REPO = "https://github.com/junkerderprovinz/towertorch";
   var DISCORD = "https://discord.gg/avtvQmvwED";
   var GLS_REPO = "https://github.com/junkerderprovinz/glimstone";
@@ -256,8 +256,8 @@
     components: "Komponenten", componentsHint: "Alles, woraus {app} besteht oder was es mitbringt, mit seiner Version.", design: "Das Design-System, aus dem die Oberfläche gebaut ist.",
     engineHint: "Der Dienst, der auf dem Server läuft: Er startet die Container nach dem Startplan, misst ihre Last und setzt ihre Limits.",
     kit: {
-      Yggdrasil: "Wird genutzt, wenn Geräte über dein eigenes Relay direkt verbunden werden.",
-      age: "Versiegelt Aufrufe für das Gerät, für das sie bestimmt sind, mit post-quanten-sicheren Schlüsseln."
+      Yggdrasil: "Das Netz, das Geräte über dein eigenes Relay direkt verbindet.",
+      age: "Die Verschlüsselung, die Aufrufe mit post-quanten-sicheren Schlüsseln für das Gerät versiegelt, für das sie bestimmt sind."
     }
   } : {
     title: "Version", hint: "The version of {app}, where its updates stand and what this version brought.",
@@ -267,8 +267,8 @@
     components: "Components", componentsHint: "Everything {app} is made of or brings along, with its version.", design: "The design system the screens are built from.",
     engineHint: "The service that runs on the server: it starts the containers by their start plan, measures their load and sets their limits.",
     kit: {
-      Yggdrasil: "Used when devices connect directly through your own relay.",
-      age: "Seals calls for the device they are meant for, with post-quantum keys."
+      Yggdrasil: "The network that connects devices directly through your own relay.",
+      age: "The encryption that seals calls for the device they are meant for, with post-quantum keys."
     }
   };
 
@@ -585,6 +585,7 @@
     nc_edit: ["Bearbeiten", "Edit"],
     nc_edit_title: ["Kanal bearbeiten", "Edit the channel"],
     nc_remove: ["Entfernen", "Remove"],
+    nc_remove_ask: ["Wirklich entfernen?", "Really remove?"],
     nc_close: ["Schließen", "Close"],
     nc_cancel: ["Abbrechen", "Cancel"],
     nc_back: ["Zurück", "Back"],
