@@ -112,9 +112,10 @@
     }
     // header.js adopts the bell and burger into the menu row as <span> siblings of the
     // .nav-item.util > a links, so the query above misses them. [data-tt-trig] covers the
-    // adopted state, #UserProfile the moment before adoption and theming off.
+    // adopted state, the native actions row (#UserProfile on 7.3, .uh-actions on 7.4) the moment
+    // before adoption and theming off.
     if (document.documentElement.classList.contains("tt-header-on")) {
-      var dk = document.querySelectorAll("#menu .nav-tile.right [data-tt-trig], #UserProfile > div:nth-child(2) > span");
+      var dk = document.querySelectorAll("#menu .nav-tile.right [data-tt-trig], #UserProfile > div:nth-child(2) > span, .uh-actions > span");
       for (var d2 = 0; d2 < dk.length; d2++) {
         var dr2 = dk[d2].getBoundingClientRect();
         if (dr2.width > 0 && dr2.height > 0 && (ref == null || dr2.right > ref)) ref = dr2.right;

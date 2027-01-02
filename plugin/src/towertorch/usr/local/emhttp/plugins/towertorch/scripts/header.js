@@ -1151,13 +1151,14 @@
       var warn = parseFloat(g("tt.tempwarn", "60")); if (!isFinite(warn) || warn <= 0) warn = 60;
       // the parity progress text, which goes into the array chip's tooltip only
       var par = /parit[^•%]{0,120}?\d+(?:[.,]\d+)?\s*%/i.exec(footTxt);
-      // The Connect profile's first row carries the uptime and the OS edition. Both spans stay in
-      // the DOM, hidden by Header.css, and are only read here, never moved or edited. Without an
-      // uptime span the chip is skipped.
-      var up = document.querySelector("#UserProfile > div:first-child span.text-xs");
+      // The native status line carries the uptime and the OS edition. Both spans stay in the DOM,
+      // hidden by Header.css, and are only read here, never moved or edited. Without an uptime
+      // span the chip is skipped.
+      var hp = ttHdrParts();
+      var up = hp.uptime;
       var upTxt = ((up && up.textContent) || "").replace(/\s+/g, " ").replace(/^\s|\s$/g, "");
       var upTitle = (up && up.getAttribute("title")) || "";
-      var osSp = null, osRow = document.querySelector("#UserProfile > div:first-child");
+      var osSp = null, osRow = hp.status;
       if (osRow) { var sps = osRow.querySelectorAll("span"); for (var oj = 0; oj < sps.length; oj++) { if (/Unraid\s*OS/i.test(sps[oj].textContent || "")) { osSp = sps[oj]; break; } } }
       // the span's textContent already carries the nested edition, so a missing one leaves the base name
       var osLabel = osSp ? (osSp.textContent || "").replace(/\s+/g, " ").replace(/^\s|\s$/g, "") : "Unraid OS";
@@ -1175,7 +1176,7 @@
       function iOn(k) { return g("tt.isl." + k, "1") !== "0"; }
       var netUnit = g("tt.isl.net.unit", "bit") === "byte" ? "byte" : "bit";
       var verNum = "";
-      var verElN = document.querySelector('unraid-header-os-version span[id^="reka-menu-trigger"]');
+      var verElN = hp.version;
       if (verElN) verNum = ((verElN.textContent) || "").replace(/\s+/g, " ").replace(/^\s|\s$/g, "");
       // /sub/dockerload carries the running containers only, so the total for the stopped count
       // comes from tt.stateCache, where docker.js keeps the full list.
@@ -1190,8 +1191,8 @@
       ttIslandSig = sig;
       if (!isle) {
         isle = document.createElement("span"); isle.id = "tt-island";
-        var prof = hdr.querySelector("unraid-user-profile");   // beside the web component, never inside it
-        if (prof) hdr.insertBefore(isle, prof); else hdr.appendChild(isle);
+        var prof = hp.host;   // beside the web component, never inside it
+        if (prof && prof.parentNode === hdr) hdr.insertBefore(isle, prof); else hdr.appendChild(isle);
       }
       while (isle.firstChild) isle.removeChild(isle.firstChild);
       // The chips live in three arrangeable rows. They are built into row 0, and ttIslandArrange()
@@ -2260,7 +2261,7 @@
       var hdr = document.getElementById("header"); if (!hdr) return;
       var name = g("tt.brand.name", "").replace(/^\s+|\s+$/g, "") || (document.title.split("/")[0] || "").replace(/^\s+|\s+$/g, "");
       if (!name) {   // a page without a title, so read the native server-name span
-        var ns = document.querySelector("#UserProfile > div:nth-child(2) span");
+        var ns = ttHdrParts().name;
         name = ((ns && ns.textContent) || "").replace(/^\s+|\s+$/g, "");
       }
       if (!name) name = "Unraid";
@@ -2302,13 +2303,35 @@
       br.appendChild(nm);
     } catch (e) {}
   }
+  // Unraid 7.4 draws the top header as one unraid-header grid of .uh-* parts, 7.3 split it over
+  // unraid-header-os-version and unraid-user-profile. host is the custom element a rebuild keeps,
+  // box the node that is shrunk once the bell and burger are adopted.
+  function ttHdrParts() {
+    var d = document, h = d.querySelector("unraid-header");
+    if (h) return {
+      host: h, box: h,
+      status: d.querySelector(".uh-server-status"),
+      uptime: d.querySelector(".uh-server-status > span:first-child"),
+      name: d.querySelector(".uh-name > span:first-child"),
+      actions: d.querySelector(".uh-actions"),
+      version: d.querySelector('.uh-version span[id^="reka-menu-trigger"]')
+    };
+    return {
+      host: d.querySelector("unraid-user-profile"), box: d.getElementById("UserProfile"),
+      status: d.querySelector("#UserProfile > div:first-child"),
+      uptime: d.querySelector("#UserProfile > div:first-child span.text-xs"),
+      name: d.querySelector("#UserProfile > div:nth-child(2) span"),
+      actions: d.querySelector("#UserProfile > div:nth-child(2)"),
+      version: d.querySelector('unraid-header-os-version span[id^="reka-menu-trigger"]')
+    };
+  }
   var ttProfObs = null, ttProfT = null;
   function watchProfile() {   // the uptime, edition and name live inside the Connect profile, which auto-mount rebuilds at will
     try {
       if (ttProfObs) return;
       // Observe the custom element where there is one, since it survives auto-mount replacing
-      // div#UserProfile wholesale, and never div#header, where this file writes itself.
-      var p = document.querySelector("unraid-user-profile") || document.getElementById("UserProfile");
+      // its contents wholesale, and never div#header, where this file writes itself.
+      var hp = ttHdrParts(), p = hp.host || hp.box;
       if (!p) return;   // not mounted yet, so the next apply() retries
       ttProfObs = new MutationObserver(function () {
         if (ttProfT) return;   // coalesce auto-mount's rebuild burst into one pass
@@ -2544,8 +2567,8 @@
   function ttDockProfile() {
     try {
       if (!document.documentElement.classList.contains("tt-header-on")) { ttUndockProfile(); return; }
-      var up = document.getElementById("UserProfile"); if (!up) return;
-      var container = up.querySelector(":scope > div:nth-child(2)");
+      var hp = ttHdrParts(), up = hp.box; if (!up) return;
+      var container = hp.actions;
       // Stamp any fresh span Connect just rebuilt; an already adopted one lives inside its proxy,
       // keeps its data-tt-trig and is found by the document query below.
       if (container) {
@@ -2613,8 +2636,7 @@
       ttDisarmAdoptObs();
       ttBellWatch(null);
       var bell = document.querySelector('[data-tt-trig="bell"]'), burger = document.querySelector('[data-tt-trig="burger"]');
-      var up = document.getElementById("UserProfile");
-      var container = up ? up.querySelector(":scope > div:nth-child(2)") : null;
+      var hp = ttHdrParts(), up = hp.box, container = hp.actions;
       if (container) { if (bell) container.appendChild(bell); if (burger) container.appendChild(burger); }   // the native order is bell, then burger
       [bell, burger].forEach(function (s) {
         if (!s) return;
@@ -2647,10 +2669,11 @@
   function ttWatchAdopt() {   // the wide net: catches Connect inserting a fresh trigger span on a rebuild
     try {
       if (ttAdoptObs) return;
-      var p = document.querySelector("unraid-user-profile"); if (!p) return;
+      var p = ttHdrParts().host; if (!p) return;
       ttAdoptObs = new MutationObserver(function () {
         if (Date.now() < ttAdoptOffT) return;                                                                 // stood down
-        if (!document.querySelector("#UserProfile > div:nth-child(2) > span:not([data-tt-trig])")) return;    // nothing un-adopted, so the chain ends here
+        var act = ttHdrParts().actions;
+        if (!act || !act.querySelector(":scope > span:not([data-tt-trig])")) return;                           // nothing un-adopted, so the chain ends here
         var now = Date.now();
         if (now - ttAdoptWinT > 1000) { ttAdoptWinT = now; ttAdoptHits = 0; }
         if (++ttAdoptHits > 30) { ttAdoptOffT = now + 5000; return; }                                          // thirty re-adoptions a second is a tug-of-war, so stand down
@@ -4189,7 +4212,7 @@
     // sheet, land the bulk buttons and glyphs as soon as Vue has drawn them.
     try {
       document.addEventListener("click", function (e) {
-        try { if (e.target && e.target.closest && e.target.closest("#UserProfile, [data-tt-trig], .unapi div.fixed.z-50.bg-background")) { var n = 0, t = setInterval(function () { ttNotifActions(); try { ttPopoverDim(); } catch (ed) {} try { ttPaintRotate(); } catch (ep) {} try { ttAcctMenu(); } catch (ea) {} if (++n >= 8) clearInterval(t); }, 180); } } catch (err) {}
+        try { if (e.target && e.target.closest && e.target.closest("#UserProfile, unraid-header, [data-tt-trig], .unapi div.fixed.z-50.bg-background")) { var n = 0, t = setInterval(function () { ttNotifActions(); try { ttPopoverDim(); } catch (ed) {} try { ttPaintRotate(); } catch (ep) {} try { ttAcctMenu(); } catch (ea) {} if (++n >= 8) clearInterval(t); }, 180); } } catch (err) {}
       }, true);
     } catch (e) {}
     // For the same reason the body observer misses that sheet opening and closing, so the backdrop

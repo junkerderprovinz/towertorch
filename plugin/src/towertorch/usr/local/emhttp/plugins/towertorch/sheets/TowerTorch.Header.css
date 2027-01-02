@@ -352,6 +352,16 @@ html.tt-header-on #UserProfile > div:nth-child(2) > span { pointer-events: auto 
    trigger at its old spot however fast ttWatchAdopt() reacts. */
 html.tt-header-on #UserProfile > div:nth-child(2) > span { visibility: hidden !important; }
 html.tt-header-on #UserProfile > div:nth-child(2) { align-items: center; gap: 6px; }   /* leftover container spacing; harmless once its children are hidden/adopted */
+/* Unraid 7.4 draws all of it as one full-width unraid-header grid: .uh-meta-right holds the uptime
+   and edition line, .uh-logo-block the wordmark and the version trigger, .uh-name the server name
+   and .uh-actions the bell and burger. The same treatment applies: the natives go, the host keeps
+   its place in the DOM at no size, and a trigger not yet adopted stays hidden but pressable. */
+html.tt-header-on :is(.uh-logo-block, .uh-meta-right, .uh-name, .unraid-banner-gradient-layer) { display: none !important; }
+html.tt-header-on unraid-header {
+  position: fixed !important; left: 0; top: 0; width: 0 !important; height: 0 !important; min-width: 0 !important;
+  overflow: visible; pointer-events: none !important;
+}
+html.tt-header-on .uh-actions > span { visibility: hidden !important; pointer-events: auto !important; }
 /* Bell and burger look like the utility icon boxes beside them: accent fill and contrast glyph,
    grey in the reactive sub-mode, over the native state colours (yellow bell, red warning).
    header.js stamps [data-tt-trig] on each trigger when it adopts it. */

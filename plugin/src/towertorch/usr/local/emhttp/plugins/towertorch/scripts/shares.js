@@ -69,7 +69,10 @@
   function t(k) { return (T[LANG] || T.en)[k] || T.en[k]; }
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   // The browse badge wears the glyph Unraid's Browse captions wear, after the label mode.
+  // Unraid 7.4 marks the link a.info, a CSS tooltip whose span rule would float the badge's own
+  // glyph and words out of it as a bordered box.
   function browseLabel(view) {
+    view.classList.remove("info");
     if (view.querySelector(".tt-b-lab")) return;
     if (window.TTTheme && window.TTTheme.labelled) window.TTTheme.labelled(view, "Search", t("browse")).querySelector(".tt-lb-l").classList.add("tt-b-lab");
     else view.appendChild(el("span", "tt-b-lab", t("browse")));
