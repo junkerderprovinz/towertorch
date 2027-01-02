@@ -513,6 +513,10 @@
     }
     return b;
   }
+  // A container on several networks lists one address per network, each its own copyable badge.
+  function addrBadges(g, label, txt, kind) {
+    txt.split(" ").forEach(function (a) { if (a) g.appendChild(badgeInfo(label, a, kind)); });
+  }
   function fallbackCopy(txt) { try { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } catch (e) {} }
   // one resource line: a badge + its gear, side by side; the res-group stacks these.
   function resLine(badge, gear) { var line = el("div", "tt-resline"); line.appendChild(badge); line.appendChild(gear); return line; }
@@ -1040,6 +1044,7 @@
       var rm = cell.querySelector("span.docker_readmore") || cell;
       var clone = rm.cloneNode(true);
       Array.prototype.slice.call(clone.querySelectorAll(".advanced, .TS_tooltip, script, style")).forEach(function (x) { x.remove(); });
+      Array.prototype.slice.call(clone.querySelectorAll("br")).forEach(function (x) { x.replaceWith(" "); });
       return (clone.textContent || "").trim().replace(/\s+/g, " ").slice(0, 42);
     } catch (e) { return ""; }
   }
@@ -1351,9 +1356,9 @@
           // interface: a custom docker bridge IP is not LAN-reachable.
           if (!lanTxt && c && c.ip && isMacvlan(c)) lanTxt = c.ip;
           var g = el("div", "tt-rowbadges tt-netgroup"); g.setAttribute(MARK, "1");
-          if (netTxt && colOn("net")) { g.appendChild(badgeInfo("Netzwerk", netTxt, "net")); }
-          if (ipTxt && colOn("ip")) g.appendChild(badgeInfo("Container IP", ipTxt, "ip"));
-          if (lanTxt && colOn("lan")) g.appendChild(badgeInfo("LAN IP", lanTxt, "lan"));
+          if (netTxt && colOn("net")) { var nb = g.appendChild(badgeInfo("Netzwerk", netTxt, "net")); nb.setAttribute("data-tip", netTxt); }
+          if (ipTxt && colOn("ip")) addrBadges(g, "Container IP", ipTxt, "ip");
+          if (lanTxt && colOn("lan")) addrBadges(g, "LAN IP", lanTxt, "lan");
           if (portTxt && colOn("port")) g.appendChild(badgeInfo("Port", portTxt, "port"));
           var nrm = c3.querySelector("span.docker_readmore"); if (nrm && colOn("net")) nrm.classList.add("tt-hidden"); // the native network name stays when only its badge is off
           if (g.children.length) c3.appendChild(g);

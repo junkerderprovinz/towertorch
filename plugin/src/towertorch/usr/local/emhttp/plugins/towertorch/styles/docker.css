@@ -487,7 +487,11 @@ table:not(.tt-enh) #docker_list tr:is(.sortable, .folder-element):where(:not(.fo
 .tt-namemeta { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .tt-namemeta-ids { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; } /* the id, volumes and the rest stacked */
 .tt-rowbadges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.tt-netgroup { flex-direction: column; align-items: flex-start; }
+.tt-netgroup { flex-direction: column; align-items: flex-start; max-width: 100%; }
+/* A long network name, such as container:<name> for a shared namespace, ends in an ellipsis in
+   its column instead of running into the volumes beside it; the bubble has the whole name. */
+.tt-netgroup > .tt-b-net { max-width: 100%; }
+.tt-netgroup > .tt-b-net > .tt-b-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* CPU, RAM and Bandwidth stacked one under the other, each on its own line */
 .tt-resgroup { flex-direction: column; align-items: flex-start; gap: 5px; }
 .tt-resline { display: inline-flex; align-items: center; gap: 5px; }
