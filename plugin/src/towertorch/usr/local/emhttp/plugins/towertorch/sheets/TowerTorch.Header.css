@@ -169,6 +169,11 @@ html.tt-header-on #menu .nav-tile .nav-item.util img.system {
 @media (prefers-reduced-motion: no-preference) {
   #tt-tipfloat { animation: tt-fade-in var(--tt-motion-fade-dur, 110ms) ease both; }
 }
+/* A touch screen reads a tooltip by holding its control, and the hold should neither select the
+   label nor open the browser's callout over it. */
+@media (hover: none) {
+  :is([data-tip], [data-tt-tip]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 html.tt-header-on .tooltipster-base .tooltipster-box,
 html.tt-header-on .ui-tooltip {
   background: var(--tt-dark-window) !important; color: var(--tt-dark-text) !important; border: none !important;
