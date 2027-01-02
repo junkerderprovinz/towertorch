@@ -400,6 +400,10 @@ html.tt-tools-on #displaybox a:not(.button):hover { color: color-mix(in srgb, va
    page, so the rules also apply under html.tt-popups-on, which is set whenever TowerTorch theming is on. */
 html.tt-tools-on #displaybox .tt-tsel,
 html.tt-popups-on #displaybox .tt-tsel { position: relative; display: inline-block; vertical-align: middle; }
+/* the wrapped select stays hidden when the page shows it again, as the Dashboard's CPU chart
+   toggle does with $('#cpuline').show() */
+html.tt-tools-on #displaybox .tt-tsel > select[data-tt-tsel],
+html.tt-popups-on #displaybox .tt-tsel > select[data-tt-tsel] { display: none !important; }
 /* the trigger rests neutral and takes the colour mode only on hover; the coloured items live in
    the panel */
 html.tt-tools-on #displaybox .tt-tsel-trigger,
