@@ -20,7 +20,8 @@ func testServer(t *testing.T) (*Client, *httptest.Server) {
 			{"Id":"aaa","Names":["/gluetun"],"Image":"qmcgaw/gluetun","State":"running","Status":"Up 2 hours (healthy)","Labels":{"folder.view3":"VPN"},
 			 "Ports":[{"PrivatePort":8000,"PublicPort":8888,"Type":"tcp"},{"PrivatePort":8000,"PublicPort":8888,"Type":"tcp"}],
 			 "NetworkSettings":{"Networks":{"br0.20":{"IPAddress":"192.168.20.51"}}}},
-			{"Id":"bbb","Names":["/sonarr"],"Image":"lscr.io/linuxserver/sonarr","State":"exited","Status":"Exited (0) 5 minutes ago","Mounts":[{"Type":"bind","Source":"/mnt/user/appdata/sonarr","Destination":"/config","RW":true},{"Type":"bind","Source":"/mnt/user/media","Destination":"/tv","RW":false},{"Type":"tmpfs","Source":"","Destination":""}],"NetworkSettings":{"Networks":{"br0.20":{"IPAddress":"","IPAMConfig":{"IPv4Address":"192.168.20.9"}}}}}
+			{"Id":"bbb","Names":["/sonarr"],"Image":"lscr.io/linuxserver/sonarr","State":"exited","Status":"Exited (0) 5 minutes ago","Mounts":[{"Type":"bind","Source":"/mnt/user/appdata/sonarr","Destination":"/config","RW":true},{"Type":"bind","Source":"/mnt/user/media","Destination":"/tv","RW":false},{"Type":"tmpfs","Source":"","Destination":""}],"NetworkSettings":{"Networks":{"br0.20":{"IPAddress":"","IPAMConfig":{"IPv4Address":"192.168.20.9"}}}}},
+			{"Id":"ccc","Names":["/qbittorrent"],"Image":"lscr.io/linuxserver/qbittorrent","State":"running","Status":"Up 2 hours","HostConfig":{"NetworkMode":"container:aaa"},"NetworkSettings":{"Networks":{}}}
 		]`))
 	})
 	mux.HandleFunc("/v1.44/containers/gluetun/json", func(w http.ResponseWriter, _ *http.Request) {
@@ -57,8 +58,8 @@ func TestList(t *testing.T) {
 	if err != nil {
 		t.Fatalf("List: %v", err)
 	}
-	if len(cs) != 2 {
-		t.Fatalf("got %d containers, want 2", len(cs))
+	if len(cs) != 3 {
+		t.Fatalf("got %d containers, want 3", len(cs))
 	}
 	g := cs[0]
 	if g.Name != "gluetun" || g.State != "running" || g.Health != "healthy" {
@@ -87,6 +88,9 @@ func TestList(t *testing.T) {
 	}
 	if cs[1].Mounts[1].Dest != "/tv" || cs[1].Mounts[1].RW {
 		t.Fatalf("sonarr mount[1] should be read-only /tv: %+v", cs[1].Mounts[1])
+	}
+	if cs[2].NetworkMode != "container:aaa" || cs[2].Network != "" {
+		t.Fatalf("qbittorrent should keep the network mode it shares with gluetun, got %+v", cs[2])
 	}
 }
 

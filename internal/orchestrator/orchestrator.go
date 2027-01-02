@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -31,6 +32,38 @@ func withImplicitDeps(plan model.Plan) model.Plan {
 				out.Nodes = append(out.Nodes, model.Node{Name: d, Probe: model.Probe{Kind: "running", GraceSeconds: 3}, Policy: "continue"})
 			}
 		}
+	}
+	return out
+}
+
+// WithNetworkDeps makes every managed container that runs on another
+// container's network wait for that container, since Docker cannot start it
+// before. A provider that already waits for its user is left alone, so the
+// plan does not turn into a cycle. The saved plan is not changed.
+func WithNetworkDeps(plan model.Plan, cs []model.Container) model.Plan {
+	nameOf := make(map[string]string, 2*len(cs))
+	modeOf := make(map[string]string, len(cs))
+	for _, c := range cs {
+		nameOf[c.ID] = c.Name
+		nameOf[c.Name] = c.Name
+		modeOf[c.Name] = c.NetworkMode
+	}
+	waitsFor := make(map[string]map[string]bool, len(plan.Nodes))
+	for _, n := range plan.Nodes {
+		waitsFor[n.Name] = make(map[string]bool, len(n.After))
+		for _, d := range n.After {
+			waitsFor[n.Name][d] = true
+		}
+	}
+	out := plan
+	out.Nodes = append([]model.Node{}, plan.Nodes...)
+	for i, n := range out.Nodes {
+		ref, ok := strings.CutPrefix(modeOf[n.Name], "container:")
+		provider := nameOf[ref]
+		if !ok || provider == "" || provider == n.Name || waitsFor[n.Name][provider] || waitsFor[provider][n.Name] {
+			continue
+		}
+		out.Nodes[i].After = append(append([]string{}, n.After...), provider)
 	}
 	return out
 }

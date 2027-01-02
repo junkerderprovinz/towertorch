@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -196,6 +197,32 @@ func TestApply(t *testing.T) {
 	}
 }
 
+type planRunner struct{ plan model.Plan }
+
+func (p *planRunner) Run(_ context.Context, plan model.Plan) model.RunResult {
+	p.plan = plan
+	return model.RunResult{}
+}
+
+func TestApplyWaitsForTheNetworkProvider(t *testing.T) {
+	pr := &planRunner{}
+	s := &Server{
+		Docker: &fakeDocker{containers: []model.Container{
+			{ID: "1556d555d529", Name: "gluetun"},
+			{Name: "qbittorrent", NetworkMode: "container:1556d555d529"},
+		}},
+		Store:  &memStore{plan: model.Plan{Nodes: []model.Node{{Name: "qbittorrent"}}}},
+		Runner: pr,
+	}
+	s.Handler().ServeHTTP(httptest.NewRecorder(), httptest.NewRequest("POST", "/api/apply", nil))
+	if len(pr.plan.Nodes) != 1 || !reflect.DeepEqual(pr.plan.Nodes[0].After, []string{"gluetun"}) {
+		t.Fatalf("qbittorrent should wait for gluetun, ran %+v", pr.plan.Nodes)
+	}
+	if after := s.Store.(*memStore).plan.Nodes[0].After; len(after) != 0 {
+		t.Fatalf("the saved plan was changed: %v", after)
+	}
+}
+
 type resultRunner struct{ res model.RunResult }
 
 func (r resultRunner) Run(context.Context, model.Plan) model.RunResult { return r.res }
@@ -214,6 +241,7 @@ func applyWith(t *testing.T, nodes ...model.NodeResult) *fakeNotifier {
 	t.Helper()
 	nt := &fakeNotifier{}
 	s := &Server{
+		Docker:   &fakeDocker{},
 		Store:    &memStore{},
 		Runner:   resultRunner{model.RunResult{Nodes: nodes}},
 		Notifier: nt,

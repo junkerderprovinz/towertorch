@@ -298,3 +298,78 @@ func TestRun_InvalidPlan(t *testing.T) {
 		t.Fatalf("expected a plan error for a cycle")
 	}
 }
+
+func TestWithNetworkDeps(t *testing.T) {
+	gluetun := model.Container{ID: "1556d555d529", Name: "gluetun"}
+	tests := []struct {
+		name string
+		plan model.Plan
+		cs   []model.Container
+		want map[string][]string
+	}{
+		{
+			name: "a container on another's network waits for it",
+			plan: model.Plan{Nodes: []model.Node{node("qbittorrent")}},
+			cs:   []model.Container{gluetun, {Name: "qbittorrent", NetworkMode: "container:1556d555d529"}},
+			want: map[string][]string{"qbittorrent": {"gluetun"}},
+		},
+		{
+			name: "the network may name its container",
+			plan: model.Plan{Nodes: []model.Node{node("qbittorrent")}},
+			cs:   []model.Container{gluetun, {Name: "qbittorrent", NetworkMode: "container:gluetun"}},
+			want: map[string][]string{"qbittorrent": {"gluetun"}},
+		},
+		{
+			name: "a dependency already set stays single",
+			plan: model.Plan{Nodes: []model.Node{node("gluetun"), node("qbittorrent", "gluetun")}},
+			cs:   []model.Container{gluetun, {Name: "qbittorrent", NetworkMode: "container:1556d555d529"}},
+			want: map[string][]string{"gluetun": nil, "qbittorrent": {"gluetun"}},
+		},
+		{
+			name: "a container outside the plan adds nothing",
+			plan: model.Plan{Nodes: []model.Node{node("gluetun")}},
+			cs:   []model.Container{gluetun, {Name: "qbittorrent", NetworkMode: "container:1556d555d529"}},
+			want: map[string][]string{"gluetun": nil},
+		},
+		{
+			name: "a provider that waits for its user keeps the plan as it is",
+			plan: model.Plan{Nodes: []model.Node{node("gluetun", "qbittorrent"), node("qbittorrent")}},
+			cs:   []model.Container{gluetun, {Name: "qbittorrent", NetworkMode: "container:1556d555d529"}},
+			want: map[string][]string{"gluetun": {"qbittorrent"}, "qbittorrent": nil},
+		},
+		{
+			name: "a network container that is gone adds nothing",
+			plan: model.Plan{Nodes: []model.Node{node("qbittorrent")}},
+			cs:   []model.Container{{Name: "qbittorrent", NetworkMode: "container:ffff"}},
+			want: map[string][]string{"qbittorrent": nil},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			before := len(tc.plan.Nodes[0].After)
+			got := map[string][]string{}
+			for _, n := range WithNetworkDeps(tc.plan, tc.cs).Nodes {
+				got[n.Name] = n.After
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("after = %v, want %v", got, tc.want)
+			}
+			if len(tc.plan.Nodes[0].After) != before {
+				t.Fatalf("the saved plan was changed: %v", tc.plan.Nodes[0].After)
+			}
+		})
+	}
+}
+
+func TestRun_NetworkProviderStartsFirst(t *testing.T) {
+	cs := []model.Container{{ID: "1556d555d529", Name: "gluetun"}, {Name: "qbittorrent", NetworkMode: "container:1556d555d529"}}
+	plan := WithNetworkDeps(model.Plan{Nodes: []model.Node{node("qbittorrent")}}, cs)
+	fs := &fakeStarter{}
+	res := (&Orchestrator{Starter: fs, Ready: fakeReady{}}).Run(context.Background(), plan)
+	if res.Error != "" {
+		t.Fatalf("run error: %s", res.Error)
+	}
+	if fs.index("gluetun") < 0 || fs.index("gluetun") > fs.index("qbittorrent") {
+		t.Fatalf("start order = %v, want gluetun before qbittorrent", fs.started)
+	}
+}

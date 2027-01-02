@@ -486,8 +486,7 @@ func (m *Monitor) LastBwApply(name string) string {
 // sharedNetns reports whether a container uses the host's or another container's
 // network namespace.
 func sharedNetns(c model.Container) bool {
-	n := c.Network
-	return n == "host" || strings.HasPrefix(n, "container:")
+	return c.Network == "host" || strings.HasPrefix(c.NetworkMode, "container:")
 }
 
 func (m *Monitor) tickSchedules(ctx context.Context, cfg model.Config) {
