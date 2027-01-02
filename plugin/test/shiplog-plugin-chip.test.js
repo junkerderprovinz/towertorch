@@ -65,5 +65,13 @@ console.log('\nA badge, not a link');
   ok('with the Plugins area off no rule paints it', off.length === 0, off.map((c) => c.selector).join(' | '));
 }
 
+console.log('\nThe chip stays under the version, whoever draws first');
+{
+  // ShipLog and TowerTorch fill the cell independently, so the version column goes in before a
+  // chip that is already there rather than after it.
+  const src = fs.readFileSync(path.join(DIR, 'scripts/plugins.js'), 'utf8');
+  ok('the version column goes in ahead of an existing chip row', src.includes('if (!col) { col = el("div", "tt-plugver"); vid.insertBefore(col, vid.querySelector(":scope > .sl-chiprow")); }'));
+}
+
 console.log('\n' + (fail ? `FAILED  ${pass} passed, ${fail} failed` : `OK  ${pass} passed`));
 process.exit(fail ? 1 : 0);

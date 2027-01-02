@@ -565,7 +565,8 @@
     // native info circle keeps its delegated handler; it is hidden and the link clicks it.
     var vid = tds[3];
     var col = vid.querySelector(".tt-plugver");
-    if (!col) { col = el("div", "tt-plugver"); vid.appendChild(col); }
+    // ShipLog's chip row may be in the cell already, and it belongs under the version
+    if (!col) { col = el("div", "tt-plugver"); vid.insertBefore(col, vid.querySelector(":scope > .sl-chiprow")); }
     var redV = vid.querySelector("span.red-text:not([data-ttp]), span.orange-text:not([data-ttp])");
     if (redV && redV.textContent.trim()) {
       redV.setAttribute(MARK, "1");
